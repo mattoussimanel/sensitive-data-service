@@ -1,0 +1,8 @@
+.env
+*.key
+target/
+.idea/
+docs/specification.md
+docs/conception.md
+docs/openapi.yaml
+spike/
