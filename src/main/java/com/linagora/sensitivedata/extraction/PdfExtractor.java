@@ -1,0 +1,52 @@
+package com.linagora.sensitivedata.extraction;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.stereotype.Component;
+
+import com.linagora.sensitivedata.domain.DocumentText;
+import com.linagora.sensitivedata.domain.PageText;
+
+@Component
+public class PdfExtractor implements TextExtractor {
+
+    @Override
+    public boolean supports(final String filename) {
+        return filename != null && filename.toLowerCase(Locale.ROOT).endsWith(".pdf");
+    }
+
+    @Override
+    public DocumentText extract(final byte[] content) throws UnreadableDocumentException {
+        final List<PageText> pages = new ArrayList<>();
+        boolean hasText = false;
+        try (PDDocument document = Loader.loadPDF(content)) {
+            final PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setSortByPosition(true);
+            for (int number = 1; number <= document.getNumberOfPages(); number++) {
+                stripper.setStartPage(number);
+                stripper.setEndPage(number);
+                final String text = stripper.getText(document);
+                if (!text.isBlank()) {
+                    hasText = true;
+                }
+                pages.add(new PageText(number, text));
+            }
+        } catch (InvalidPasswordException e) {
+            throw new UnreadableDocumentException("password protected");
+        } catch (IOException | RuntimeException e) {
+            throw new UnreadableDocumentException("corrupted file");
+        }
+        if (!hasText) {
+            // Scan or empty PDF: never reported as "no sensitive data".
+            throw new UnreadableDocumentException("no readable text");
+        }
+        return new DocumentText(pages);
+    }
+}
