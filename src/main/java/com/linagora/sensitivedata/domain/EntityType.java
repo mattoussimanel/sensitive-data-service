@@ -1,0 +1,30 @@
+package com.linagora.sensitivedata.domain;
+
+/**
+ * Entity types of the API contract, each belonging to one category.
+ */
+public enum EntityType {
+    PERSON(Category.IDENTITY),
+    ADDRESS(Category.CONTACT),
+    BIRTH_DATE(Category.IDENTITY),
+    SALARY(Category.HR),
+    HEALTH(Category.HEALTH),
+    ID_NUMBER(Category.IDENTITY),
+    FR_NIR(Category.IDENTITY),
+    IBAN(Category.FINANCIAL),
+    CREDIT_CARD(Category.FINANCIAL),
+    SIRET(Category.FINANCIAL),
+    SIREN(Category.FINANCIAL),
+    PHONE(Category.CONTACT),
+    EMAIL(Category.CONTACT);
+
+    private final Category category;
+
+    EntityType(final Category category) {
+        this.category = category;
+    }
+
+    public Category category() {
+        return category;
+    }
+}
