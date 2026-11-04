@@ -3,9 +3,6 @@
 Version: 1.0 (draft for review)
 This document says **how** the service is built. **What** it must do is in `specification.md`.
 
-Legend: "**Decision**" = developer's choice, to be validated by the architect; "**To measure**" =
-starting value to confirm on the test set or the target machine.
-
 ## 1. Overview
 
 The service receives files, extracts their text page by page with positions, runs three
@@ -34,7 +31,7 @@ Principles:
 - only the rules can never be unavailable;
 - nothing is written to disk or to logs: everything stays in memory during the request.
 
-## 2. Technologies (Decision)
+## 2. Technologies
 
 | Need | Choice | Reason |
 |---|---|---|
@@ -52,7 +49,7 @@ Principles:
 Apache Tika is set aside: it simplifies formats but loses control over positions. Library versions
 and licences are to be checked at the start (AGPL compatibility).
 
-## 3. Code structure (Decision)
+## 3. Code structure
 
 Proposed root package: `com.linagora.sensitivedata`.
 
@@ -92,7 +89,7 @@ Multiple files in one call are processed independently: one failing file does no
 
 ## 5. Detectors
 
-### 5.1 Rules (Decision)
+### 5.1 Rules
 - **IBAN**: pattern + checksum (Commons Validator).
 - **Bank card**: 13 to 19 digits, tolerant to spaces and dashes, Luhn check.
 - **Social security number**: 15 digits, key = 97 − (n mod 97), Corsica cases (2A/2B) handled.
@@ -113,7 +110,7 @@ tests with valid and invalid fictitious values.
 - Prior art reviewed: `moteurNER` (Cour de cassation, Flair, models not published) and `sentinel`
   (GLiNER + Presidio rules). Neither is reusable as is.
 
-### 5.3 LLM (Decision)
+### 5.3 LLM
 - Input: three excerpts (start, middle, end) of bounded size, delimited as **data**.
 - Required output: `{"level": "LOW|MEDIUM|HIGH", "categories": [...], "personal_data_is_subject": bool}`.
 - Protection against injection:
@@ -128,7 +125,7 @@ tests with valid and invalid fictitious values.
   35 s, one call at 87 s). Answers vary slightly between runs. To be repeated several times on the
   full test set before choosing.
 
-## 6. Score (Decision, values "To measure")
+## 6. Score
 
 The score goes from 0 to 100. It relies on the findings of the rules and the NER; the LLM then acts
 as a floor.
@@ -160,7 +157,7 @@ therefore gives MEDIUM, as the brief requires.
 **LLM floor:** if it answers `HIGH`, the level is at least HIGH; if it answers `MEDIUM`, at least
 MEDIUM. An LLM answering `LOW` never lowers a level found by the rules or the NER.
 
-**Cases with no reliable level (Decision to confirm with Walid):**
+**Cases with no reliable level:**
 - `skipped`: no score, no level.
 - `truncated` and no rule finding: `level` absent rather than `LOW`, with `truncated: true`. If the
   contract requires a level, return at least MEDIUM.
@@ -250,9 +247,6 @@ real models.
 | 8 | PDF redaction | Text not extractable |
 | 9 | Web page | Upload, result, download |
 | 10 | README, CI, licence, demo | Delivery |
-
-Priority if time runs short: steps 0 to 5 already give a useful service (rules only). The LLM, NER,
-redaction and web page are added next in that order of value.
 
 ## 13. Risks
 

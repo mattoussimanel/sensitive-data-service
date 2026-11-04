@@ -1,7 +1,6 @@
 # Specification — Sensitive Data Detection Service
 
 Version: 1.0 (draft for review)
-Roles: client = management, architect = Walid, developer = Manel.
 This document says **what** the service must do. **How** it is built is in `design.md`.
 
 ## 1. Purpose
@@ -30,7 +29,8 @@ The service stores nothing: a document is processed in memory and then forgotten
    format, otherwise ignored.
 5. Whatever could not be analysed is reported (`skipped`, `truncated`, `detectors`), never
    returned as LOW.
-6. The API contract of the brief is respected unless agreed otherwise with Walid.
+6. The API contract defined at the start of the project is kept as is; it can only change by
+   explicit agreement of the architect.
 7. Java with Spring Boot; delivered as a Docker image; code hosted in a repository; AGPL licence.
 
 ## 4. API contract
@@ -75,7 +75,7 @@ Optional parameters of `/v1/analyze` and `/v1/redact`:
 }
 ```
 
-- `level` is `LOW`, `MEDIUM` or `HIGH` (the three levels of the LinShare design).
+- `level` is `LOW`, `MEDIUM` or `HIGH`.
 - `status` is `analyzed`, `skipped` (unsupported format or size, with a `reason`) or `error`.
 - **Never a detected value** in the response.
 - `detectors` says which detectors actually ran; if the LLM is unavailable the response shows it
@@ -187,22 +187,7 @@ Code in a repository, AGPL licence; Docker image; OpenAPI contract; README (inst
 configuration, limits, model choices with figures); fictitious test set with expected results; web
 page.
 
-## 10. Decisions already taken
-
-| Topic | Decision | To be confirmed by |
-|---|---|---|
-| Contract | Brief + additions of §4.2 | Walid |
-| HTTP codes | §4.3 | Walid |
-| Authentication | None in v1 | Walid |
-| Level thresholds | Starting values tuned on the test set | Management |
-| Target quality | No valid IBAN or social security number missed; 11 documents at the expected level | Management |
-| Redacted DOCX | Bonus only if time remains | Management |
-| Logs | No content, no value (rule of the brief) | — |
-| Redaction tool | To be chosen after checking the licence (see `design.md` §7) | Developer |
-| LLM | `mistral-large-3` by default, `glm-5.3-flash` as fallback; configuration separate from code | Management (agreed) |
-| Repository | Developer's personal GitHub, private, agreed with management | — |
-
-## 11. Extensions (out of v1, no commitment)
+## 10. Extensions (out of v1, no commitment)
 
 Multi-format test interface; automatic model benchmark report; OCR of scans, XLSX, PPTX;
 redacted DOCX. A feasibility study on **video** (audio extraction, transcription, passing the text
