@@ -68,6 +68,16 @@ class PdfExtractorTest {
     }
 
     @Test
+    void pdfWithOnlyNonBreakingSpacesThrowsNoReadableText() throws Exception {
+        final byte[] pdf = toBytes(documentWithPages("\u00A0\u00A0 \u00A0"));
+
+        final UnreadableDocumentException e = assertThrows(UnreadableDocumentException.class,
+                () -> new PdfExtractor().extract(pdf));
+
+        assertEquals("no readable text", e.getMessage());
+    }
+
+    @Test
     void passwordProtectedPdfThrowsPasswordProtected() throws Exception {
         final PDDocument document = documentWithPages("secret");
         final StandardProtectionPolicy policy = new StandardProtectionPolicy("owner", "user",
