@@ -1,0 +1,29 @@
+app:
+  # Filtered by the Spring Boot parent POM at build time.
+  version: "@project.version@"
+
+limits:
+  max-file-mb: 50
+  max-text-chars: 1000000
+  max-document-seconds: 60
+  max-decompressed-mb: 200
+
+scoring:
+  medium-from: 30
+  high-from: 70
+  repeat-bonus: 0.10
+  repeat-cap: 10
+  weights:
+    FR_NIR: 45
+    ID_NUMBER: 40
+    HEALTH: 40
+    IBAN: 35
+    CREDIT_CARD: 35
+    BIRTH_DATE: 20
+    SALARY: 20
+    PERSON: 8
+    ADDRESS: 8
+    PHONE: 5
+    EMAIL: 5
+    SIRET: 3
+    SIREN: 3
