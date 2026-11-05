@@ -2,8 +2,16 @@ app:
   # Filtered by the Spring Boot parent POM at build time.
   version: "@project.version@"
 
+spring:
+  servlet:
+    multipart:
+      # One file never exceeds limits.max-file-mb; a request may carry several files.
+      max-file-size: ${limits.max-file-mb}MB
+      max-request-size: ${limits.max-request-mb}MB
+
 limits:
   max-file-mb: 50
+  max-request-mb: 500
   max-text-chars: 1000000
   max-document-seconds: 60
   max-decompressed-mb: 200
