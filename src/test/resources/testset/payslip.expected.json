@@ -1,0 +1,8 @@
+{
+  "file": "payslip.pdf",
+  "status": "analyzed",
+  "minimum_level": "HIGH",
+  "required_findings": ["FR_NIR", "IBAN"],
+  "values_never_returned": ["285057512345623", "2 85 05 75 123 456 23", "FR7630006000011234567890189", "FR76 3000", "Camille Moreau"],
+  "note": "Name, address and salary are found only by the NER and the LLM (later plans); the rules alone already give HIGH."
+}

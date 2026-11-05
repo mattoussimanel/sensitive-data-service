@@ -1,0 +1,9 @@
+{
+  "file": "sales-brochure.pdf",
+  "status": "analyzed",
+  "minimum_level": "LOW",
+  "maximum_level": "LOW",
+  "max_findings": 0,
+  "values_never_returned": ["12 rue des Lilas", "Table Nordique"],
+  "note": "False-positive check: product names and the company address."
+}

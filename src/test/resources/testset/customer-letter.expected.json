@@ -1,0 +1,7 @@
+{
+  "file": "customer-letter.docx",
+  "status": "analyzed",
+  "required_findings": ["EMAIL", "PHONE"],
+  "values_never_returned": ["service.clients@example.org", "04 78 12 34 56", "Sofia Laurent", "8 avenue des Tilleuls"],
+  "note": "DOCX end to end. The specification expects MEDIUM (a name and an address): that needs the NER, added by a later plan."
+}

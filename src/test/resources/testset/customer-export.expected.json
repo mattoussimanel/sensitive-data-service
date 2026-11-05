@@ -1,0 +1,8 @@
+{
+  "file": "customer-export.csv",
+  "status": "analyzed",
+  "minimum_level": "MEDIUM",
+  "required_findings": ["EMAIL", "PHONE"],
+  "values_never_returned": ["camille.moreau0@example.org", "example.org", "06 00 00 00 00", "06 07 13 17 19", "Julien Petit"],
+  "note": "The specification expects HIGH for this export: that needs the NER (volume of names), added by a later plan. Rules alone must reach MEDIUM."
+}
