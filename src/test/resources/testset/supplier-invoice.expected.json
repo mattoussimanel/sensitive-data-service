@@ -1,0 +1,8 @@
+{
+  "file": "supplier-invoice.pdf",
+  "status": "analyzed",
+  "minimum_level": "MEDIUM",
+  "maximum_level": "MEDIUM",
+  "required_findings": ["IBAN", "SIRET"],
+  "values_never_returned": ["FR9630003012340098765432101", "FR96 3000 3012", "12345678200010", "123 456 782 00010"]
+}

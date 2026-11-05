@@ -33,7 +33,7 @@ public class PdfExtractor implements TextExtractor {
                 stripper.setStartPage(number);
                 stripper.setEndPage(number);
                 final String text = stripper.getText(document);
-                if (!text.isBlank()) {
+                if (!Texts.isBlank(text)) {
                     hasText = true;
                 }
                 pages.add(new PageText(number, text));

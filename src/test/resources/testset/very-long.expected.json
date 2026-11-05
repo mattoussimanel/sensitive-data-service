@@ -1,0 +1,9 @@
+{
+  "file": "very-long.pdf",
+  "status": "analyzed",
+  "truncated": true,
+  "minimum_level": "MEDIUM",
+  "required_findings": ["IBAN"],
+  "values_never_returned": ["FR7630006000011234567890189", "FR76 3000 6000"],
+  "note": "More than 1,000,000 characters. The IBAN is on the last page, after the limit: the rules still find it, the NER and the LLM are not run."
+}

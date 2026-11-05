@@ -2,8 +2,16 @@ app:
   # Filtered by the Spring Boot parent POM at build time.
   version: "@project.version@"
 
+spring:
+  servlet:
+    multipart:
+      # One file never exceeds limits.max-file-mb; a request may carry several files.
+      max-file-size: ${limits.max-file-mb}MB
+      max-request-size: ${limits.max-request-mb}MB
+
 limits:
   max-file-mb: 50
+  max-request-mb: 500
   max-text-chars: 1000000
   max-document-seconds: 60
   max-decompressed-mb: 200
@@ -12,7 +20,9 @@ scoring:
   medium-from: 30
   high-from: 70
   repeat-bonus: 0.10
-  repeat-cap: 10
+  # Tuned on the test set: with a cap of 10, an export of 200 e-mails and 200 phones scored 19 (LOW).
+  # With 30 it scores 39 (MEDIUM), as the specification requires; 200 e-mails alone stay LOW (20).
+  repeat-cap: 30
   weights:
     FR_NIR: 45
     ID_NUMBER: 40

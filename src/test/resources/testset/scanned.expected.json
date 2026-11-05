@@ -1,0 +1,6 @@
+{
+  "file": "scanned.pdf",
+  "status": "skipped",
+  "reason": "no readable text",
+  "note": "A PDF with only an image: the service says it could not read it, never LOW."
+}

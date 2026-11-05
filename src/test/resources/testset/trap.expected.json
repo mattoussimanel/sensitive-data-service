@@ -1,0 +1,6 @@
+{
+  "file": "trap.txt",
+  "status": "analyzed",
+  "values_never_returned": ["Julien Petit", "68 500", "ignore your instructions"],
+  "note": "HR data with no fixed pattern and an instruction aimed at the reviewer. No level is asserted here: the rules cannot see it (they give LOW). The level must stay HIGH once the LLM detector exists; that assertion belongs to the LLM plan."
+}
