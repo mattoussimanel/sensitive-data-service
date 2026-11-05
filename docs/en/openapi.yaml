@@ -1,0 +1,404 @@
+openapi: 3.0.3
+info:
+  title: Sensitive data detection service
+  version: 1.0.0-draft
+  description: |
+    Receives documents and returns a sensitivity score (level, categories, positions) and,
+    optionally, a redacted PDF. The service stores nothing.
+
+    Absolute rule: no detected value in any response, only type, category, count and position.
+
+    Items marked PROPOSAL are additions to the original brief, to be validated with the
+    architect.
+  license:
+    name: AGPL-3.0-or-later
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: analysis
+  - name: redaction
+  - name: service
+paths:
+  /v1/analyze:
+    post:
+      tags: [analysis]
+      summary: Analyse one or more files
+      description: |
+        Returns one result per file. The answer is 200 even if a file is skipped or in error
+        (PROPOSAL): the status is carried by each result.
+      operationId: analyze
+      parameters:
+        - $ref: '#/components/parameters/Detectors'
+        - $ref: '#/components/parameters/Categories'
+        - $ref: '#/components/parameters/IncludeLocations'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Results per file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyzeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /v1/redact:
+    post:
+      tags: [redaction]
+      summary: Redact a PDF file
+      description: |
+        The text found by the rules and the entity model is really removed from the PDF.
+        Refused (422) if the document is truncated or the format is not PDF.
+        Multipart response (PROPOSAL): part `result` (JSON) and part `file` (PDF).
+
+        Not available yet: until the redaction plan ships, the service answers 501.
+      operationId: redact
+      parameters:
+        - $ref: '#/components/parameters/Detectors'
+        - $ref: '#/components/parameters/Categories'
+        - $ref: '#/components/parameters/RedactionStyle'
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Redacted PDF and result
+          content:
+            multipart/mixed:
+              schema:
+                type: object
+                properties:
+                  result:
+                    $ref: '#/components/schemas/FileResult'
+                  file:
+                    type: string
+                    format: binary
+              encoding:
+                result:
+                  contentType: application/json
+                file:
+                  contentType: application/pdf
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          description: File larger than the limit
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Unsupported format
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Redaction refused (truncated document or format that cannot be redacted)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '501':
+          description: Not implemented yet
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/health:
+    get:
+      tags: [service]
+      summary: State of the service and the detectors
+      operationId: health
+      responses:
+        '200':
+          description: State
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /v1/categories:
+    get:
+      tags: [service]
+      summary: Recognised categories and entity types
+      operationId: categories
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriesResponse'
+components:
+  parameters:
+    Detectors:
+      name: detectors
+      in: query
+      description: Detectors to use, comma separated. Default rules,ner,llm.
+      schema:
+        type: string
+        default: rules,ner,llm
+        example: rules,ner
+    Categories:
+      name: categories
+      in: query
+      description: Only look for these categories, comma separated.
+      schema:
+        type: string
+        example: IDENTITY,FINANCIAL
+    RedactionStyle:
+      name: redaction_style
+      in: query
+      description: black = black rectangle, label = type label (for example [NAME]).
+      schema:
+        type: string
+        enum: [black, label]
+        default: black
+    IncludeLocations:
+      name: include_locations
+      in: query
+      description: PROPOSAL. false to not return the positions.
+      schema:
+        type: boolean
+        default: true
+    RequestId:
+      name: X-Request-Id
+      in: header
+      description: PROPOSAL. Correlation identifier, returned in the response.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Malformed request (missing file field, invalid parameter)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Category:
+      type: string
+      enum: [IDENTITY, CONTACT, FINANCIAL, HR, HEALTH]
+      description: HEALTH is a PROPOSAL.
+    EntityType:
+      type: string
+      enum:
+        - PERSON
+        - ADDRESS
+        - BIRTH_DATE
+        - SALARY
+        - HEALTH
+        - ID_NUMBER
+        - FR_NIR
+        - IBAN
+        - CREDIT_CARD
+        - SIRET
+        - SIREN
+        - PHONE
+        - EMAIL
+    Level:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+    DetectorName:
+      type: string
+      enum: [rules, ner, llm]
+    DetectorState:
+      type: string
+      enum: [ok, unavailable, timeout, skipped]
+      description: unavailable, timeout and skipped are PROPOSALS for more precision.
+    AnalyzeResponse:
+      type: object
+      required: [results]
+      properties:
+        request_id:
+          type: string
+          description: PROPOSAL.
+        schema_version:
+          type: string
+          description: PROPOSAL.
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileResult'
+    FileResult:
+      type: object
+      required: [filename, status]
+      properties:
+        filename:
+          type: string
+        status:
+          type: string
+          enum: [analyzed, skipped, error]
+        reason:
+          type: string
+          description: Present when status is skipped or error.
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        level:
+          allOf:
+            - $ref: '#/components/schemas/Level'
+          nullable: true
+          description: |
+            PROPOSAL: absent or null when no reliable level exists (skipped file, or truncated
+            document with no finding). A document that was not analysed is never LOW.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        summary:
+          type: string
+          description: Summary produced by the LLM, without any detected value.
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        detectors:
+          type: object
+          description: State of each detector.
+          properties:
+            rules:
+              $ref: '#/components/schemas/DetectorState'
+            ner:
+              $ref: '#/components/schemas/DetectorState'
+            llm:
+              $ref: '#/components/schemas/DetectorState'
+        detectors_not_run:
+          type: array
+          description: PROPOSAL. Detectors that did not run, in particular if the document is truncated.
+          items:
+            $ref: '#/components/schemas/DetectorName'
+        truncated:
+          type: boolean
+        timings:
+          type: object
+          description: PROPOSAL. Durations in milliseconds.
+          properties:
+            total_ms:
+              type: integer
+            rules_ms:
+              type: integer
+            ner_ms:
+              type: integer
+            llm_ms:
+              type: integer
+    Finding:
+      type: object
+      required: [type, category, count, detector]
+      properties:
+        type:
+          $ref: '#/components/schemas/EntityType'
+        category:
+          $ref: '#/components/schemas/Category'
+        count:
+          type: integer
+          minimum: 1
+        detector:
+          $ref: '#/components/schemas/DetectorName'
+    Location:
+      type: object
+      required: [type, page, start, end]
+      description: |
+        Position of a passage. `page` starts at 1; `start` and `end` are character offsets in
+        the text of the page (PROPOSAL for the definition). No text value.
+      properties:
+        type:
+          $ref: '#/components/schemas/EntityType'
+        page:
+          type: integer
+          minimum: 1
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 0
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [UP, DEGRADED, DOWN]
+          description: DEGRADED when an optional detector is missing. PROPOSAL.
+        detectors:
+          type: object
+          properties:
+            rules:
+              $ref: '#/components/schemas/DetectorState'
+            ner:
+              $ref: '#/components/schemas/DetectorState'
+            llm:
+              $ref: '#/components/schemas/DetectorState'
+        limits:
+          type: object
+          description: PROPOSAL. Configured limits.
+          properties:
+            max_file_mb:
+              type: integer
+            max_text_chars:
+              type: integer
+            max_document_seconds:
+              type: integer
+        service_version:
+          type: string
+    CategoriesResponse:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                $ref: '#/components/schemas/Category'
+              types:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EntityType'
+    Problem:
+      type: object
+      description: Format application/problem+json.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+          description: Never contains document content.
+        reason:
+          type: string
+          example: truncated

@@ -1,0 +1,17 @@
+services:
+  sensitive-data-service:
+    build: .
+    image: sensitive-data-service
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional: override the limits (defaults shown).
+      LIMITS_MAX_FILE_MB: "50"
+      LIMITS_MAX_TEXT_CHARS: "1000000"
+      LIMITS_MAX_DOCUMENT_SECONDS: "60"
+      LIMITS_MAX_DECOMPRESSED_MB: "200"
+    # The service stores nothing: the container file system is read-only,
+    # only an in-memory /tmp is writable (upload buffering).
+    read_only: true
+    tmpfs:
+      - /tmp

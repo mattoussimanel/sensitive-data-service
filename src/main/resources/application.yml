@@ -9,6 +9,10 @@ spring:
       max-file-size: ${limits.max-file-mb}MB
       max-request-size: ${limits.max-request-mb}MB
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
 limits:
   max-file-mb: 50
   max-request-mb: 500

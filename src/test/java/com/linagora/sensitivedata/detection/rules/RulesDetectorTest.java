@@ -123,4 +123,17 @@ class RulesDetectorTest {
         assertEquals(List.of(EntityType.EMAIL, EntityType.IBAN, EntityType.FR_NIR),
                 matches.stream().map(Match::type).toList());
     }
+
+    @Test
+    void aMillionCharactersOfEmailsAreScannedInLinearTime() {
+        final StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 45_000; i++) {
+            text.append("user").append(i).append("@example.com\n");
+        }
+
+        final List<Match> matches = assertTimeoutPreemptively(java.time.Duration.ofSeconds(3),
+                () -> detector.detect(page(text.toString())));
+
+        assertEquals(45_000, matches.size());
+    }
 }
