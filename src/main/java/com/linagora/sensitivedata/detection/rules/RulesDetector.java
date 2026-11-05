@@ -64,14 +64,31 @@ public class RulesDetector implements Detector {
             for (final Rule rule : rules) {
                 candidates.addAll(rule.find(page));
             }
-            for (final Match candidate : candidates) {
-                if (candidates.stream().noneMatch(other -> swallows(other, candidate))) {
-                    result.add(candidate);
-                }
-            }
+            result.addAll(withoutSwallowed(candidates));
         }
         result.sort(Comparator.comparingInt(Match::page).thenComparingInt(Match::start));
         return result;
+    }
+
+    /**
+     * Sweeps the candidates by position (earliest start first, longest first) and compares each
+     * one only with the matches still open at its start, so a text with tens of thousands of
+     * findings is not compared pair by pair.
+     */
+    private static List<Match> withoutSwallowed(final List<Match> candidates) {
+        final List<Match> sorted = new ArrayList<>(candidates);
+        sorted.sort(Comparator.comparingInt(Match::start)
+                .thenComparing(Comparator.comparingInt((Match m) -> m.end() - m.start()).reversed()));
+        final List<Match> open = new ArrayList<>();
+        final List<Match> kept = new ArrayList<>();
+        for (final Match candidate : sorted) {
+            open.removeIf(other -> other.end() <= candidate.start());
+            if (open.stream().noneMatch(other -> swallows(other, candidate))) {
+                kept.add(candidate);
+            }
+            open.add(candidate);
+        }
+        return kept;
     }
 
     private static boolean swallows(final Match outer, final Match inner) {
