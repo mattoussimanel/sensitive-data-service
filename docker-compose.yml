@@ -10,8 +10,31 @@ services:
       LIMITS_MAX_TEXT_CHARS: "1000000"
       LIMITS_MAX_DOCUMENT_SECONDS: "60"
       LIMITS_MAX_DECOMPRESSED_MB: "200"
+      # LLM detector: taken from your shell, empty means "not configured".
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-mistral-large-3}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      # NER detector: the container below, reachable only inside the compose network.
+      # Set NER_BASE_URL to an empty value to run without it.
+      NER_BASE_URL: ${NER_BASE_URL-http://ner-service:8000}
+      NER_TIMEOUT_SECONDS: ${NER_TIMEOUT_SECONDS:-30}
+    depends_on:
+      - ner-service
     # The service stores nothing: the container file system is read-only,
     # only an in-memory /tmp is writable (upload buffering).
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  # Entity recognition (names, addresses, ...). It receives the document text, so it is not
+  # published on the host: only sensitive-data-service can reach it. It stores and logs nothing.
+  ner-service:
+    build:
+      context: ner-service
+      args:
+        NER_ENGINE: ${NER_ENGINE:-gliner}
+    image: sensitive-data-ner
     read_only: true
     tmpfs:
       - /tmp

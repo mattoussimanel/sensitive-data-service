@@ -14,5 +14,13 @@ public interface Detector {
 
     DetectorName name();
 
+    /**
+     * Throws {@link DetectorUnavailableException} when a remote service fails or times out.
+     */
     List<Match> detect(DocumentText text);
+
+    /** False when the detector cannot run at all (for example its service address is not set). */
+    default boolean isAvailable() {
+        return true;
+    }
 }

@@ -1,0 +1,54 @@
+"""HTTP face of the NER container.
+
+The service stores nothing. It logs counts and timings only: never the request text and never
+the text of an entity.
+"""
+import logging
+import time
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from engines import LABELS, load_engine
+
+log = logging.getLogger("ner")
+app = FastAPI(title="NER service", docs_url=None, redoc_url=None)
+
+_engine = None
+
+
+def get_engine():
+    global _engine
+    if _engine is None:
+        _engine = load_engine()
+    return _engine
+
+
+class EntitiesRequest(BaseModel):
+    text: str
+
+
+def _clean(entity, length):
+    """Keeps only the four public fields, and only valid ones."""
+    label = entity.get("label")
+    start, end = entity.get("start"), entity.get("end")
+    if label not in LABELS or not isinstance(start, int) or not isinstance(end, int):
+        return None
+    if not 0 <= start < end <= length:
+        return None
+    return {"label": label, "start": start, "end": end, "score": float(entity.get("score", 0.0))}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "engine": get_engine().name}
+
+
+@app.post("/entities")
+def entities(request: EntitiesRequest):
+    begin = time.perf_counter()
+    found = get_engine().extract(request.text) if request.text else []
+    cleaned = [e for e in (_clean(entity, len(request.text)) for entity in found) if e]
+    log.info("entities=%d chars=%d ms=%d", len(cleaned), len(request.text),
+             (time.perf_counter() - begin) * 1000)
+    return {"entities": cleaned}

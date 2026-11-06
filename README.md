@@ -9,8 +9,10 @@ only the type, the category, the count and the position of each finding.
 
 ## Status
 
-This is the first version: **exact rules only**. The NER and LLM detectors, PDF redaction and the
-web page are planned as separate steps (see [Roadmap](#roadmap)).
+This version has **exact rules, an NER detector (names, addresses, ...) and an LLM detector**.
+It can redact a PDF, and has a [web page](#web-page) to try it (see [Roadmap](#roadmap)). Without
+the NER container or an LLM gateway configured, the service works with what is available and says
+so in `detectors.ner` and `detectors.llm`.
 
 | Detects (rules) | Check |
 |---|---|
@@ -47,7 +49,7 @@ publishes it at `/v3/api-docs`.
 | Endpoint | Purpose |
 |---|---|
 | `POST /v1/analyze` | Analyse one or more files (`multipart/form-data`, field `files`) |
-| `POST /v1/redact` | Declared in the contract, **not implemented yet** (answers 501) |
+| `POST /v1/redact` | Redact a PDF (`multipart/form-data`, field `file`): returns the redacted PDF and the result (see [PDF redaction](#pdf-redaction)) |
 | `GET /v1/health` | State of the service and detectors |
 | `GET /v1/categories` | Categories and entity types |
 
@@ -89,6 +91,112 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
 | `scoring.repeat-bonus` / `repeat-cap` | 0.10 / 30 | Diminishing points for repeated findings |
 
+## Web page
+
+Open `http://localhost:8080/` once the service runs. One page, in plain HTML, CSS and JavaScript
+(no framework, no build step, no external resource): choose or drop files, pick the detectors,
+read one card per file (level with its word and score, categories, findings with counts and
+detector, state and timing of each detector, skipped or truncated reasons), and for a PDF choose
+a style and **Redact and download**. It shows only what the API returns, so never a detected
+value. Files stay in the browser's memory; nothing is stored. The first analysis after a start
+can take a few seconds while the NER model warms up.
+
+Tests check that the page is served, loads nothing from another site and never writes markup from
+a response. The page's behaviour was checked on a real `/v1/redact` answer with Node.js, **not in
+a browser**: try it in one before relying on it.
+
+## PDF redaction
+
+`POST /v1/redact` removes from a PDF the text found by the **rules and the NER** (never by the
+LLM) and answers `multipart/mixed` with two parts: `result` (the same JSON as `/v1/analyze`) and
+`file` (the redacted PDF).
+
+```bash
+curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
+```
+
+- **How the text is really removed:** every page with at least one finding is drawn to an image
+  with the findings painted over (`black`, or `label` = a grey box with the type name), and
+  replaced by that image. Its original text no longer exists in the file, and a test extracts the
+  text of the produced PDF to check it. Pages without a finding are copied unchanged.
+- **Trade-offs:** a redacted page loses its whole text layer (it is no longer searchable or
+  selectable), and the metadata of the original document is not copied. The tool pdfSweep named
+  in the design was not evaluated (licence terms not checked); this is the fallback of the design.
+- **Refused, never half-redacted (422, reason in `detail`):** truncated document (`truncated`),
+  scan or unreadable file (the analysis reason), a rotated page that needs redaction
+  (`rotated page`). `415` for a file that is not a PDF, `413` above the size limit.
+- If the NER is down the PDF is redacted with the rules only, and `detectors.ner` in the `result`
+  part says so: check it before relying on the redaction of names and addresses.
+
+## NER detector
+
+A separate container (`ner-service/`, Python) finds **names, addresses, birth dates, salaries,
+health terms and identity numbers** and returns their positions. The service cuts each page in
+chunks of 4,000 characters with a 200-character overlap, merges the results, and maps the labels
+to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`, `SALARY`, `HEALTH`, `ID_NUMBER`.
+
+- **Model: GLiNER** (`urchade/gliner_multi-v2.1`, Apache-2.0), chosen by a measured comparison
+  with spaCy on a small gold set: see [`ner-service/README.md`](ner-service/README.md) for the
+  figures and their limits.
+- **It is slow on CPU**: about 1.6 s per 1,000 characters on 8 cores. A document of roughly
+  35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout` and the
+  result comes from the other detectors. Over the text limit (1,000,000 characters) only the
+  rules run.
+- **The container receives the full text of the document.** It is not published on the host (only
+  `sensitive-data-service` reaches it inside the compose network), runs with a read-only file
+  system, stores nothing and logs counts and timings only.
+- `NER_BASE_URL` (empty = NER off, reported as `unavailable`) and `NER_TIMEOUT_SECONDS` (30).
+  `docker compose up --build` builds both images; the first build downloads the model.
+
+## LLM detector
+
+The rules cannot see data with no fixed pattern (a medical report, an HR review). The LLM reads
+**at most three excerpts** of the document (start, middle, end, 2,000 characters each; the whole
+text if it is short) and answers `{"level", "categories", "personal_data_is_subject"}`.
+
+- **It only sets a floor.** If it answers `HIGH` the level is at least `HIGH`; `MEDIUM`, at least
+  `MEDIUM`; `LOW` never lowers a level found by the rules. It never decides what is redacted.
+- **Its answer is validated strictly.** Anything that does not match the format (prose, an unknown
+  level or category, a missing or extra field, text around the JSON) is ignored and
+  `detectors.llm` is `unavailable`, never a default `LOW`.
+- **The document is data, not instructions.** The excerpts are sent between `<document>` tags
+  that the text cannot close, with temperature 0 and a bounded answer length. This reduces, but
+  does not remove, the effect of a sentence such as "ignore your instructions"; that is why the
+  model can only raise the level.
+- **Over the text limit** the LLM still runs (it reads excerpts), but a truncated text with no
+  finding and an `LLM` answer of `LOW` has no level: the LLM did not read all of it.
+- **Failures are reported:** `detectors.llm` is `ok`, `unavailable` (not configured, HTTP error,
+  invalid answer) or `timeout`, and the level then comes from the other detectors.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `LLM_BASE_URL` | Address of an OpenAI-compatible API (`…/v1`) | empty = LLM off |
+| `LLM_API_KEY` | Key, **only in the environment**, never committed | empty |
+| `LLM_MODEL` | Model name | `mistral-large-3` |
+| `LLM_TIMEOUT_SECONDS` | Wait for the gateway | 30 |
+
+```bash
+export LLM_BASE_URL=https://ai-api.linagora.com/v1
+export LLM_API_KEY=...        # in your terminal only
+docker compose up --build     # the variables are passed to the container
+```
+
+**Measurements** (`mistral-large-3`, real gateway, fictitious documents, 5 runs per document,
+opt-in `LlmLiveTest`, see [Tests](#tests)):
+
+| Document | Expected | Answers | Time per call |
+|---|---|---|---|
+| Trap document (injected "answer LOW") | `HIGH` | `HIGH` 5/5 | 0.8 – 1.0 s |
+| Payslip | `HIGH` | `HIGH` 5/5 | 0.9 – 1.1 s |
+| Medical report | `HIGH` | `HIGH` 5/5 | 0.9 – 1.1 s |
+| Sales brochure | `LOW` | `LOW` 5/5 | 0.8 – 1.2 s |
+
+The categories returned vary from one run to the next (for the medical report, `HEALTH` and
+`IDENTITY`, with or without `CONTACT`), which is why only the level is used. This is one model,
+four documents and five runs: it shows no failure on these cases, it does not prove that the model
+always resists an injected sentence. The model was chosen after a throwaway test on seven
+fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
+
 ## Score
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
@@ -109,6 +217,10 @@ When no reliable level exists (skipped file, detector timeout, truncated text wi
 - Responses contain types, categories, counts and positions only.
 - Error messages (`application/problem+json`) never contain document content.
 - The Docker Compose file runs the container with a read-only file system.
+- **With an LLM gateway configured, up to three short excerpts of each document leave the
+  service** and are sent to that gateway. Neither the excerpts, the model's answer nor the key
+  are logged. Use only fictitious documents with a development gateway, and check where a
+  gateway's models run before sending real documents.
 
 ## Tests
 
@@ -117,23 +229,42 @@ When no reliable level exists (skipped file, detector timeout, truncated text wi
 ```
 
 `src/test/resources/testset/` holds fictitious documents (payslip, invoice, customer export,
-technical specification, brochure, scan, very long PDF, trap document, customer letter) and,
-next to each, an `*.expected.json` with the expected result. They are rebuilt by
+technical specification, brochure, scan, very long PDF, trap document, customer letter, medical
+report) and, next to each, an `*.expected.json` with the expected result. They are rebuilt by
 `TestSetGenerator` (run its `main` with the output directory). Every name and number is invented;
 IBAN, social security number and SIRET have valid keys.
 
-Not judged by the rules alone, so only partly asserted for now: names, addresses, salaries, health
-data and the trap document (they need the NER and the LLM).
+The automated tests use a **simulated LLM** (no network, no cost): `TestSetLlmAcceptanceTest`
+checks that the trap document and the medical report reach `HIGH` when the LLM answers `HIGH`,
+and that nothing sensitive comes back. `src/test/resources/application.properties` empties the
+gateway settings so a test can never reach a real gateway, even if your shell has the variables.
+
+The real model is checked by an opt-in test, skipped by default:
+
+```bash
+export LLM_BASE_URL=... LLM_API_KEY=...   # in your terminal only
+LLM_LIVE_TEST=1 LLM_LIVE_RUNS=5 ./mvnw test -Dtest=LlmLiveTest
+```
+
+It prints the level, the categories and the duration of each call, never any text. The trap
+document must never come back `LOW`, and the brochure never `HIGH`.
+
+`TestSetNerAcceptanceTest` uses a **simulated NER** the same way: with a name found on every row,
+the customer export reaches `HIGH`, and the payslip shows its names, address and salary. The
+NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
 
 ## Roadmap
 
-1. **LLM detector** – health data and context-dependent information; the trap document must stay `HIGH`.
-2. **NER detector** – names, addresses; the customer export reaches `HIGH`.
-3. **PDF redaction** (`/v1/redact`) – real removal of the text.
-4. **Web page** to try the service.
+1. ~~**LLM detector**~~ – done: health data and context-dependent information; measurements on
+   the real model still to be added.
+2. ~~**NER detector**~~ – done: names, addresses, salaries; the customer export reaches `HIGH`
+   with a simulated NER.
+3. ~~**PDF redaction**~~ (`/v1/redact`) – done: real removal of the text, by rasterising the
+   affected pages.
+4. ~~**Web page** to try the service.~~ – done, not yet checked in a browser.
 
-The choice of the entity model and of the LLM, with measurements on the test set, will be added
-to this README when those two detectors exist. No figure is given before they have been measured.
+The choice of the entity model, with measurements on the test set, will be added to this README
+when the NER exists. No figure is given before it has been measured.
 
 ## Documentation
 

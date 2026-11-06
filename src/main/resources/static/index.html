@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensitive data detection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sensitive data detection</h1>
+    <p class="lead">Upload documents (TXT, CSV, PDF, DOCX) to see how sensitive they are. Nothing is stored,
+      and the detected values are never shown: only types, counts and positions.</p>
+    <ul id="health" class="pills" aria-label="Service state"></ul>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="upload-title">
+      <h2 id="upload-title">1. Choose files</h2>
+      <label id="drop" class="drop" for="files">
+        <span>Drop files here or click to choose</span>
+        <input id="files" type="file" multiple accept=".txt,.csv,.pdf,.docx">
+      </label>
+      <ul id="chosen" class="chosen"></ul>
+
+      <fieldset>
+        <legend>Detectors</legend>
+        <label><input type="checkbox" name="detector" value="rules" checked> Rules (IBAN, card, NIR, SIRET, phone, e-mail)</label>
+        <label><input type="checkbox" name="detector" value="ner" checked> NER (names, addresses, salaries, ...)</label>
+        <label><input type="checkbox" name="detector" value="llm" checked> LLM (overall level; sends short excerpts to the gateway)</label>
+      </fieldset>
+
+      <button id="analyze" type="button" disabled>Analyze</button>
+      <p id="message" class="message" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">2. Results</h2>
+      <div id="results"><p class="muted">No analysis yet.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Redaction (PDF only) uses the rules and the NER, never the LLM. A redacted page becomes an image
+      and loses its text layer.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

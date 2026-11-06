@@ -41,3 +41,18 @@ scoring:
     EMAIL: 5
     SIRET: 3
     SIREN: 3
+
+# The gateway address and key come from the environment and are never committed.
+# Without both, the LLM detector reports "unavailable".
+llm:
+  base-url: ${LLM_BASE_URL:}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:mistral-large-3}
+  timeout-seconds: ${LLM_TIMEOUT_SECONDS:30}
+  excerpt-chars: 2000
+
+# Address of the NER container (for example http://ner-service:8000). Empty = NER off,
+# reported as "unavailable".
+ner:
+  base-url: ${NER_BASE_URL:}
+  timeout-seconds: ${NER_TIMEOUT_SECONDS:30}

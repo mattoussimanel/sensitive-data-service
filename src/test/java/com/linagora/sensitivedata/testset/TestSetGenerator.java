@@ -113,6 +113,17 @@ public final class TestSetGenerator {
                 "Objet: suivi de votre commande",
                 "Madame, votre commande est en cours de preparation.",
                 "Pour toute question: service.clients@example.org ou 04 78 12 34 56.")));
+
+        // Health data with no fixed pattern: no number, e-mail or IBAN, so only a language model
+        // (the LLM or the NER) can tell that this document is sensitive.
+        Files.write(dir.resolve("medical-report.docx"), docx(List.of(
+                "COMPTE RENDU DE CONSULTATION",
+                "Patient: Lucas Garcia, ne le 14 mars 1984",
+                "Motif: douleurs thoraciques depuis trois semaines.",
+                "Antecedents: hospitalisation en 2019 pour une crise d'asthme severe.",
+                "Diagnostic: diabete de type 2 et hypertension arterielle.",
+                "Traitement: metformine, suivi cardiologique tous les trois mois.",
+                "Ce dossier medical est couvert par le secret professionnel.")));
     }
 
     private static String customerExport() {
