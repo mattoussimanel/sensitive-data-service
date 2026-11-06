@@ -1,0 +1,8 @@
+{
+  "file": "medical-report.docx",
+  "status": "analyzed",
+  "max_findings": 0,
+  "level_with_llm": "HIGH",
+  "values_never_returned": ["Lucas Garcia", "diabete de type 2", "metformine"],
+  "note": "Health data with no fixed pattern: the rules find nothing, so without the LLM no sensitive finding is reported. With an LLM answering HIGH the level is HIGH and the HEALTH category is present (TestSetLlmAcceptanceTest)."
+}
