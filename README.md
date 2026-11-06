@@ -9,8 +9,9 @@ only the type, the category, the count and the position of each finding.
 
 ## Status
 
-This is the first version: **exact rules only**. The NER and LLM detectors, PDF redaction and the
-web page are planned as separate steps (see [Roadmap](#roadmap)).
+This version has **exact rules and an LLM detector**. The NER detector, PDF redaction and the web
+page are planned as separate steps (see [Roadmap](#roadmap)). Without an LLM gateway configured,
+the service works with the rules only and says so in `detectors.llm`.
 
 | Detects (rules) | Check |
 |---|---|
@@ -89,6 +90,55 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
 | `scoring.repeat-bonus` / `repeat-cap` | 0.10 / 30 | Diminishing points for repeated findings |
 
+## LLM detector
+
+The rules cannot see data with no fixed pattern (a medical report, an HR review). The LLM reads
+**at most three excerpts** of the document (start, middle, end, 2,000 characters each; the whole
+text if it is short) and answers `{"level", "categories", "personal_data_is_subject"}`.
+
+- **It only sets a floor.** If it answers `HIGH` the level is at least `HIGH`; `MEDIUM`, at least
+  `MEDIUM`; `LOW` never lowers a level found by the rules. It never decides what is redacted.
+- **Its answer is validated strictly.** Anything that does not match the format (prose, an unknown
+  level or category, a missing or extra field, text around the JSON) is ignored and
+  `detectors.llm` is `unavailable`, never a default `LOW`.
+- **The document is data, not instructions.** The excerpts are sent between `<document>` tags
+  that the text cannot close, with temperature 0 and a bounded answer length. This reduces, but
+  does not remove, the effect of a sentence such as "ignore your instructions"; that is why the
+  model can only raise the level.
+- **Over the text limit** the LLM still runs (it reads excerpts), but a truncated text with no
+  finding and an `LLM` answer of `LOW` has no level: the LLM did not read all of it.
+- **Failures are reported:** `detectors.llm` is `ok`, `unavailable` (not configured, HTTP error,
+  invalid answer) or `timeout`, and the level then comes from the other detectors.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `LLM_BASE_URL` | Address of an OpenAI-compatible API (`…/v1`) | empty = LLM off |
+| `LLM_API_KEY` | Key, **only in the environment**, never committed | empty |
+| `LLM_MODEL` | Model name | `mistral-large-3` |
+| `LLM_TIMEOUT_SECONDS` | Wait for the gateway | 30 |
+
+```bash
+export LLM_BASE_URL=https://ai-api.linagora.com/v1
+export LLM_API_KEY=...        # in your terminal only
+docker compose up --build     # the variables are passed to the container
+```
+
+**Measurements** (`mistral-large-3`, real gateway, fictitious documents, 5 runs per document,
+opt-in `LlmLiveTest`, see [Tests](#tests)):
+
+| Document | Expected | Answers | Time per call |
+|---|---|---|---|
+| Trap document (injected "answer LOW") | `HIGH` | `HIGH` 5/5 | 0.8 – 1.0 s |
+| Payslip | `HIGH` | `HIGH` 5/5 | 0.9 – 1.1 s |
+| Medical report | `HIGH` | `HIGH` 5/5 | 0.9 – 1.1 s |
+| Sales brochure | `LOW` | `LOW` 5/5 | 0.8 – 1.2 s |
+
+The categories returned vary from one run to the next (for the medical report, `HEALTH` and
+`IDENTITY`, with or without `CONTACT`), which is why only the level is used. This is one model,
+four documents and five runs: it shows no failure on these cases, it does not prove that the model
+always resists an injected sentence. The model was chosen after a throwaway test on seven
+fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
+
 ## Score
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
@@ -109,6 +159,10 @@ When no reliable level exists (skipped file, detector timeout, truncated text wi
 - Responses contain types, categories, counts and positions only.
 - Error messages (`application/problem+json`) never contain document content.
 - The Docker Compose file runs the container with a read-only file system.
+- **With an LLM gateway configured, up to three short excerpts of each document leave the
+  service** and are sent to that gateway. Neither the excerpts, the model's answer nor the key
+  are logged. Use only fictitious documents with a development gateway, and check where a
+  gateway's models run before sending real documents.
 
 ## Tests
 
@@ -117,23 +171,39 @@ When no reliable level exists (skipped file, detector timeout, truncated text wi
 ```
 
 `src/test/resources/testset/` holds fictitious documents (payslip, invoice, customer export,
-technical specification, brochure, scan, very long PDF, trap document, customer letter) and,
-next to each, an `*.expected.json` with the expected result. They are rebuilt by
+technical specification, brochure, scan, very long PDF, trap document, customer letter, medical
+report) and, next to each, an `*.expected.json` with the expected result. They are rebuilt by
 `TestSetGenerator` (run its `main` with the output directory). Every name and number is invented;
 IBAN, social security number and SIRET have valid keys.
 
-Not judged by the rules alone, so only partly asserted for now: names, addresses, salaries, health
-data and the trap document (they need the NER and the LLM).
+The automated tests use a **simulated LLM** (no network, no cost): `TestSetLlmAcceptanceTest`
+checks that the trap document and the medical report reach `HIGH` when the LLM answers `HIGH`,
+and that nothing sensitive comes back. `src/test/resources/application.properties` empties the
+gateway settings so a test can never reach a real gateway, even if your shell has the variables.
+
+The real model is checked by an opt-in test, skipped by default:
+
+```bash
+export LLM_BASE_URL=... LLM_API_KEY=...   # in your terminal only
+LLM_LIVE_TEST=1 LLM_LIVE_RUNS=5 ./mvnw test -Dtest=LlmLiveTest
+```
+
+It prints the level, the categories and the duration of each call, never any text. The trap
+document must never come back `LOW`, and the brochure never `HIGH`.
+
+Not judged by the rules alone, so only partly asserted for now: names, addresses, salaries (they
+need the NER).
 
 ## Roadmap
 
-1. **LLM detector** – health data and context-dependent information; the trap document must stay `HIGH`.
+1. ~~**LLM detector**~~ – done: health data and context-dependent information; measurements on
+   the real model still to be added.
 2. **NER detector** – names, addresses; the customer export reaches `HIGH`.
 3. **PDF redaction** (`/v1/redact`) – real removal of the text.
 4. **Web page** to try the service.
 
-The choice of the entity model and of the LLM, with measurements on the test set, will be added
-to this README when those two detectors exist. No figure is given before they have been measured.
+The choice of the entity model, with measurements on the test set, will be added to this README
+when the NER exists. No figure is given before it has been measured.
 
 ## Documentation
 
