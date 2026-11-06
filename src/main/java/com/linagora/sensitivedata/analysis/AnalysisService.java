@@ -25,6 +25,7 @@ import com.linagora.sensitivedata.api.dto.FindingDto;
 import com.linagora.sensitivedata.api.dto.LocationDto;
 import com.linagora.sensitivedata.config.LimitsProperties;
 import com.linagora.sensitivedata.detection.Detector;
+import com.linagora.sensitivedata.detection.DetectorUnavailableException;
 import com.linagora.sensitivedata.detection.llm.LlmAssessment;
 import com.linagora.sensitivedata.detection.llm.LlmDetector;
 import com.linagora.sensitivedata.detection.llm.LlmUnavailableException;
@@ -136,6 +137,11 @@ public class AnalysisService {
             final boolean wanted = options.detectors().contains(detectorName)
                     && detector != null
                     && (!truncated || detectorName == DetectorName.rules);
+            if (wanted && !detector.isAvailable()) {
+                // Requested, but it cannot run (for example its service address is not set).
+                states.put(detectorName, DetectorState.unavailable);
+                continue;
+            }
             if (!wanted) {
                 states.put(detectorName, DetectorState.skipped);
                 continue;
@@ -197,7 +203,11 @@ public class AnalysisService {
 
     /** A detector can run if it exists, and for the LLM if its address and key are set. */
     private boolean isAvailable(final DetectorName detectorName) {
-        return detectorName == DetectorName.llm ? llm.isConfigured() : detectors.containsKey(detectorName);
+        if (detectorName == DetectorName.llm) {
+            return llm.isConfigured();
+        }
+        final Detector detector = detectors.get(detectorName);
+        return detector != null && detector.isAvailable();
     }
 
     private static boolean concerns(final LlmAssessment answer, final Set<Category> requested) {
@@ -253,8 +263,13 @@ public class AnalysisService {
             future.cancel(true);
             states.put(detectorName, DetectorState.timeout);
         } catch (ExecutionException e) {
-            LOG.warn("Detector {} failed: {}", detectorName, e.getCause().getClass().getSimpleName());
-            states.put(detectorName, DetectorState.unavailable);
+            if (e.getCause() instanceof DetectorUnavailableException unavailable) {
+                // The detector already logged the kind of failure.
+                states.put(detectorName, unavailable.isTimeout() ? DetectorState.timeout : DetectorState.unavailable);
+            } else {
+                LOG.warn("Detector {} failed: {}", detectorName, e.getCause().getClass().getSimpleName());
+                states.put(detectorName, DetectorState.unavailable);
+            }
         } catch (InterruptedException e) {
             future.cancel(true);
             Thread.currentThread().interrupt();

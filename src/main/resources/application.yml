@@ -50,3 +50,9 @@ llm:
   model: ${LLM_MODEL:mistral-large-3}
   timeout-seconds: ${LLM_TIMEOUT_SECONDS:30}
   excerpt-chars: 2000
+
+# Address of the NER container (for example http://ner-service:8000). Empty = NER off,
+# reported as "unavailable".
+ner:
+  base-url: ${NER_BASE_URL:}
+  timeout-seconds: ${NER_TIMEOUT_SECONDS:30}
