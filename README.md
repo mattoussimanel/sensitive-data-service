@@ -10,7 +10,7 @@ only the type, the category, the count and the position of each finding.
 ## Status
 
 This version has **exact rules, an NER detector (names, addresses, ...) and an LLM detector**.
-PDF redaction and the web page are planned as separate steps (see [Roadmap](#roadmap)). Without
+It can redact a PDF. The web page is planned as a separate step (see [Roadmap](#roadmap)). Without
 the NER container or an LLM gateway configured, the service works with what is available and says
 so in `detectors.ner` and `detectors.llm`.
 
@@ -49,7 +49,7 @@ publishes it at `/v3/api-docs`.
 | Endpoint | Purpose |
 |---|---|
 | `POST /v1/analyze` | Analyse one or more files (`multipart/form-data`, field `files`) |
-| `POST /v1/redact` | Declared in the contract, **not implemented yet** (answers 501) |
+| `POST /v1/redact` | Redact a PDF (`multipart/form-data`, field `file`): returns the redacted PDF and the result (see [PDF redaction](#pdf-redaction)) |
 | `GET /v1/health` | State of the service and detectors |
 | `GET /v1/categories` | Categories and entity types |
 
@@ -90,6 +90,29 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `scoring.weights.*` | see below | Points per entity type |
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
 | `scoring.repeat-bonus` / `repeat-cap` | 0.10 / 30 | Diminishing points for repeated findings |
+
+## PDF redaction
+
+`POST /v1/redact` removes from a PDF the text found by the **rules and the NER** (never by the
+LLM) and answers `multipart/mixed` with two parts: `result` (the same JSON as `/v1/analyze`) and
+`file` (the redacted PDF).
+
+```bash
+curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
+```
+
+- **How the text is really removed:** every page with at least one finding is drawn to an image
+  with the findings painted over (`black`, or `label` = a grey box with the type name), and
+  replaced by that image. Its original text no longer exists in the file, and a test extracts the
+  text of the produced PDF to check it. Pages without a finding are copied unchanged.
+- **Trade-offs:** a redacted page loses its whole text layer (it is no longer searchable or
+  selectable), and the metadata of the original document is not copied. The tool pdfSweep named
+  in the design was not evaluated (licence terms not checked); this is the fallback of the design.
+- **Refused, never half-redacted (422, reason in `detail`):** truncated document (`truncated`),
+  scan or unreadable file (the analysis reason), a rotated page that needs redaction
+  (`rotated page`). `415` for a file that is not a PDF, `413` above the size limit.
+- If the NER is down the PDF is redacted with the rules only, and `detectors.ner` in the `result`
+  part says so: check it before relying on the redaction of names and addresses.
 
 ## NER detector
 
@@ -222,7 +245,8 @@ NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
    the real model still to be added.
 2. ~~**NER detector**~~ – done: names, addresses, salaries; the customer export reaches `HIGH`
    with a simulated NER.
-3. **PDF redaction** (`/v1/redact`) – real removal of the text.
+3. ~~**PDF redaction**~~ (`/v1/redact`) – done: real removal of the text, by rasterising the
+   affected pages.
 4. **Web page** to try the service.
 
 The choice of the entity model, with measurements on the test set, will be added to this README

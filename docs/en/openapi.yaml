@@ -65,7 +65,10 @@ paths:
         Refused (422) if the document is truncated or the format is not PDF.
         Multipart response (PROPOSAL): part `result` (JSON) and part `file` (PDF).
 
-        Not available yet: until the redaction plan ships, the service answers 501.
+        Pages with at least one finding are replaced by an image of the page with the findings
+        painted over, so their original text no longer exists in the file; other pages are copied
+        unchanged. The LLM never chooses what is redacted: `detectors` is limited to `rules` and
+        `ner`. `redaction_style` is `black` (default) or `label`.
       operationId: redact
       parameters:
         - $ref: '#/components/parameters/Detectors'
@@ -117,12 +120,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           description: Redaction refused (truncated document or format that cannot be redacted)
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '501':
-          description: Not implemented yet
           content:
             application/problem+json:
               schema:
