@@ -64,7 +64,9 @@ body {
   color: var(--hero-text);
   padding: 28px 0 72px;
 }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
 .brand { display: flex; align-items: center; gap: 12px; }
+.partner-logo { display: block; height: 30px; width: auto; flex: none; }
 .logo { width: 34px; height: 34px; flex: none; }
 h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
 .lead { margin: 10px 0 0; max-width: 40rem; opacity: 0.92; }

@@ -72,6 +72,16 @@ class WebPageTest {
     }
 
     @Test
+    void theLinagoraLogoIsServedByTheServiceItselfWithAnAlternativeText() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.contains("src=\"brand/linagora.png\""), "the page shows the logo");
+        assertTrue(html.contains("alt=\"Linagora\""), "the logo has an alternative text");
+        mockMvc.perform(get("/brand/linagora.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
+    }
+
+    @Test
     void theBrowserMustRevalidateTheFilesSoAnOldStyleIsNeverMixedWithANewPage() throws Exception {
         for (final String path : FILES) {
             final String cacheControl = mockMvc.perform(get(path)).andReturn().getResponse()

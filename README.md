@@ -288,3 +288,7 @@ when the NER exists. No figure is given before it has been measured.
 ## Licence
 
 [GNU Affero General Public License v3.0 or later](LICENSE).
+
+The Linagora logo (`src/main/resources/static/brand/linagora.png`) is a trademark of Linagora. It
+is **not** covered by the AGPL: remove it, or get Linagora's agreement, before publishing or
+redistributing this repository outside the company.
