@@ -9,6 +9,14 @@ spring:
       max-file-size: ${limits.max-file-mb}MB
       max-request-size: ${limits.max-request-mb}MB
 
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # The web page (HTML, CSS, JS) is revalidated at every load: a browser never mixes a new
+          # page with an old style sheet.
+          no-cache: true
+
 springdoc:
   api-docs:
     path: /v3/api-docs

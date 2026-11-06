@@ -60,6 +60,27 @@ class WebPageTest {
     }
 
     @Test
+    void iconsHaveAnExplicitSizeSoTheyStaySmallEvenWithAnOldOrMissingStyleSheet() throws Exception {
+        final String html = body("/index.html");
+        int index = html.indexOf("<svg");
+        assertTrue(index >= 0, "the page has icons");
+        while (index >= 0) {
+            final String tag = html.substring(index, html.indexOf('>', index));
+            assertTrue(tag.contains("width=\"") && tag.contains("height=\""), "icon without a size: " + tag);
+            index = html.indexOf("<svg", index + 1);
+        }
+    }
+
+    @Test
+    void theBrowserMustRevalidateTheFilesSoAnOldStyleIsNeverMixedWithANewPage() throws Exception {
+        for (final String path : FILES) {
+            final String cacheControl = mockMvc.perform(get(path)).andReturn().getResponse()
+                    .getHeader("Cache-Control");
+            assertTrue(cacheControl != null && cacheControl.contains("no-cache"), path + ": " + cacheControl);
+        }
+    }
+
+    @Test
     void theScriptNeverWritesMarkupFromTheResponse() throws Exception {
         final String script = body("/app.js");
 
