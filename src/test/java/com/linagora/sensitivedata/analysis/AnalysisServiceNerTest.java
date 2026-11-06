@@ -86,6 +86,7 @@ class AnalysisServiceNerTest {
                 && f.detector() == DetectorName.ner));
         assertEquals(13, result.score());
         assertNotNull(result.timings().nerMs());
+        assertEquals("Rules and NER analysis", result.summary());
     }
 
     @Test
@@ -95,6 +96,7 @@ class AnalysisServiceNerTest {
         assertEquals(DetectorState.unavailable, result.detectors().get(DetectorName.ner));
         assertEquals(DetectorState.ok, result.detectors().get(DetectorName.rules));
         assertEquals(5, result.score());
+        assertEquals("Rules-only analysis", result.summary());
     }
 
     @Test

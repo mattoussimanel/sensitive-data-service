@@ -58,7 +58,6 @@ public class AnalysisService {
     private static final Logger LOG = LoggerFactory.getLogger(AnalysisService.class);
 
     private static final String RULES_ONLY_SUMMARY = "Rules-only analysis";
-    private static final String RULES_AND_LLM_SUMMARY = "Rules and LLM analysis";
 
     private final ExtractorRegistry registry;
     private final Map<DetectorName, Detector> detectors = new EnumMap<>(DetectorName.class);
@@ -209,8 +208,7 @@ public class AnalysisService {
 
         return new FileResult(name, FileResult.Status.analyzed, null,
                 score == null ? null : score.score(), score == null ? null : score.level(),
-                List.copyOf(categories), assessment.isPresent() ? RULES_AND_LLM_SUMMARY : RULES_ONLY_SUMMARY,
-                findings, locations, states, notRun, truncated, timings);
+                List.copyOf(categories), summary(states), findings, locations, states, notRun, truncated, timings);
     }
 
     /** A detector can run if it exists, and for the LLM if its address and key are set. */
@@ -220,6 +218,26 @@ public class AnalysisService {
         }
         final Detector detector = detectors.get(detectorName);
         return detector != null && detector.isAvailable();
+    }
+
+    /** Names the detectors that ran to the end, for example "Rules and NER analysis". */
+    private static String summary(final Map<DetectorName, DetectorState> states) {
+        final List<String> used = new ArrayList<>();
+        if (states.get(DetectorName.rules) == DetectorState.ok) {
+            used.add("Rules");
+        }
+        if (states.get(DetectorName.ner) == DetectorState.ok) {
+            used.add("NER");
+        }
+        if (states.get(DetectorName.llm) == DetectorState.ok) {
+            used.add("LLM");
+        }
+        return switch (used.size()) {
+            case 0 -> RULES_ONLY_SUMMARY;
+            case 1 -> "Rules".equals(used.get(0)) ? RULES_ONLY_SUMMARY : used.get(0) + "-only analysis";
+            case 2 -> used.get(0) + " and " + used.get(1) + " analysis";
+            default -> used.get(0) + ", " + used.get(1) + " and " + used.get(2) + " analysis";
+        };
     }
 
     private static boolean concerns(final LlmAssessment answer, final Set<Category> requested) {
