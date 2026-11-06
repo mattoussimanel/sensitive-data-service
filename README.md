@@ -138,9 +138,13 @@ to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`, `SALARY`, `HEALTH`, `ID_NUMBER`.
 - **Model: GLiNER** (`urchade/gliner_multi-v2.1`, Apache-2.0), chosen by a measured comparison
   with spaCy on a small gold set: see [`ner-service/README.md`](ner-service/README.md) for the
   figures and their limits.
-- **It is slow on CPU**: about 1.6 s per 1,000 characters on 8 cores. A document of roughly
-  35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout` and the
-  result comes from the other detectors. Over the text limit (1,000,000 characters) only the
+- **It is slow on CPU**: about 1.7 s per 1,000 characters on 8 cores. A document of roughly
+  20,000 to 35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout`
+  and the result comes from the other detectors. The 200-row customer export (12,000 characters)
+  takes about 25 s, the NER finds 197 of its 200 names, and it reaches `HIGH` with a score of 70,
+  exactly the threshold: with fewer than 30 names found it would be `MEDIUM`. One earlier run of the same file hit the 30 s limit of the
+  call to the container and stayed `MEDIUM`, so this result is **not guaranteed** on a slower or
+  busy machine. Over the text limit (1,000,000 characters) only the
   rules run.
 - **The container receives the full text of the document.** It is not published on the host (only
   `sensitive-data-service` reaches it inside the compose network), runs with a read-only file
