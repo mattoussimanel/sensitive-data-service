@@ -6,3 +6,7 @@ docs/specification.md
 docs/conception.md
 docs/openapi.yaml
 spike/
+
+# Python (ner-service)
+__pycache__/
+.pytest_cache/
