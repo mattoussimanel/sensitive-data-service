@@ -9,9 +9,10 @@ only the type, the category, the count and the position of each finding.
 
 ## Status
 
-This version has **exact rules and an LLM detector**. The NER detector, PDF redaction and the web
-page are planned as separate steps (see [Roadmap](#roadmap)). Without an LLM gateway configured,
-the service works with the rules only and says so in `detectors.llm`.
+This version has **exact rules, an NER detector (names, addresses, ...) and an LLM detector**.
+PDF redaction and the web page are planned as separate steps (see [Roadmap](#roadmap)). Without
+the NER container or an LLM gateway configured, the service works with what is available and says
+so in `detectors.ner` and `detectors.llm`.
 
 | Detects (rules) | Check |
 |---|---|
@@ -89,6 +90,26 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `scoring.weights.*` | see below | Points per entity type |
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
 | `scoring.repeat-bonus` / `repeat-cap` | 0.10 / 30 | Diminishing points for repeated findings |
+
+## NER detector
+
+A separate container (`ner-service/`, Python) finds **names, addresses, birth dates, salaries,
+health terms and identity numbers** and returns their positions. The service cuts each page in
+chunks of 4,000 characters with a 200-character overlap, merges the results, and maps the labels
+to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`, `SALARY`, `HEALTH`, `ID_NUMBER`.
+
+- **Model: GLiNER** (`urchade/gliner_multi-v2.1`, Apache-2.0), chosen by a measured comparison
+  with spaCy on a small gold set: see [`ner-service/README.md`](ner-service/README.md) for the
+  figures and their limits.
+- **It is slow on CPU**: about 1.6 s per 1,000 characters on 8 cores. A document of roughly
+  35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout` and the
+  result comes from the other detectors. Over the text limit (1,000,000 characters) only the
+  rules run.
+- **The container receives the full text of the document.** It is not published on the host (only
+  `sensitive-data-service` reaches it inside the compose network), runs with a read-only file
+  system, stores nothing and logs counts and timings only.
+- `NER_BASE_URL` (empty = NER off, reported as `unavailable`) and `NER_TIMEOUT_SECONDS` (30).
+  `docker compose up --build` builds both images; the first build downloads the model.
 
 ## LLM detector
 
@@ -191,14 +212,16 @@ LLM_LIVE_TEST=1 LLM_LIVE_RUNS=5 ./mvnw test -Dtest=LlmLiveTest
 It prints the level, the categories and the duration of each call, never any text. The trap
 document must never come back `LOW`, and the brochure never `HIGH`.
 
-Not judged by the rules alone, so only partly asserted for now: names, addresses, salaries (they
-need the NER).
+`TestSetNerAcceptanceTest` uses a **simulated NER** the same way: with a name found on every row,
+the customer export reaches `HIGH`, and the payslip shows its names, address and salary. The
+NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
 
 ## Roadmap
 
 1. ~~**LLM detector**~~ – done: health data and context-dependent information; measurements on
    the real model still to be added.
-2. **NER detector** – names, addresses; the customer export reaches `HIGH`.
+2. ~~**NER detector**~~ – done: names, addresses, salaries; the customer export reaches `HIGH`
+   with a simulated NER.
 3. **PDF redaction** (`/v1/redact`) – real removal of the text.
 4. **Web page** to try the service.
 
