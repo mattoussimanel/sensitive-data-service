@@ -65,14 +65,14 @@ public class AnalyzeController {
     }
 
     /** Keeps only the file name: no directory part, whatever the separator. */
-    private static String baseName(final String filename) {
+    static String baseName(final String filename) {
         if (filename == null) {
             return "";
         }
         return filename.substring(Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\')) + 1);
     }
 
-    private static String requestIdOrNew(final String requestId) {
+    static String requestIdOrNew(final String requestId) {
         if (requestId != null && SAFE_REQUEST_ID.matcher(requestId).matches()) {
             return requestId;
         }
@@ -80,7 +80,7 @@ public class AnalyzeController {
     }
 
     /** Comma-separated enum names, case-insensitive; absent or blank means "no restriction". */
-    private static <E extends Enum<E>> Set<E> parse(final String value, final String parameter,
+    static <E extends Enum<E>> Set<E> parse(final String value, final String parameter,
             final Class<E> type) {
         final Set<E> result = EnumSet.noneOf(type);
         if (value == null) {

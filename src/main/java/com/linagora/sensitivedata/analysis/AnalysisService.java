@@ -85,18 +85,29 @@ public class AnalysisService {
         executor.shutdownNow();
     }
 
+    /** The result for one file and the matches it was built from (positions only), for redaction. */
+    public record Outcome(FileResult result, List<Match> matches) {
+    }
+
     public FileResult analyze(final String filename, final byte[] content, final AnalysisOptions options) {
+        return analyzeWithMatches(filename, content, options).result();
+    }
+
+    public Outcome analyzeWithMatches(final String filename, final byte[] content, final AnalysisOptions options) {
         final String name = filename == null ? "" : filename;
+        final List<Match> matches = new ArrayList<>();
         try {
-            return doAnalyze(name, content, options);
+            final FileResult result = doAnalyze(name, content, options, matches);
+            return new Outcome(result, List.copyOf(matches));
         } catch (RuntimeException e) {
             // Only the exception class: its message could contain document content.
             LOG.warn("Analysis failed: {}", e.getClass().getSimpleName());
-            return FileResult.error(name, "internal error");
+            return new Outcome(FileResult.error(name, "internal error"), List.of());
         }
     }
 
-    private FileResult doAnalyze(final String name, final byte[] content, final AnalysisOptions options) {
+    private FileResult doAnalyze(final String name, final byte[] content, final AnalysisOptions options,
+            final List<Match> sink) {
         final long start = System.nanoTime();
         if (content == null || content.length == 0) {
             return FileResult.skipped(name, "empty file");
@@ -163,6 +174,7 @@ public class AnalysisService {
             all.addAll(filtered);
         });
         all.sort(Comparator.comparingInt(Match::page).thenComparingInt(Match::start));
+        sink.addAll(all);
 
         // The LLM floor counts only if it concerns a requested category (like the findings do).
         final Optional<Level> floor = assessment

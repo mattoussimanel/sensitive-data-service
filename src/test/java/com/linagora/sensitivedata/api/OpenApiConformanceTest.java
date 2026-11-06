@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -28,17 +27,6 @@ class OpenApiConformanceTest {
                 .andExpect(jsonPath("$.paths['/v1/redact'].post").exists())
                 .andExpect(jsonPath("$.paths['/v1/health'].get").exists())
                 .andExpect(jsonPath("$.paths['/v1/categories'].get").exists());
-    }
-
-    @Test
-    void redactIsNotImplementedYet() throws Exception {
-        final MockMultipartFile file = new MockMultipartFile("file", "a.pdf", "application/pdf",
-                "x".getBytes());
-
-        mockMvc.perform(multipart("/v1/redact").file(file))
-                .andExpect(status().isNotImplemented())
-                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
-                .andExpect(jsonPath("$.status").value(501));
     }
 
     @Test
