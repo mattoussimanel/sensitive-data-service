@@ -22,6 +22,12 @@ function selectedDetectors() {
   return Array.from(document.querySelectorAll('input[name="detector"]:checked')).map((box) => box.value);
 }
 
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
 // ---- service state -------------------------------------------------------
 
 async function loadHealth() {
@@ -30,8 +36,7 @@ async function loadHealth() {
   try {
     const response = await fetch('/v1/health');
     const health = await response.json();
-    const status = node('li', 'service ' + health.status, health.status === 'UP' ? 'ok' : '');
-    list.append(status);
+    list.append(node('li', 'service ' + health.status, health.status === 'UP' ? 'ok' : ''));
     Object.entries(health.detectors || {}).forEach(([name, state]) => {
       list.append(node('li', name + ': ' + state, state === 'ok' ? 'ok' : ''));
     });
@@ -42,11 +47,26 @@ async function loadHealth() {
 
 // ---- file choice ---------------------------------------------------------
 
-function setFiles(files) {
-  chosen = Array.from(files);
-  const list = el('chosen');
-  list.replaceChildren(...chosen.map((file) => node('li', file.name)));
+function renderChosen() {
+  el('chosen').replaceChildren(...chosen.map((file, index) => {
+    const item = node('li');
+    item.append(node('span', file.name, 'name'), node('span', formatSize(file.size), 'size'));
+    const remove = node('button', '×', 'remove');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remove ' + file.name);
+    remove.addEventListener('click', () => {
+      chosen.splice(index, 1);
+      renderChosen();
+    });
+    item.append(remove);
+    return item;
+  }));
   el('analyze').disabled = chosen.length === 0;
+}
+
+function addFiles(files) {
+  chosen = chosen.concat(Array.from(files));
+  renderChosen();
   setMessage('');
 }
 
@@ -59,46 +79,52 @@ async function analyze() {
     setMessage('Select at least one detector.', true);
     return;
   }
+  const analyzed = chosen.slice();
   const form = new FormData();
-  chosen.forEach((file) => form.append('files', file, file.name));
+  analyzed.forEach((file) => form.append('files', file, file.name));
   const url = '/v1/analyze?include_locations=false&detectors=' + encodeURIComponent(detectors.join(','));
-  el('analyze').disabled = true;
-  setMessage('Analyzing... the first request after a start can take a few seconds.');
+  const button = el('analyze');
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  setMessage('Analyzing… the first request after a start can take a few seconds.');
   try {
     const response = await fetch(url, { method: 'POST', body: form });
     const body = await response.json();
     if (!response.ok) throw new Error(body.detail || ('HTTP ' + response.status));
-    const results = el('results');
-    results.replaceChildren(...body.results.map((result, index) => card(result, chosen[index])));
+    el('results').replaceChildren(...body.results.map((result, index) => card(result, analyzed[index])));
     setMessage('Done.');
   } catch (error) {
     setMessage('Analysis failed: ' + error.message, true);
   } finally {
-    el('analyze').disabled = chosen.length === 0;
+    button.removeAttribute('aria-busy');
+    button.disabled = chosen.length === 0;
     loadHealth();
   }
 }
 
 function card(result, file) {
-  const box = node('article', null, 'card');
+  const box = node('article', null, 'card' + (result.level ? ' level-' + result.level : ''));
   box.append(node('h3', result.filename));
 
-  const summary = node('p');
-  const level = result.level || 'none';
-  summary.append(node('span', result.level || 'NO LEVEL', 'badge ' + level));
-  if (result.score !== undefined) summary.append(node('span', 'score ' + result.score + ' / 100'));
-  box.append(summary);
+  const verdict = node('div', null, 'verdict');
+  verdict.append(node('span', result.level || 'NO LEVEL', 'badge ' + (result.level || 'none')));
+  if (result.score !== undefined) verdict.append(scoreBlock(result.score));
+  box.append(verdict);
 
   if (result.status !== 'analyzed') {
-    box.append(node('p', 'Not analyzed (' + result.status + '): ' + (result.reason || 'unknown reason')));
+    box.append(node('p', 'Not analyzed (' + result.status + '): ' + (result.reason || 'unknown reason'), 'note'));
     return box;
   }
   if (!result.level) {
-    box.append(node('p', 'No reliable level: the document could not be judged completely.'));
+    box.append(node('p', 'No reliable level: the document could not be judged completely.', 'note'));
   }
-  if (result.truncated) box.append(node('p', 'The text is over the limit: it was truncated.'));
+  if (result.truncated) {
+    box.append(node('p', 'The text is over the limit: it was truncated and only the rules ran on all of it.', 'note'));
+  }
   if (result.categories && result.categories.length) {
-    box.append(node('p', 'Categories: ' + result.categories.join(', ')));
+    const chips = node('ul', null, 'chips');
+    result.categories.forEach((category) => chips.append(node('li', category, 'chip')));
+    box.append(chips);
   }
   box.append(findingsTable(result.findings || []));
   box.append(detectorStates(result));
@@ -106,25 +132,42 @@ function card(result, file) {
   return box;
 }
 
+function scoreBlock(score) {
+  const block = node('div', null, 'score');
+  const text = node('p', null, 'score-text');
+  text.append(node('strong', score), ' / 100');
+  const meter = node('div', null, 'meter');
+  meter.setAttribute('role', 'img');
+  meter.setAttribute('aria-label', 'Score ' + score + ' out of 100');
+  const fill = node('div', null, 'meter-fill');
+  fill.style.width = Math.max(0, Math.min(100, score)) + '%';
+  meter.append(fill);
+  block.append(text, meter);
+  return block;
+}
+
 function findingsTable(findings) {
-  if (findings.length === 0) return node('p', 'No finding.', 'muted');
+  if (findings.length === 0) return node('p', 'No finding.', 'note neutral');
   const table = node('table');
   const head = node('tr');
   ['Type', 'Category', 'Count', 'Detector'].forEach((name) => head.append(node('th', name)));
   table.append(head);
   findings.forEach((finding) => {
     const row = node('tr');
-    [finding.type, finding.category, finding.count, finding.detector].forEach((cell) => row.append(node('td', cell)));
+    row.append(node('td', finding.type), node('td', finding.category), node('td', finding.count, 'count'),
+      node('td', finding.detector));
     table.append(row);
   });
   return table;
 }
 
 function detectorStates(result) {
-  const line = node('p', null, 'detectors');
-  Object.entries(result.detectors || {}).forEach(([name, state]) => line.append(node('span', name + ': ' + state)));
-  if (result.timings) line.append(node('span', 'total ' + result.timings.total_ms + ' ms'));
-  return line;
+  const list = node('ul', null, 'states');
+  Object.entries(result.detectors || {}).forEach(([name, state]) => {
+    list.append(node('li', name + ': ' + state, 'state ' + state));
+  });
+  if (result.timings) list.append(node('li', 'total ' + result.timings.total_ms + ' ms', 'total'));
+  return list;
 }
 
 // ---- redaction -----------------------------------------------------------
@@ -140,7 +183,7 @@ function redactControls(file) {
   });
   const button = node('button', 'Redact and download', 'secondary');
   button.type = 'button';
-  const status = node('span', null, 'muted');
+  const status = node('span', null, 'status');
   status.setAttribute('role', 'status');
   button.addEventListener('click', () => redact(file, style.value, button, status));
   actions.append(style, button, status);
@@ -154,7 +197,8 @@ async function redact(file, style, button, status) {
   const detectors = selectedDetectors().filter((name) => name !== 'llm');
   if (detectors.length > 0) form.append('detectors', detectors.join(','));
   button.disabled = true;
-  status.textContent = 'Redacting...';
+  button.setAttribute('aria-busy', 'true');
+  status.textContent = 'Redacting…';
   try {
     const response = await fetch('/v1/redact', { method: 'POST', body: form });
     if (!response.ok) {
@@ -170,6 +214,7 @@ async function redact(file, style, button, status) {
   } catch (error) {
     status.textContent = 'Redaction refused: ' + error.message;
   } finally {
+    button.removeAttribute('aria-busy');
     button.disabled = false;
   }
 }
@@ -181,7 +226,7 @@ function redactionNote(resultBytes) {
       .filter(([name, state]) => name !== 'llm' && state !== 'ok' && state !== 'skipped');
     return unavailable.length
       ? 'Warning: ' + unavailable.map(([name, state]) => name + ' ' + state).join(', ') + ' (not applied).'
-      : '';
+      : 'Check the result before sharing it.';
   } catch (error) {
     return '';
   }
@@ -231,7 +276,10 @@ function parseMultipart(bytes, boundary) {
 
 // ---- wiring --------------------------------------------------------------
 
-el('files').addEventListener('change', (event) => setFiles(event.target.files));
+el('files').addEventListener('change', (event) => {
+  addFiles(event.target.files);
+  event.target.value = '';
+});
 el('analyze').addEventListener('click', analyze);
 ['dragenter', 'dragover'].forEach((name) => el('drop').addEventListener(name, (event) => {
   event.preventDefault();
@@ -241,5 +289,5 @@ el('analyze').addEventListener('click', analyze);
   event.preventDefault();
   el('drop').classList.remove('over');
 }));
-el('drop').addEventListener('drop', (event) => setFiles(event.dataTransfer.files));
+el('drop').addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
 loadHealth();
