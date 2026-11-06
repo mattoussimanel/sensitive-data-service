@@ -32,4 +32,12 @@ public record LlmProperties(
     public boolean isConfigured() {
         return !baseUrl.isBlank() && !apiKey.isBlank();
     }
+
+    /** Without the key: this object must be safe to print or log. */
+    @Override
+    public String toString() {
+        return "LlmProperties[baseUrl=" + baseUrl + ", apiKey=" + (apiKey.isBlank() ? "<empty>" : "<hidden>")
+                + ", model=" + model + ", timeoutSeconds=" + timeoutSeconds + ", excerptChars=" + excerptChars
+                + "]";
+    }
 }

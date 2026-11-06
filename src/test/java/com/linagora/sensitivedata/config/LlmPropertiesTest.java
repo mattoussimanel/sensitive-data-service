@@ -41,4 +41,12 @@ class LlmPropertiesTest {
         assertEquals(2000, defaults.excerptChars());
         assertFalse(defaults.isConfigured());
     }
+
+    @Test
+    void theKeyNeverAppearsInToString() {
+        final String text = with("https://gateway.example/v1", "very-secret-key").toString();
+
+        assertFalse(text.contains("very-secret-key"));
+        assertTrue(text.contains("mistral-large-3"));
+    }
 }
