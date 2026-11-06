@@ -103,6 +103,22 @@ class TestSetNerAcceptanceTest {
     }
 
     @Test
+    void theCustomerLetterIsMediumWithANameAndAnAddress() throws Exception {
+        doReturn(true).when(ner).isAvailable();
+        // The real model returns the street and the city as two addresses.
+        doAnswer(invocation -> {
+            final String text = ((DocumentText) invocation.getArgument(0)).pages().get(0).text();
+            return List.of(span(EntityType.PERSON, text, "Sofia Laurent"),
+                    span(EntityType.ADDRESS, text, "8 avenue des Tilleuls"),
+                    span(EntityType.ADDRESS, text, "69003 Lyon"));
+        }).when(ner).detect(any());
+
+        final JsonNode result = analyze("customer-letter.docx");
+
+        assertEquals("MEDIUM", result.get("level").asText(), "specification: a name and an address");
+    }
+
+    @Test
     void whenTheNerIsDownTheResponseSaysSoAndTheRulesLevelRemains() throws Exception {
         doReturn(true).when(ner).isAvailable();
         doThrow(DetectorUnavailableException.timeout()).when(ner).detect(any());
