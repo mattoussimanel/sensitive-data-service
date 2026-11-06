@@ -10,3 +10,6 @@ spike/
 # Python (ner-service)
 __pycache__/
 .pytest_cache/
+
+# Stock images are not committed (their licence was not checked)
+src/main/resources/static/brand/*.avif

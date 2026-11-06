@@ -82,6 +82,29 @@ class WebPageTest {
     }
 
     @Test
+    void theLogoIsOnTheLeftOfTheTitle() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.indexOf("brand/linagora.png") < html.indexOf("<h1"), "the logo comes before the title");
+    }
+
+    @Test
+    void theBrowserTabShowsALinagoraIcon() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.contains("rel=\"icon\"") && html.contains("href=\"brand/favicon.png\""));
+        mockMvc.perform(get("/brand/favicon.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
+    }
+
+    @Test
+    void theHeaderBackgroundIsAnImageServedByTheServiceItself() throws Exception {
+        assertTrue(body("/style.css").contains("brand/network.svg"), "the style sheet uses the background");
+        mockMvc.perform(get("/brand/network.svg")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
+    }
+
+    @Test
     void theBrowserMustRevalidateTheFilesSoAnOldStyleIsNeverMixedWithANewPage() throws Exception {
         for (final String path : FILES) {
             final String cacheControl = mockMvc.perform(get(path)).andReturn().getResponse()

@@ -9,7 +9,7 @@
   --accent-strong: #2f4ac0;
   --accent-soft: #e8edff;
   --accent-text: #ffffff;
-  --hero-from: #17224d;
+  --hero-from: #06335f;
   --hero-to: #3b5bdb;
   --hero-text: #ffffff;
   --low: #1a7f45;
@@ -34,7 +34,7 @@
     --accent-strong: #9bb2ff;
     --accent-soft: #232d4d;
     --accent-text: #0c1020;
-    --hero-from: #0c1230;
+    --hero-from: #04122e;
     --hero-to: #2b3f9c;
     --low: #5fd08a;
     --low-soft: #15291d;
@@ -60,12 +60,19 @@ body {
 
 /* ---- header ---- */
 .hero {
-  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  /* An abstract network drawn by scripts/make_background.js; the colour shows while it loads. */
+  background:
+    linear-gradient(90deg, rgba(3, 16, 40, 0.62), rgba(3, 16, 40, 0.25) 55%, rgba(3, 16, 40, 0)),
+    url("brand/network.svg") center / cover no-repeat,
+    var(--hero-from);
   color: var(--hero-text);
-  padding: 28px 0 72px;
+  padding: 36px 0 92px;
 }
-.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
+.topbar { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 14px 22px; }
 .brand { display: flex; align-items: center; gap: 12px; }
+/* a thin separator between the logo and the title when they are on the same line */
+.partner-logo + .brand { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.35); }
+@media (max-width: 560px) { .partner-logo + .brand { padding-left: 0; border-left: 0; } }
 .partner-logo { display: block; height: 30px; width: auto; flex: none; }
 .logo { width: 34px; height: 34px; flex: none; }
 h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }

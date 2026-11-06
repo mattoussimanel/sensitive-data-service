@@ -102,6 +102,9 @@ a style and **Redact and download**. It shows only what the API returns, so neve
 value. Files stay in the browser's memory; nothing is stored. The first analysis after a start
 can take a few seconds while the NER model warms up.
 
+The header background is an abstract network drawn by `scripts/make_background.js` (an original
+picture, not a stock image: `node scripts/make_background.js` regenerates it).
+
 Tests check that the page is served, loads nothing from another site and never writes markup from
 a response. Its look was checked with headless Chromium (desktop and phone width, with sample
 results), and its answer parser on a real `/v1/redact` answer with Node.js. The interactions
