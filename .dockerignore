@@ -5,3 +5,4 @@ target/
 .env
 docs/superpowers/
 spike/
+src/main/resources/static/brand/*.avif
