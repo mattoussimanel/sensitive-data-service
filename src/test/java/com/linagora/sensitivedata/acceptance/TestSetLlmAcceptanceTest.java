@@ -80,8 +80,8 @@ class TestSetLlmAcceptanceTest {
 
         assertEquals(expected.get("level_with_llm").asText(), result.get("level").asText());
         assertTrue(result.get("categories").toString().contains("HEALTH"));
-        assertFalse(result.has("findings") && result.get("findings").size() > 0,
-                "the rules find nothing in this document: only the LLM raises the level");
+        // The rules only know the birth date ("ne le 14 mars 1984"); the health data is the LLM's.
+        result.get("findings").forEach(finding -> assertEquals("BIRTH_DATE", finding.get("type").asText()));
     }
 
     @Test

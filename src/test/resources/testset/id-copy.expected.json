@@ -1,8 +1,9 @@
 {
   "file": "id-copy.pdf",
   "status": "analyzed",
-  "max_findings": 0,
+  "required_findings": ["BIRTH_DATE"],
+  "max_findings": 1,
   "level_with_ner": "HIGH",
   "values_never_returned": ["Emma Roux", "22AB12345", "02/09/1991", "5 rue Victor Hugo"],
-  "note": "Text copy of an identity document: a name, a birth date, a passport number and an address, none with a fixed pattern the rules know. Without the NER no finding is reported; with the NER the level is HIGH (TestSetNerAcceptanceTest, simulated NER)."
+  "note": "Text copy of an identity document: a name, a birth date, a passport number and an address. The rules only know the birth date, written after 'Nee le'; the other three need the NER. With the NER the level is HIGH (TestSetNerAcceptanceTest, simulated NER; scripts/live_check.py with the real one)."
 }
