@@ -22,6 +22,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.api.dto.FileResult;
 import com.linagora.sensitivedata.api.dto.FindingDto;
 import com.linagora.sensitivedata.config.LimitsProperties;
+import com.linagora.sensitivedata.config.LlmProperties;
+import com.linagora.sensitivedata.detection.llm.LlmDetector;
 import com.linagora.sensitivedata.config.ScoringProperties;
 import com.linagora.sensitivedata.detection.Detector;
 import com.linagora.sensitivedata.detection.rules.CreditCardRule;
@@ -81,7 +83,8 @@ class AnalysisServiceTest {
             final LimitsProperties limits, final List<Detector> detectors) {
         final ScoreCalculator calculator = new ScoreCalculator(
                 new ScoringProperties(WEIGHTS, 30, 70, 0.10, 10));
-        return new AnalysisService(registry, detectors, calculator, limits);
+        return new AnalysisService(registry, detectors, calculator, limits,
+                new LlmDetector(new LlmProperties("", "", "m", 5, 2000)));
     }
 
     private final AnalysisService service = service(limits(50, 1_000_000, 60, 200));
@@ -191,8 +194,8 @@ class AnalysisServiceTest {
         assertTrue(result.categories().contains(Category.FINANCIAL));
         assertEquals(FileResult.DetectorState.ok, result.detectors().get(DetectorName.rules));
         assertEquals(FileResult.DetectorState.skipped, result.detectors().get(DetectorName.ner));
-        assertEquals(FileResult.DetectorState.skipped, result.detectors().get(DetectorName.llm));
-        assertEquals(List.of(DetectorName.ner, DetectorName.llm), result.detectorsNotRun());
+        assertEquals(FileResult.DetectorState.unavailable, result.detectors().get(DetectorName.llm));
+        assertEquals(List.of(DetectorName.ner), result.detectorsNotRun());
         assertEquals("Rules-only analysis", result.summary());
         assertFalse(result.truncated());
         assertNotNull(result.timings());
@@ -210,7 +213,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.analyzed, result.status());
         assertTrue(result.truncated());
-        assertEquals(List.of(DetectorName.ner, DetectorName.llm), result.detectorsNotRun());
+        assertEquals(List.of(DetectorName.ner), result.detectorsNotRun());
         assertEquals(1, result.findings().size());
         assertEquals(EntityType.IBAN, result.findings().get(0).type());
         assertEquals(Level.MEDIUM, result.level());

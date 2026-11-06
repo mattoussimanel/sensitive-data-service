@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -24,10 +25,14 @@ import com.linagora.sensitivedata.api.dto.FindingDto;
 import com.linagora.sensitivedata.api.dto.LocationDto;
 import com.linagora.sensitivedata.config.LimitsProperties;
 import com.linagora.sensitivedata.detection.Detector;
+import com.linagora.sensitivedata.detection.llm.LlmAssessment;
+import com.linagora.sensitivedata.detection.llm.LlmDetector;
+import com.linagora.sensitivedata.detection.llm.LlmUnavailableException;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.EntityType;
+import com.linagora.sensitivedata.domain.Level;
 import com.linagora.sensitivedata.domain.Match;
 import com.linagora.sensitivedata.domain.PageText;
 import com.linagora.sensitivedata.extraction.ExtractorRegistry;
@@ -42,18 +47,23 @@ import jakarta.annotation.PreDestroy;
 /**
  * Pipeline for one file: input checks, text extraction, detectors (with a time limit), score.
  * It never throws for a bad input and never logs or returns document content.
+ *
+ * <p>The rules (and later the NER) give positions. The LLM gives only a global level, used as a
+ * floor: it can raise the level, never lower it.
  */
 @Service
 public class AnalysisService {
 
     private static final Logger LOG = LoggerFactory.getLogger(AnalysisService.class);
 
-    private static final String SUMMARY = "Rules-only analysis";
+    private static final String RULES_ONLY_SUMMARY = "Rules-only analysis";
+    private static final String RULES_AND_LLM_SUMMARY = "Rules and LLM analysis";
 
     private final ExtractorRegistry registry;
     private final Map<DetectorName, Detector> detectors = new EnumMap<>(DetectorName.class);
     private final ScoreCalculator calculator;
     private final LimitsProperties limits;
+    private final LlmDetector llm;
     private final ExecutorService executor = Executors.newCachedThreadPool(runnable -> {
         final Thread thread = new Thread(runnable, "detector");
         thread.setDaemon(true);
@@ -61,11 +71,12 @@ public class AnalysisService {
     });
 
     public AnalysisService(final ExtractorRegistry registry, final List<Detector> detectors,
-            final ScoreCalculator calculator, final LimitsProperties limits) {
+            final ScoreCalculator calculator, final LimitsProperties limits, final LlmDetector llm) {
         this.registry = registry;
         detectors.forEach(detector -> this.detectors.put(detector.name(), detector));
         this.calculator = calculator;
         this.limits = limits;
+        this.llm = llm;
     }
 
     @PreDestroy
@@ -107,10 +118,19 @@ public class AnalysisService {
         }
 
         final boolean truncated = text.totalChars() > limits.maxTextChars();
+        if (options.detectors().stream().noneMatch(this::isAvailable)) {
+            return FileResult.skipped(name, "no requested detector available");
+        }
         final Map<DetectorName, DetectorState> states = new EnumMap<>(DetectorName.class);
         final Map<DetectorName, List<Match>> found = new EnumMap<>(DetectorName.class);
         final Map<DetectorName, Long> durations = new EnumMap<>(DetectorName.class);
+        Optional<LlmAssessment> assessment = Optional.empty();
         for (final DetectorName detectorName : DetectorName.values()) {
+            if (detectorName == DetectorName.llm) {
+                // The LLM reads short excerpts only, so it also runs on a truncated text.
+                assessment = runLlm(text, options, states, durations);
+                continue;
+            }
             final Detector detector = detectors.get(detectorName);
             // Over the text limit, only the (cheap) rules run.
             final boolean wanted = options.detectors().contains(detectorName)
@@ -138,14 +158,23 @@ public class AnalysisService {
         });
         all.sort(Comparator.comparingInt(Match::page).thenComparingInt(Match::start));
 
+        // The LLM floor counts only if it concerns a requested category (like the findings do).
+        final Optional<Level> floor = assessment
+                .filter(answer -> concerns(answer, options.categories()))
+                .map(LlmAssessment::level);
+        final boolean llmRaises = floor.map(level -> level != Level.LOW).orElse(false);
         final boolean anyOk = states.containsValue(DetectorState.ok);
-        // No reliable level when nothing ran to the end, or when a truncated text had no finding.
-        final boolean reliable = anyOk && !(truncated && all.isEmpty());
-        final ScoreResult score = reliable ? calculator.compute(all, Optional.empty()) : null;
+        // No reliable level when nothing ran to the end, or when a truncated text had no finding
+        // and the LLM did not raise the level (it read excerpts, "LOW" cannot vouch for the rest).
+        final boolean reliable = anyOk && !(truncated && all.isEmpty() && !llmRaises);
+        final ScoreResult score = reliable ? calculator.compute(all, floor) : null;
 
         final List<FindingDto> findings = findings(kept);
         final EnumSet<Category> categories = EnumSet.noneOf(Category.class);
         findings.forEach(finding -> categories.add(finding.category()));
+        assessment.ifPresent(answer -> answer.categories().stream()
+                .filter(category -> options.categories().isEmpty() || options.categories().contains(category))
+                .forEach(categories::add));
         final List<DetectorName> notRun = new ArrayList<>();
         states.forEach((detectorName, state) -> {
             if (state == DetectorState.skipped) {
@@ -162,7 +191,53 @@ public class AnalysisService {
 
         return new FileResult(name, FileResult.Status.analyzed, null,
                 score == null ? null : score.score(), score == null ? null : score.level(),
-                List.copyOf(categories), SUMMARY, findings, locations, states, notRun, truncated, timings);
+                List.copyOf(categories), assessment.isPresent() ? RULES_AND_LLM_SUMMARY : RULES_ONLY_SUMMARY,
+                findings, locations, states, notRun, truncated, timings);
+    }
+
+    /** A detector can run if it exists, and for the LLM if its address and key are set. */
+    private boolean isAvailable(final DetectorName detectorName) {
+        return detectorName == DetectorName.llm ? llm.isConfigured() : detectors.containsKey(detectorName);
+    }
+
+    private static boolean concerns(final LlmAssessment answer, final Set<Category> requested) {
+        return requested.isEmpty() || answer.categories().stream().anyMatch(requested::contains);
+    }
+
+    private Optional<LlmAssessment> runLlm(final DocumentText text, final AnalysisOptions options,
+            final Map<DetectorName, DetectorState> states, final Map<DetectorName, Long> durations) {
+        if (!options.detectors().contains(DetectorName.llm)) {
+            states.put(DetectorName.llm, DetectorState.skipped);
+            return Optional.empty();
+        }
+        if (!llm.isConfigured()) {
+            states.put(DetectorName.llm, DetectorState.unavailable);
+            return Optional.empty();
+        }
+        final long begin = System.nanoTime();
+        final Future<LlmAssessment> future = executor.submit(() -> llm.assess(text));
+        Optional<LlmAssessment> result = Optional.empty();
+        try {
+            result = Optional.of(future.get(limits.maxDocumentSeconds(), TimeUnit.SECONDS));
+            states.put(DetectorName.llm, DetectorState.ok);
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            states.put(DetectorName.llm, DetectorState.timeout);
+        } catch (ExecutionException e) {
+            // LlmDetector already logged the kind of failure; only an unexpected one is logged here.
+            final boolean timedOut = e.getCause() instanceof LlmUnavailableException unavailable
+                    && unavailable.isTimeout();
+            if (!(e.getCause() instanceof LlmUnavailableException)) {
+                LOG.warn("LLM failed: {}", e.getCause().getClass().getSimpleName());
+            }
+            states.put(DetectorName.llm, timedOut ? DetectorState.timeout : DetectorState.unavailable);
+        } catch (InterruptedException e) {
+            future.cancel(true);
+            Thread.currentThread().interrupt();
+            states.put(DetectorName.llm, DetectorState.unavailable);
+        }
+        durations.put(DetectorName.llm, (System.nanoTime() - begin) / 1_000_000);
+        return result;
     }
 
     private void run(final Detector detector, final DocumentText text,
