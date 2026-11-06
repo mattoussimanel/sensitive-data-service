@@ -1,0 +1,72 @@
+package com.linagora.sensitivedata.api;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class WebPageTest {
+
+    private static final List<String> FILES = List.of("/index.html", "/style.css", "/app.js");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private String body(final String path) throws Exception {
+        return mockMvc.perform(get(path)).andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString();
+    }
+
+    @Test
+    void theHomePageIsHtmlWithAFileInput() throws Exception {
+        mockMvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("index.html"));
+        mockMvc.perform(get("/index.html")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/html"));
+
+        final String html = body("/index.html");
+
+        assertTrue(html.contains("<title>"));
+        assertTrue(html.contains("type=\"file\""));
+        assertTrue(html.contains("app.js") && html.contains("style.css"));
+    }
+
+    @Test
+    void theScriptAndTheStyleAreServed() throws Exception {
+        final String scriptType = mockMvc.perform(get("/app.js")).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentType();
+        assertTrue(scriptType.contains("javascript"), "script type: " + scriptType);
+        mockMvc.perform(get("/style.css")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/css"));
+    }
+
+    @Test
+    void nothingIsLoadedFromAnotherSite() throws Exception {
+        for (final String path : FILES) {
+            final String text = body(path);
+            assertFalse(text.contains("http://") || text.contains("https://"), path + " has an external URL");
+        }
+    }
+
+    @Test
+    void theScriptNeverWritesMarkupFromTheResponse() throws Exception {
+        final String script = body("/app.js");
+
+        assertFalse(script.contains("innerHTML"));
+        assertFalse(script.contains("outerHTML"));
+        assertFalse(script.contains("insertAdjacentHTML"));
+        assertFalse(script.contains("document.write"));
+        assertFalse(script.contains("eval("));
+    }
+}

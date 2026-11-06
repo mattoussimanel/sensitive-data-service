@@ -10,7 +10,7 @@ only the type, the category, the count and the position of each finding.
 ## Status
 
 This version has **exact rules, an NER detector (names, addresses, ...) and an LLM detector**.
-It can redact a PDF. The web page is planned as a separate step (see [Roadmap](#roadmap)). Without
+It can redact a PDF, and has a [web page](#web-page) to try it (see [Roadmap](#roadmap)). Without
 the NER container or an LLM gateway configured, the service works with what is available and says
 so in `detectors.ner` and `detectors.llm`.
 
@@ -90,6 +90,20 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `scoring.weights.*` | see below | Points per entity type |
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
 | `scoring.repeat-bonus` / `repeat-cap` | 0.10 / 30 | Diminishing points for repeated findings |
+
+## Web page
+
+Open `http://localhost:8080/` once the service runs. One page, in plain HTML, CSS and JavaScript
+(no framework, no build step, no external resource): choose or drop files, pick the detectors,
+read one card per file (level with its word and score, categories, findings with counts and
+detector, state and timing of each detector, skipped or truncated reasons), and for a PDF choose
+a style and **Redact and download**. It shows only what the API returns, so never a detected
+value. Files stay in the browser's memory; nothing is stored. The first analysis after a start
+can take a few seconds while the NER model warms up.
+
+Tests check that the page is served, loads nothing from another site and never writes markup from
+a response. The page's behaviour was checked on a real `/v1/redact` answer with Node.js, **not in
+a browser**: try it in one before relying on it.
 
 ## PDF redaction
 
@@ -247,7 +261,7 @@ NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
    with a simulated NER.
 3. ~~**PDF redaction**~~ (`/v1/redact`) – done: real removal of the text, by rasterising the
    affected pages.
-4. **Web page** to try the service.
+4. ~~**Web page** to try the service.~~ – done, not yet checked in a browser.
 
 The choice of the entity model, with measurements on the test set, will be added to this README
 when the NER exists. No figure is given before it has been measured.
