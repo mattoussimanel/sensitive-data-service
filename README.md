@@ -282,6 +282,36 @@ NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
 The choice of the entity model, with measurements on the test set, will be added to this README
 when the NER exists. No figure is given before it has been measured.
 
+## Quality and good practices
+
+`./mvnw verify` runs, and fails on any problem:
+
+| Check | What it enforces | Where |
+|---|---|---|
+| Tests | 267 tests (195 unit, 72 integration), including negative cases and hostile input | `src/test` |
+| JaCoCo | at least 85 % of lines and 75 % of branches (measured: 93.6 % and 87 %); report in `target/site/jacoco/index.html` | `pom.xml` |
+| Checkstyle | style rules that catch real mistakes | `checkstyle.xml` |
+| SpotBugs | probable bugs; one noisy pattern on data records is excluded, with the reason written | `spotbugs-exclude.xml` |
+| ArchUnit | which package may depend on which (the domain depends on nothing, detectors know nothing of the web layer) | `ArchitectureTest` |
+
+Also: **SonarQube** (`./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=...`; run locally:
+quality gate passed, 0 open issue, 91.6 % coverage; its free edition does not look for critical
+injection flaws), the **Bruno** collection in [`bruno/`](bruno/) (10 requests, run with
+`cd bruno && npx @usebruno/cli run --env local`), the **Swagger** page at `/swagger-ui/index.html`
+(the contract is also in [`docs/en/openapi.yaml`](docs/en/openapi.yaml)), and the decisions written in
+[`docs/adr/`](docs/adr/).
+
+**Pipelines** are written for GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+and GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)); their syntax is valid and each step was run by hand,
+but **they have not run on a server yet**. Dependabot proposes dependency updates.
+
+**Security.** Besides the privacy rules above: each request is logged as one line (method, path,
+status, duration) with its identifier, never content; limits on size, text, time and unzipped size;
+optional protection of the two document routes with an API key (`API_KEY`, header `X-API-Key`, answer
+401 otherwise); uploads below the size limit stay in memory; secrets only in the environment.
+SonarQube found two regular expressions that were very slow on hostile text: they were fixed, and a
+test now guards each.
+
 ## Documentation
 
 - [Specification](docs/en/specification.md)
