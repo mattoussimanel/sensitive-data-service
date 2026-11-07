@@ -82,6 +82,17 @@ class WebPageTest {
     }
 
     @Test
+    void thePageCanSendTheOptionalApiKeyWithoutStoringIt() throws Exception {
+        final String html = body("/index.html");
+        final String script = body("/app.js");
+
+        assertTrue(html.contains("id=\"apikey\"") && html.contains("type=\"password\""));
+        assertTrue(script.contains("X-API-Key"));
+        assertFalse(script.contains("localStorage") || script.contains("sessionStorage")
+                || script.contains("document.cookie"), "the key is kept in memory only");
+    }
+
+    @Test
     void theLogoIsOnTheLeftOfTheTitle() throws Exception {
         final String html = body("/index.html");
 

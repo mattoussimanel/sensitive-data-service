@@ -3,6 +3,9 @@ package com.linagora.sensitivedata.api;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,6 +15,7 @@ import com.linagora.sensitivedata.config.LlmProperties;
 import com.linagora.sensitivedata.config.NerProperties;
 
 @RestController
+@Tag(name = "service")
 public class HealthController {
 
     private final LimitsProperties limits;
@@ -28,6 +32,10 @@ public class HealthController {
     }
 
     @GetMapping("/v1/health")
+    @Operation(summary = "State of the service and of its detectors",
+            description = "UP when the rules, the NER and the LLM are all configured, DEGRADED otherwise. "
+                    + "`ok` means configured, not reachable: no call is made at each health check. "
+                    + "Also returns the limits in force.")
     public Map<String, Object> health() {
         final Map<String, Object> body = new LinkedHashMap<>();
         // "ok" means configured (address, and key for the LLM); no call is made on every health check.

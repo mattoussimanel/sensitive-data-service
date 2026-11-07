@@ -22,6 +22,12 @@ function selectedDetectors() {
   return Array.from(document.querySelectorAll('input[name="detector"]:checked')).map((box) => box.value);
 }
 
+/** The optional API key typed by the user, sent only when there is one. */
+function authHeaders() {
+  const key = el('apikey').value.trim();
+  return key ? { 'X-API-Key': key } : {};
+}
+
 function formatSize(bytes) {
   if (bytes < 1024) return bytes + ' B';
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
@@ -88,7 +94,7 @@ async function analyze() {
   button.setAttribute('aria-busy', 'true');
   setMessage('Analyzing… the first request after a start can take a few seconds.');
   try {
-    const response = await fetch(url, { method: 'POST', body: form });
+    const response = await fetch(url, { method: 'POST', body: form, headers: authHeaders() });
     const body = await response.json();
     if (!response.ok) throw new Error(body.detail || ('HTTP ' + response.status));
     el('results').replaceChildren(...body.results.map((result, index) => card(result, analyzed[index])));
@@ -200,7 +206,7 @@ async function redact(file, style, button, status) {
   button.setAttribute('aria-busy', 'true');
   status.textContent = 'Redacting…';
   try {
-    const response = await fetch('/v1/redact', { method: 'POST', body: form });
+    const response = await fetch('/v1/redact', { method: 'POST', body: form, headers: authHeaders() });
     if (!response.ok) {
       const problem = await response.json();
       throw new Error(problem.detail || ('HTTP ' + response.status));

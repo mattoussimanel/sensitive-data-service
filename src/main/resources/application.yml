@@ -7,6 +7,9 @@ spring:
     multipart:
       # One file never exceeds limits.max-file-mb; a request may carry several files.
       max-file-size: ${limits.max-file-mb}MB
+      # Uploads below the size limit stay in memory: the default (0) writes every upload to a
+      # temporary file on disk.
+      file-size-threshold: ${limits.max-file-mb}MB
       max-request-size: ${limits.max-request-mb}MB
 
   web:
@@ -16,6 +19,15 @@ spring:
           # The web page (HTML, CSS, JS) is revalidated at every load: a browser never mixes a new
           # page with an old style sheet.
           no-cache: true
+
+logging:
+  pattern:
+    # Every log line of a request carries its identifier (see RequestIdFilter).
+    level: "%5p [%X{requestId:-}]"
+
+# Optional: when API_KEY is set, POST /v1/analyze and /v1/redact require the X-API-Key header.
+security:
+  api-key: ${API_KEY:}
 
 springdoc:
   api-docs:

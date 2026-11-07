@@ -183,6 +183,21 @@ fieldset.detectors { border: 0; padding: 0; margin: 20px 0 4px; display: grid; g
 .option-body { display: flex; flex-direction: column; }
 .option small { color: var(--muted); }
 
+.apikey { display: block; margin-top: 16px; font-weight: 600; }
+.apikey small { font-weight: 400; color: var(--muted); }
+.apikey input {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 6px;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+
 /* ---- buttons ---- */
 .row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
 button {
