@@ -1,8 +1,10 @@
 package com.linagora.sensitivedata.detection.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,18 @@ class BirthDateRuleTest {
     })
     void aDateWithoutABirthKeywordOrAnImpossibleDateIsNotBirthData(final String text) {
         assertTrue(find(text).isEmpty());
+    }
+
+    @Test
+    void aHugeRunOfSpacesAfterTheKeywordIsScannedInLinearTime() {
+        // Found by SonarQube: two stretches of spaces around an optional colon made the match quadratic.
+        final String hostile = "Nee le" + " ".repeat(200_000) + "x";
+
+        final List<Match> matches = assertTimeoutPreemptively(Duration.ofSeconds(2), () -> find(hostile));
+
+        assertTrue(matches.isEmpty());
+        assertTimeoutPreemptively(Duration.ofSeconds(2),
+                () -> find("date de naissance" + " ".repeat(200_000) + "x"));
     }
 
     @Test

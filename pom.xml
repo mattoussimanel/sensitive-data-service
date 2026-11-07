@@ -85,6 +85,12 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- SonarQube scanner, run on demand: ./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=... -->
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>4.0.0.4121</version>
+      </plugin>
       <!-- Style rules (checkstyle.xml): the build fails on a violation. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

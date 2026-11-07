@@ -32,6 +32,9 @@ security:
 springdoc:
   api-docs:
     path: /v3/api-docs
+  swagger-ui:
+    # The routes are listed with their summary, not hidden behind a click.
+    doc-expansion: list
 
 limits:
   max-file-mb: 50

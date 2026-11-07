@@ -1,5 +1,6 @@
 package com.linagora.sensitivedata.detection.llm;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,8 +83,8 @@ class LlmLiveTest {
     void thePayslipAndTheMedicalReportArePrinted() throws Exception {
         // No assertion: these lines are the measurements to report. The levels are expected to be
         // HIGH, but the model is allowed to vary, and the LLM only sets a floor anyway.
-        ask("payslip.pdf");
-        ask("medical-report.docx");
+        assertEquals(runs, ask("payslip.pdf").size());
+        assertEquals(runs, ask("medical-report.docx").size());
     }
 
     private static byte[] read(final String path) throws IOException {

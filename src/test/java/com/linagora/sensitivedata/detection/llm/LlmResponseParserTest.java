@@ -3,8 +3,10 @@ package com.linagora.sensitivedata.detection.llm;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,15 @@ class LlmResponseParserTest {
             "  ```json " + VALID + " ```  " })
     void aSingleCodeFenceAroundTheObjectIsAccepted(final String answer) throws Exception {
         assertEquals(Level.HIGH, LlmResponseParser.parse(answer).level());
+    }
+
+    @Test
+    void aHostileAnswerWithAHugeRunOfSpacesIsRefusedInLinearTime() {
+        // Found by SonarQube: the pattern that stripped the code fence was quadratic on such an answer.
+        final String hostile = "```" + " ".repeat(200_000) + "x";
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> assertThrows(LlmUnavailableException.class,
+                () -> LlmResponseParser.parse(hostile)));
     }
 
     @ParameterizedTest

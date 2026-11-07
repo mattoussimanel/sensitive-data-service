@@ -23,7 +23,9 @@ public class BirthDateRule implements Rule {
             + "|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\\s+\\d{4}";
 
     private static final Pattern PATTERN = Pattern.compile(
-            "(?<!\\p{L})(?:n[ée]e?\\s+le|date\\s+de\\s+naissance)\\s*:?\\s*(" + NUMERIC + "|" + LITERAL + ")",
+            // [\s:]{0,40} (bounded, one class) instead of \s*:?\s*: two stretches of spaces around an
+            // optional colon made the match quadratic on a long run of spaces (found by SonarQube).
+            "(?<!\\p{L})(?:n[ée]e?\\s+le|date\\s+de\\s+naissance)[\\s:]{0,40}(" + NUMERIC + "|" + LITERAL + ")",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     @Override

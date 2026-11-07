@@ -4,8 +4,6 @@ import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -27,8 +25,8 @@ final class LlmResponseParser {
 
     private static final Set<String> FIELDS = Set.of("level", "categories", "personal_data_is_subject");
 
-    /** One code fence around the whole answer, with or without the "json" tag. */
-    private static final Pattern FENCE = Pattern.compile("^```(?:json)?\\s*(.*?)\\s*```$", Pattern.DOTALL);
+    /** A Markdown code fence, which models often put around the JSON (with or without the "json" tag). */
+    private static final String FENCE = "```";
 
     private static final ObjectMapper MAPPER = new ObjectMapper(
             new JsonFactory().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION))
@@ -55,9 +53,16 @@ final class LlmResponseParser {
                 subject(root.get("personal_data_is_subject")));
     }
 
+    /** Removes one code fence around the whole answer. No regular expression: it was quadratic on hostile input. */
     private static String withoutFence(final String content) {
-        final Matcher matcher = FENCE.matcher(content);
-        return matcher.matches() ? matcher.group(1) : content;
+        if (content.length() < FENCE.length() * 2 || !content.startsWith(FENCE) || !content.endsWith(FENCE)) {
+            return content;
+        }
+        String inner = content.substring(FENCE.length(), content.length() - FENCE.length()).strip();
+        if (inner.regionMatches(true, 0, "json", 0, "json".length())) {
+            inner = inner.substring("json".length()).strip();
+        }
+        return inner;
     }
 
     private static boolean hasExactlyTheRequiredFields(final JsonNode object) {
