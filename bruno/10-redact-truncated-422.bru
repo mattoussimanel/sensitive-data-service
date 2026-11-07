@@ -1,0 +1,28 @@
+meta {
+  name: 10 Redact refuses a truncated document (422)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/v1/redact
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  file: @file(../src/test/resources/testset/very-long.pdf)
+}
+
+assert {
+  res.status: eq 422
+  res.body.detail: eq truncated
+}
+
+docs {
+  A half-redacted document is more dangerous than a refusal.
+}

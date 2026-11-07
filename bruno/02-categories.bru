@@ -1,0 +1,16 @@
+meta {
+  name: 02 Categories
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/categories
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.categories.length: eq 5
+}

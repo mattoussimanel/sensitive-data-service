@@ -1,0 +1,25 @@
+meta {
+  name: 07 Unsupported format
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/v1/analyze
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  files: @file(../scripts/make_demo_files.sh)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq skipped
+  res.body.results[0].reason: eq unsupported format
+}

@@ -1,0 +1,30 @@
+meta {
+  name: 06 A scan is skipped, never LOW
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/v1/analyze
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  files: @file(../src/test/resources/testset/scanned.pdf)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq skipped
+  res.body.results[0].reason: eq no readable text
+  res.body.results[0].level: isUndefined
+}
+
+docs {
+  A document that could not be read has no level at all: it is never reported as LOW.
+}

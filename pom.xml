@@ -24,6 +24,10 @@
     <commons-csv.version>1.11.0</commons-csv.version>
     <commons-validator.version>1.9.0</commons-validator.version>
     <springdoc.version>2.6.0</springdoc.version>
+    <!-- SonarQube: ./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=... -->
+    <sonar.projectKey>sensitive-data-service</sonar.projectKey>
+    <sonar.projectName>Sensitive data detection service</sonar.projectName>
+    <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
 
   <dependencies>

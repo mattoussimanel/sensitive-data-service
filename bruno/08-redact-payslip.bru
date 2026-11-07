@@ -1,0 +1,33 @@
+meta {
+  name: 08 Redact a payslip
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/v1/redact?detectors=rules
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  file: @file(../src/test/resources/testset/payslip.pdf)
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("the answer is multipart/mixed", function () {
+    expect(res.getHeader("content-type")).to.contain("multipart/mixed");
+  });
+}
+
+docs {
+  Answers multipart/mixed: a "result" part (JSON) and a "file" part (the redacted PDF).
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 01 Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.detectors.rules: eq ok
+  res.body.limits.max_file_mb: eq 50
+}
+
+tests {
+  test("every answer carries a request id", function () {
+    expect(res.getHeader("x-request-id")).to.be.a("string").and.not.empty;
+  });
+}
+
+docs {
+  The service answers and says which detectors are configured. Every answer carries an X-Request-Id.
+}

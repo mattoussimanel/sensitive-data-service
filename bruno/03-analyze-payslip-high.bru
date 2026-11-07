@@ -1,0 +1,31 @@
+meta {
+  name: 03 Analyze a payslip (HIGH)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/analyze?include_locations=false&detectors=rules
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  files: @file(../src/test/resources/testset/payslip.pdf)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].status: eq analyzed
+  res.body.results[0].level: eq HIGH
+  res.body.results[0].detectors.rules: eq ok
+}
+
+docs {
+  Rules only (detectors=rules) so the result does not depend on the NER container or an LLM key.
+  A social security number and an IBAN are enough for HIGH. The answer holds types and counts, never values.
+}
