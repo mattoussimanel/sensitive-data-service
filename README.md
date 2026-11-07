@@ -302,8 +302,10 @@ injection flaws), the **Bruno** collection in [`bruno/`](bruno/) (10 requests, r
 [`docs/adr/`](docs/adr/).
 
 **Pipelines** are written for GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
-and GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)); their syntax is valid and each step was run by hand,
-but **they have not run on a server yet**. Dependabot proposes dependency updates.
+and GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)). **The GitHub pipeline has run and is green** (5 jobs:
+build, tests, coverage and static analysis; NER container tests; Bruno API tests; Docker image and a
+report-only vulnerability scan; SonarQube is skipped until a `SONAR_TOKEN` secret is set). **The GitLab
+file has not run**: the repository is on GitHub. Dependabot proposes dependency updates.
 
 **Security.** Besides the privacy rules above: each request is logged as one line (method, path,
 status, duration) with its identifier, never content; limits on size, text, time and unzipped size;
