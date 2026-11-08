@@ -29,7 +29,9 @@ Client ──► REST controllers ──► Input checks (size, type, decompress
 Principles:
 - each detector is independent and may fail without failing the request;
 - only the rules can never be unavailable;
-- nothing is written to disk or to logs: everything stays in memory during the request.
+- nothing is written to disk or to logs: everything stays in memory during the request. The text is
+  sent to the NER container (internal network) and, if a gateway is configured, short excerpts go
+  to the LLM gateway.
 
 ## 2. Technologies
 
