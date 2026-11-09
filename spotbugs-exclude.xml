@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusions. Every other pattern stays active and fails the build.
+
+  EI_EXPOSE_REP / EI_EXPOSE_REP2 ("the object exposes a mutable list, map or bean it holds"): on the
+  22 occurrences found, all are records that carry a result between layers (FileResult, AnalyzeResponse,
+  DocumentText, PdfLayout.Page, Outcome, AnalysisOptions, ScoringProperties) or a bean injected by Spring
+  (the ObjectMapper). These objects are built, returned in a response and dropped; none is shared between
+  requests or modified after creation. Copying every list in every record would add cost and null
+  handling for no gain. Re-evaluate if one of them starts to be kept between requests.
+-->
+<FindBugsFilter>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+</FindBugsFilter>

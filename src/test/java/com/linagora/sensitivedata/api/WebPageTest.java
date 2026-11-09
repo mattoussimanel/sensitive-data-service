@@ -60,6 +60,71 @@ class WebPageTest {
     }
 
     @Test
+    void iconsHaveAnExplicitSizeSoTheyStaySmallEvenWithAnOldOrMissingStyleSheet() throws Exception {
+        final String html = body("/index.html");
+        int index = html.indexOf("<svg");
+        assertTrue(index >= 0, "the page has icons");
+        while (index >= 0) {
+            final String tag = html.substring(index, html.indexOf('>', index));
+            assertTrue(tag.contains("width=\"") && tag.contains("height=\""), "icon without a size: " + tag);
+            index = html.indexOf("<svg", index + 1);
+        }
+    }
+
+    @Test
+    void theLinagoraLogoIsServedByTheServiceItselfWithAnAlternativeText() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.contains("src=\"brand/linagora.png\""), "the page shows the logo");
+        assertTrue(html.contains("alt=\"Linagora\""), "the logo has an alternative text");
+        mockMvc.perform(get("/brand/linagora.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
+    }
+
+    @Test
+    void thePageCanSendTheOptionalApiKeyWithoutStoringIt() throws Exception {
+        final String html = body("/index.html");
+        final String script = body("/app.js");
+
+        assertTrue(html.contains("id=\"apikey\"") && html.contains("type=\"password\""));
+        assertTrue(script.contains("X-API-Key"));
+        assertFalse(script.contains("localStorage") || script.contains("sessionStorage")
+                || script.contains("document.cookie"), "the key is kept in memory only");
+    }
+
+    @Test
+    void theLogoIsOnTheLeftOfTheTitle() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.indexOf("brand/linagora.png") < html.indexOf("<h1"), "the logo comes before the title");
+    }
+
+    @Test
+    void theBrowserTabShowsALinagoraIcon() throws Exception {
+        final String html = body("/index.html");
+
+        assertTrue(html.contains("rel=\"icon\"") && html.contains("href=\"brand/favicon.png\""));
+        mockMvc.perform(get("/brand/favicon.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
+    }
+
+    @Test
+    void theHeaderBackgroundIsAnImageServedByTheServiceItself() throws Exception {
+        assertTrue(body("/style.css").contains("brand/network.svg"), "the style sheet uses the background");
+        mockMvc.perform(get("/brand/network.svg")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
+    }
+
+    @Test
+    void theBrowserMustRevalidateTheFilesSoAnOldStyleIsNeverMixedWithANewPage() throws Exception {
+        for (final String path : FILES) {
+            final String cacheControl = mockMvc.perform(get(path)).andReturn().getResponse()
+                    .getHeader("Cache-Control");
+            assertTrue(cacheControl != null && cacheControl.contains("no-cache"), path + ": " + cacheControl);
+        }
+    }
+
+    @Test
     void theScriptNeverWritesMarkupFromTheResponse() throws Exception {
         final String script = body("/app.js");
 

@@ -160,8 +160,9 @@ public final class PdfRedactor {
 
     /** Padded area; only the first area of a match carries the type label. */
     private static Area area(final float[] line, final Match labelled) {
-        // Extra room below: glyph boxes stop at the baseline, descenders go lower.
-        return new Area(line[0] - PADDING, line[1] - PADDING, line[2] + 2 * PADDING,
-                line[3] * 1.25f + 2 * PADDING, labelled == null ? null : "[" + labelled.type().name() + "]");
+        // Extra room above (tall capitals and accents poke out of the glyph box: seen on a real
+        // render) and below (descenders go under the baseline).
+        return new Area(line[0] - PADDING, line[1] - 0.12f * line[3] - PADDING, line[2] + 2 * PADDING,
+                line[3] * 1.37f + 2 * PADDING, labelled == null ? null : "[" + labelled.type().name() + "]");
     }
 }

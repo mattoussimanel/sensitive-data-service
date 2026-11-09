@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    name: Build, tests, coverage and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # verify = compile + tests + JaCoCo thresholds + Checkstyle + SpotBugs. It fails if any of them fails.
+      # No LLM key or NER address is set here: the tests use simulated services and never call a real gateway.
+      - name: Build, test and analyse
+        run: ./mvnw -B verify
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            target/surefire-reports
+            target/site/jacoco
+            target/spotbugsXml.xml
+            target/checkstyle-result.xml
+
+  sonarqube:
+    name: SonarQube analysis (only when a token is configured)
+    runs-on: ubuntu-latest
+    needs: java
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: env.SONAR_TOKEN != ''
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Analyse with SonarQube
+        if: env.SONAR_TOKEN != ''
+        run: ./mvnw -B verify sonar:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
+      - name: Skipped
+        if: env.SONAR_TOKEN == ''
+        run: 'echo "No SONAR_TOKEN secret, so the SonarQube analysis is skipped."'
+
+  api-tests:
+    name: API tests with the Bruno collection
+    runs-on: ubuntu-latest
+    needs: java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build the jar
+        run: ./mvnw -B -DskipTests package
+      # The collection only uses the rules detector, so no NER container and no LLM key are needed.
+      - name: Start the service
+        run: |
+          nohup java -jar target/sensitive-data-service-*-SNAPSHOT.jar > service.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -fs localhost:8080/v1/health > /dev/null && break
+            sleep 2
+          done
+          curl -fs localhost:8080/v1/health
+      - name: Run the collection
+        run: cd bruno && npx --yes @usebruno/cli@4.3.0 run --env local
+
+  ner-service:
+    name: NER container tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # The tests use a fake engine: no model is downloaded.
+      - name: Install test dependencies
+        run: pip install -r ner-service/requirements.txt httpx pytest
+      - name: Test
+        run: python -m pytest -q ner-service/test_app.py
+
+  docker:
+    name: Docker image and vulnerability scan
+    runs-on: ubuntu-latest
+    needs: java
+    steps:
+      - uses: actions/checkout@v4
+      # Only the main image: the NER image downloads a model of about 1 GB and is built by docker compose.
+      - name: Build the service image
+        run: docker build -t sensitive-data-service .
+      - name: The image starts and answers /v1/health
+        run: |
+          docker run -d --rm --name sds -p 8080:8080 sensitive-data-service
+          for i in $(seq 1 30); do
+            curl -fs localhost:8080/v1/health && break
+            sleep 2
+          done
+          curl -fs localhost:8080/v1/health | grep -q '"rules":"ok"'
+          docker stop sds
+      # Report only (exit-code 0): the result depends on the base image, the team decides if it must block.
+      - name: Scan the image for known vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: sensitive-data-service
+          severity: HIGH,CRITICAL
+          exit-code: '0'

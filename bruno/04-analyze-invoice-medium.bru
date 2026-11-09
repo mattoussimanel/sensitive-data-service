@@ -1,0 +1,24 @@
+meta {
+  name: 04 Analyze an invoice (MEDIUM)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v1/analyze?include_locations=false&detectors=rules
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  files: @file(../src/test/resources/testset/supplier-invoice.pdf)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].level: eq MEDIUM
+}

@@ -3,8 +3,10 @@ from engines import Engine
 
 MODEL = "urchade/gliner_multi-v2.1"
 THRESHOLD = 0.4
-WINDOW = 1000
-OVERLAP = 100
+# GLiNER keeps at most 384 tokens and silently drops the rest: with 1000 characters a CSV export
+# lost most of its names (25 of 200 found), with 400 characters 189 of 200 (measured, same time).
+WINDOW = 400
+OVERLAP = 40
 
 DESCRIPTIONS = {
     "nom et prénom d'une personne": "PERSON",

@@ -1,0 +1,28 @@
+meta {
+  name: 05 Analyze a brochure (LOW)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/v1/analyze?include_locations=false&detectors=rules
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  files: @file(../src/test/resources/testset/sales-brochure.pdf)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results[0].level: eq LOW
+}
+
+docs {
+  False positives: product names and a company address are not personal data.
+}

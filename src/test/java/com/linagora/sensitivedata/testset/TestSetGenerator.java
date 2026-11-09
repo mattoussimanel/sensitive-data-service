@@ -114,6 +114,14 @@ public final class TestSetGenerator {
                 "Madame, votre commande est en cours de preparation.",
                 "Pour toute question: service.clients@example.org ou 04 78 12 34 56.")));
 
+        // Text copy of an identity document: no pattern the rules know, so only the NER sees it.
+        Files.write(dir.resolve("id-copy.pdf"), pdf(List.of(List.of(
+                "COPIE DE PIECE D'IDENTITE",
+                "Titulaire: Emma Roux",
+                "Nee le 02/09/1991 a Nantes",
+                "Adresse: 5 rue Victor Hugo, 44000 Nantes",
+                "Passeport numero 22AB12345, delivre en 2022")), 12, 16));
+
         // Health data with no fixed pattern: no number, e-mail or IBAN, so only a language model
         // (the LLM or the NER) can tell that this document is sensitive.
         Files.write(dir.resolve("medical-report.docx"), docx(List.of(

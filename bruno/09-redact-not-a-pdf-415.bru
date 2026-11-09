@@ -1,0 +1,29 @@
+meta {
+  name: 09 Redact refuses a non-PDF (415)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/v1/redact
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:multipart-form {
+  file: @file(../src/test/resources/testset/technical-specification.txt)
+}
+
+assert {
+  res.status: eq 415
+}
+
+tests {
+  test("the error is application/problem+json", function () {
+    expect(res.getHeader("content-type")).to.contain("application/problem+json");
+  });
+}

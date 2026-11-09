@@ -22,6 +22,7 @@ so in `detectors.ner` and `detectors.llm`.
 | SIRET, SIREN | Luhn |
 | Phone number | French and `+` international formats |
 | E-mail address | pattern |
+| Birth date (`BIRTH_DATE`) | a date written right after "né(e) le" or "date de naissance" only; a bare date is not birth data |
 
 Numbers written with spaces, no-break spaces or dashes (for example copied from a PDF) are found,
 and the positions match the original text.
@@ -101,9 +102,14 @@ a style and **Redact and download**. It shows only what the API returns, so neve
 value. Files stay in the browser's memory; nothing is stored. The first analysis after a start
 can take a few seconds while the NER model warms up.
 
+The header background is an abstract network drawn by `scripts/make_background.js` (an original
+picture, not a stock image: `node scripts/make_background.js` regenerates it).
+
 Tests check that the page is served, loads nothing from another site and never writes markup from
-a response. The page's behaviour was checked on a real `/v1/redact` answer with Node.js, **not in
-a browser**: try it in one before relying on it.
+a response. Its look was checked with headless Chromium (desktop and phone width, with sample
+results), and its answer parser on a real `/v1/redact` answer with Node.js. The interactions
+(choosing files, clicking Analyze, downloading) were **not driven by a browser**: try them in one
+before relying on the page.
 
 ## PDF redaction
 
@@ -125,6 +131,10 @@ curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
 - **Refused, never half-redacted (422, reason in `detail`):** truncated document (`truncated`),
   scan or unreadable file (the analysis reason), a rotated page that needs redaction
   (`rotated page`). `415` for a file that is not a PDF, `413` above the size limit.
+- **Redaction is only as complete as the detection.** On the fictitious payslip the real NER
+  masks the name, the two address parts, the gross salary, the social security number and the
+  IBAN, but **not the "Net a payer" amount**: the model did not tag it as a salary. Check a
+  redacted document before sharing it; a reviewer remains necessary.
 - If the NER is down the PDF is redacted with the rules only, and `detectors.ner` in the `result`
   part says so: check it before relying on the redaction of names and addresses.
 
@@ -138,9 +148,13 @@ to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`, `SALARY`, `HEALTH`, `ID_NUMBER`.
 - **Model: GLiNER** (`urchade/gliner_multi-v2.1`, Apache-2.0), chosen by a measured comparison
   with spaCy on a small gold set: see [`ner-service/README.md`](ner-service/README.md) for the
   figures and their limits.
-- **It is slow on CPU**: about 1.6 s per 1,000 characters on 8 cores. A document of roughly
-  35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout` and the
-  result comes from the other detectors. Over the text limit (1,000,000 characters) only the
+- **It is slow on CPU**: about 1.7 s per 1,000 characters on 8 cores. A document of roughly
+  20,000 to 35,000 characters or more reaches the 60 s limit; `detectors.ner` is then `timeout`
+  and the result comes from the other detectors. The 200-row customer export (12,000 characters)
+  takes about 25 s, the NER finds 197 of its 200 names, and it reaches `HIGH` with a score of 70,
+  exactly the threshold: with fewer than 30 names found it would be `MEDIUM`. One earlier run of the same file hit the 30 s limit of the
+  call to the container and stayed `MEDIUM`, so this result is **not guaranteed** on a slower or
+  busy machine. Over the text limit (1,000,000 characters) only the
   rules run.
 - **The container receives the full text of the document.** It is not published on the host (only
   `sensitive-data-service` reaches it inside the compose network), runs with a read-only file
@@ -201,12 +215,14 @@ fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
 capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `IBAN` 35,
-`CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `PERSON` 8, `ADDRESS` 8, `PHONE` 5, `EMAIL` 5,
+`CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
 `SIRET`/`SIREN` 3. `LOW` is below 30, `MEDIUM` from 30 to 69, `HIGH` from 70.
 
 The weights and the cap are tuning values, not final: they are adjusted on the test set. For
 example the repetition cap is 30 because with 10 an export of 200 customers (e-mails and phones)
-scored 19, below `MEDIUM`.
+scored 19, below `MEDIUM`. Likewise `PERSON` and `ADDRESS` went from 8 (design) to 10 because the
+real NER gave the customer letter 27, below the `MEDIUM` the specification expects. These are
+tuned on a test set of 11 documents, so they may fit it too closely.
 
 When no reliable level exists (skipped file, detector timeout, truncated text with no finding),
 `score` and `level` are absent.
@@ -266,6 +282,38 @@ NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
 The choice of the entity model, with measurements on the test set, will be added to this README
 when the NER exists. No figure is given before it has been measured.
 
+## Quality and good practices
+
+`./mvnw verify` runs, and fails on any problem:
+
+| Check | What it enforces | Where |
+|---|---|---|
+| Tests | 267 tests (195 unit, 72 integration), including negative cases and hostile input | `src/test` |
+| JaCoCo | at least 85 % of lines and 75 % of branches (measured: 93.6 % and 87 %); report in `target/site/jacoco/index.html` | `pom.xml` |
+| Checkstyle | style rules that catch real mistakes | `checkstyle.xml` |
+| SpotBugs | probable bugs; one noisy pattern on data records is excluded, with the reason written | `spotbugs-exclude.xml` |
+| ArchUnit | which package may depend on which (the domain depends on nothing, detectors know nothing of the web layer) | `ArchitectureTest` |
+
+Also: **SonarQube** (`./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=...`; run locally:
+quality gate passed, 0 open issue, 91.6 % coverage; its free edition does not look for critical
+injection flaws), the **Bruno** collection in [`bruno/`](bruno/) (10 requests, run with
+`cd bruno && npx @usebruno/cli run --env local`), the **Swagger** page at `/swagger-ui/index.html`
+(the contract is also in [`docs/en/openapi.yaml`](docs/en/openapi.yaml)), and the decisions written in
+[`docs/adr/`](docs/adr/).
+
+**Pipelines** are written for GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+and GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml)). **The GitHub pipeline has run and is green** (5 jobs:
+build, tests, coverage and static analysis; NER container tests; Bruno API tests; Docker image and a
+report-only vulnerability scan; SonarQube is skipped until a `SONAR_TOKEN` secret is set). **The GitLab
+file has not run**: the repository is on GitHub. Dependabot proposes dependency updates.
+
+**Security.** Besides the privacy rules above: each request is logged as one line (method, path,
+status, duration) with its identifier, never content; limits on size, text, time and unzipped size;
+optional protection of the two document routes with an API key (`API_KEY`, header `X-API-Key`, answer
+401 otherwise); uploads below the size limit stay in memory; secrets only in the environment.
+SonarQube found two regular expressions that were very slow on hostile text: they were fixed, and a
+test now guards each.
+
 ## Documentation
 
 - [Specification](docs/en/specification.md)
@@ -275,3 +323,7 @@ when the NER exists. No figure is given before it has been measured.
 ## Licence
 
 [GNU Affero General Public License v3.0 or later](LICENSE).
+
+The Linagora logo (`src/main/resources/static/brand/linagora.png`) is a trademark of Linagora. It
+is **not** covered by the AGPL: remove it, or get Linagora's agreement, before publishing or
+redistributing this repository outside the company.

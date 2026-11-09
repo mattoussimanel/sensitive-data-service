@@ -82,6 +82,43 @@ class TestSetNerAcceptanceTest {
     }
 
     @Test
+    void theIdentityCopyIsHighWhenTheNerFindsItsFourItems() throws Exception {
+        doReturn(true).when(ner).isAvailable();
+        doAnswer(invocation -> {
+            final String text = ((DocumentText) invocation.getArgument(0)).pages().get(0).text();
+            return List.of(span(EntityType.PERSON, text, "Emma Roux"),
+                    span(EntityType.BIRTH_DATE, text, "02/09/1991"),
+                    span(EntityType.ID_NUMBER, text, "22AB12345"),
+                    span(EntityType.ADDRESS, text, "5 rue Victor Hugo, 44000 Nantes"));
+        }).when(ner).detect(any());
+
+        final String raw = upload("id-copy.pdf");
+        final JsonNode result = MAPPER.readTree(raw).get("results").get(0);
+
+        assertEquals("HIGH", result.get("level").asText());
+        assertTrue(result.get("categories").toString().contains("IDENTITY"));
+        for (final String value : List.of("Emma Roux", "22AB12345", "02/09/1991", "5 rue Victor Hugo")) {
+            assertFalse(raw.contains(value), "the response never contains a detected value");
+        }
+    }
+
+    @Test
+    void theCustomerLetterIsMediumWithANameAndAnAddress() throws Exception {
+        doReturn(true).when(ner).isAvailable();
+        // The real model returns the street and the city as two addresses.
+        doAnswer(invocation -> {
+            final String text = ((DocumentText) invocation.getArgument(0)).pages().get(0).text();
+            return List.of(span(EntityType.PERSON, text, "Sofia Laurent"),
+                    span(EntityType.ADDRESS, text, "8 avenue des Tilleuls"),
+                    span(EntityType.ADDRESS, text, "69003 Lyon"));
+        }).when(ner).detect(any());
+
+        final JsonNode result = analyze("customer-letter.docx");
+
+        assertEquals("MEDIUM", result.get("level").asText(), "specification: a name and an address");
+    }
+
+    @Test
     void whenTheNerIsDownTheResponseSaysSoAndTheRulesLevelRemains() throws Exception {
         doReturn(true).when(ner).isAvailable();
         doThrow(DetectorUnavailableException.timeout()).when(ner).detect(any());

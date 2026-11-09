@@ -7,11 +7,34 @@ spring:
     multipart:
       # One file never exceeds limits.max-file-mb; a request may carry several files.
       max-file-size: ${limits.max-file-mb}MB
+      # Uploads below the size limit stay in memory: the default (0) writes every upload to a
+      # temporary file on disk.
+      file-size-threshold: ${limits.max-file-mb}MB
       max-request-size: ${limits.max-request-mb}MB
+
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # The web page (HTML, CSS, JS) is revalidated at every load: a browser never mixes a new
+          # page with an old style sheet.
+          no-cache: true
+
+logging:
+  pattern:
+    # Every log line of a request carries its identifier (see RequestIdFilter).
+    level: "%5p [%X{requestId:-}]"
+
+# Optional: when API_KEY is set, POST /v1/analyze and /v1/redact require the X-API-Key header.
+security:
+  api-key: ${API_KEY:}
 
 springdoc:
   api-docs:
     path: /v3/api-docs
+  swagger-ui:
+    # The routes are listed with their summary, not hidden behind a click.
+    doc-expansion: list
 
 limits:
   max-file-mb: 50
@@ -35,8 +58,12 @@ scoring:
     CREDIT_CARD: 35
     BIRTH_DATE: 20
     SALARY: 20
-    PERSON: 8
-    ADDRESS: 8
+    # PERSON and ADDRESS were 8 in the design. Measured with the real NER, the customer letter
+    # (a name, an address returned as two parts, an e-mail, a phone number) scored 27 (LOW) while
+    # the specification expects MEDIUM; at 10 it scores 31, the sales brochure stays LOW (10), and
+    # the customer export has more margin above HIGH (78 instead of 70).
+    PERSON: 10
+    ADDRESS: 10
     PHONE: 5
     EMAIL: 5
     SIRET: 3

@@ -19,6 +19,8 @@ services:
       # Set NER_BASE_URL to an empty value to run without it.
       NER_BASE_URL: ${NER_BASE_URL-http://ner-service:8000}
       NER_TIMEOUT_SECONDS: ${NER_TIMEOUT_SECONDS:-30}
+      # Optional protection: when set, /v1/analyze and /v1/redact require the X-API-Key header.
+      API_KEY: ${API_KEY:-}
     depends_on:
       - ner-service
     # The service stores nothing: the container file system is read-only,

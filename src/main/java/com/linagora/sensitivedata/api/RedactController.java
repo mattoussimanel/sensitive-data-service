@@ -8,6 +8,13 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +43,7 @@ import com.linagora.sensitivedata.redaction.RedactionStyle;
  * redacted safely (truncated, unreadable, rotated page) is refused with 422, never half-redacted.
  */
 @RestController
+@Tag(name = "redaction")
 public class RedactController {
 
     private static final String CRLF = "\r\n";
@@ -52,11 +60,35 @@ public class RedactController {
     }
 
     @PostMapping(value = "/v1/redact", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Redact a PDF",
+            description = "Removes the text found by the rules and the NER (never by the LLM) and answers "
+                    + "`multipart/mixed` with two parts: `result` (the same JSON as an analysis) and `file` (the "
+                    + "redacted PDF). A page with a finding is replaced by an image of the page with the finding "
+                    + "painted over, so its original text no longer exists in the file. A document that cannot be "
+                    + "redacted safely is refused, never half-redacted.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "The redacted PDF and the analysis result",
+                    content = @Content(mediaType = "multipart/mixed")),
+            @ApiResponse(responseCode = "400", description = "Missing file or invalid parameter",
+                    content = @Content(mediaType = "application/problem+json")),
+            @ApiResponse(responseCode = "413", description = "The file is larger than the limit (50 MB)",
+                    content = @Content(mediaType = "application/problem+json")),
+            @ApiResponse(responseCode = "415", description = "The file is not a PDF",
+                    content = @Content(mediaType = "application/problem+json")),
+            @ApiResponse(responseCode = "422", description = "Redaction refused: truncated document, scan or "
+                    + "unreadable file, or a rotated page to redact",
+                    content = @Content(mediaType = "application/problem+json"))})
     public ResponseEntity<byte[]> redact(
+            @Parameter(description = "The PDF file to redact")
             @RequestPart("file") final MultipartFile file,
+            @Parameter(description = "Comma-separated detectors: rules, ner. The LLM is never used to redact. "
+                    + "Default: rules and ner")
             @RequestParam(name = "detectors", required = false) final String detectors,
+            @Parameter(description = "Comma-separated categories to redact. Default: all")
             @RequestParam(name = "categories", required = false) final String categories,
+            @Parameter(description = "black (default): solid black boxes. label: grey boxes with the type name")
             @RequestParam(name = "redaction_style", required = false) final String redactionStyle,
+            @Parameter(description = "Optional identifier echoed in the answer, to follow a request in the logs")
             @RequestHeader(name = "X-Request-Id", required = false) final String requestId) throws IOException {
         final RedactionStyle style = style(redactionStyle);
         final Set<DetectorName> requested = detectorsToUse(detectors);
