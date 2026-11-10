@@ -9,7 +9,9 @@ A standalone service, independent of LinShare, that receives documents and retur
 score (level, categories, positions) and, optionally, a redacted version. It will later be called
 by LinShare, Twake Drive and Twake Mail.
 
-The service stores nothing: a document is processed in memory and then forgotten.
+The service keeps nothing: a document is processed in memory and then forgotten. This is not the
+same as "nothing leaves the service": the text is sent to the NER container (internal network
+only), and, when an LLM gateway is configured, short excerpts are sent to that gateway.
 
 ## 2. Scope of v1
 

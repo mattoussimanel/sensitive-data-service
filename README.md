@@ -4,8 +4,11 @@ A REST service that reads documents (TXT, CSV, PDF, DOCX) and tells how sensitiv
 score from 0 to 100, a level (`LOW`, `MEDIUM`, `HIGH`), the categories found and the positions
 of each finding.
 
-**The service stores nothing and never returns a detected value.** Responses and logs contain
-only the type, the category, the count and the position of each finding.
+**The service keeps no document and never returns a detected value.** Responses and logs contain
+only the type, the category, the count and the position of each finding. A document is processed
+in memory only. Two things to know: the full text goes to the NER container, which is reachable
+only inside the Docker network; and when an LLM gateway is configured, up to three short excerpts
+(2,000 characters each) are sent to it. Without a gateway, nothing leaves the service.
 
 ## Status
 
@@ -281,6 +284,23 @@ NER's own accuracy is measured in `ner-service/eval`, not in the Java tests.
 
 The choice of the entity model, with measurements on the test set, will be added to this README
 when the NER exists. No figure is given before it has been measured.
+
+## Technologies and versions
+
+| Area | Technology | Version |
+|---|---|---|
+| Language, build | Java (Temurin), Maven (wrapper) | 21, 3.9.9 |
+| Framework | Spring Boot | 3.3.5 |
+| Documents | Apache PDFBox, Apache POI, commons-csv, commons-validator | 3.0.3, 5.3.0, 1.11.0, 1.9.0 |
+| API documentation | springdoc-openapi (Swagger UI) | 2.6.0 |
+| NER container | Python, GLiNER (`urchade/gliner_multi-v2.1`), transformers, spaCy (alternative engine), FastAPI, Uvicorn | 3.12, 0.2.30, 4.57.6, 3.8.18, 0.162.0, 0.54.0 |
+| Tests and quality | JUnit 5 (Spring Boot managed), JaCoCo, Checkstyle, SpotBugs, ArchUnit, SonarQube Maven plugin | 0.8.12, 10.18.2, 4.8.6.6, 1.3.0, 4.0.0.4121 |
+| API tests | [Bruno](https://www.usebruno.com) CLI | 4.3.0 |
+| Delivery | Docker, Docker Compose, GitHub Actions, Trivy action | 29.7, 2.40, checkout/setup v4-v5, 0.36.0 |
+
+The Bruno collection is in [`bruno/`](bruno/). Bruno is open source and stores each request as a
+text file, so the collection is versioned, reviewed and shared with Git, and the same files run
+in the Bruno application and, with its CLI, in the pipeline.
 
 ## Quality and good practices
 
