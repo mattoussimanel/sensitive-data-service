@@ -18,7 +18,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.api.dto.FileResult;
 import com.linagora.sensitivedata.api.dto.FindingDto;
 import com.linagora.sensitivedata.config.LimitsProperties;

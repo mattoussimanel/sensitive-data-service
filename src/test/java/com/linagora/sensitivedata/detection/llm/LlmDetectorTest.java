@@ -19,8 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.config.LlmProperties;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.DocumentText;
@@ -83,12 +83,8 @@ class LlmDetectorTest {
     }
 
     private String completion(final String content) {
-        try {
-            return mapper.writeValueAsString(
-                    Map.of("choices", List.of(Map.of("message", Map.of("content", content)))));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        return mapper.writeValueAsString(
+                Map.of("choices", List.of(Map.of("message", Map.of("content", content)))));
     }
 
     private LlmDetector detector(final int timeoutSeconds) {

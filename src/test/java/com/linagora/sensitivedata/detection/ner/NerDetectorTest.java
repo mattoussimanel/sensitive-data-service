@@ -16,7 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.config.NerProperties;
 import com.linagora.sensitivedata.detection.DetectorUnavailableException;
 import com.linagora.sensitivedata.domain.DetectorName;

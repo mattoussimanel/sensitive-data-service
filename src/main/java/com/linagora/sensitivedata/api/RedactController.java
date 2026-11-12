@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.analysis.AnalysisOptions;
 import com.linagora.sensitivedata.analysis.AnalysisService;
 import com.linagora.sensitivedata.api.dto.FileResult;
