@@ -134,10 +134,14 @@ curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
 - **Refused, never half-redacted (422, reason in `detail`):** truncated document (`truncated`),
   scan or unreadable file (the analysis reason), a rotated page that needs redaction
   (`rotated page`). `415` for a file that is not a PDF, `413` above the size limit.
-- **Redaction is only as complete as the detection.** On the fictitious payslip the real NER
-  masks the name, the two address parts, the gross salary, the social security number and the
-  IBAN, but **not the "Net a payer" amount**: the model did not tag it as a salary. Check a
-  redacted document before sharing it; a reviewer remains necessary.
+- **Redaction is only as complete as the detection.** On the fictitious payslip the NER tags the
+  name, the two address parts, the gross salary and the "Net a payer" amount (the net only just:
+  score 0.5 for a threshold of 0.35), all blacked out in the redacted PDF (checked on the real
+  `/v1/redact` answer), and the rules find the social security number and the IBAN. On other
+  wordings of the net the NER still misses some ("Reste à percevoir", "Montant net versé"), and a
+  salary written as a bare amount with no word around it is not found: see
+  `ner-service/README.md`, "Precision and recall". Check a redacted document before sharing it;
+  a reviewer remains necessary.
 - If the NER is down the PDF is redacted with the rules only, and `detectors.ner` in the `result`
   part says so: check it before relying on the redaction of names and addresses.
 
