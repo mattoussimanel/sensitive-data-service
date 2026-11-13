@@ -214,6 +214,7 @@ components:
         - SIREN
         - PHONE
         - EMAIL
+        - LICENSE_PLATE
     Level:
       type: string
       enum: [LOW, MEDIUM, HIGH]

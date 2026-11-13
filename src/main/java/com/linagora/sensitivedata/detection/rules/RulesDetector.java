@@ -37,6 +37,7 @@ public class RulesDetector implements Detector {
         PRECEDENCE.put(EntityType.CREDIT_CARD, 35);
         PRECEDENCE.put(EntityType.BIRTH_DATE, 20);
         PRECEDENCE.put(EntityType.SALARY, 20);
+        PRECEDENCE.put(EntityType.LICENSE_PLATE, 15);
         PRECEDENCE.put(EntityType.PERSON, 8);
         PRECEDENCE.put(EntityType.ADDRESS, 8);
         PRECEDENCE.put(EntityType.PHONE, 5);
