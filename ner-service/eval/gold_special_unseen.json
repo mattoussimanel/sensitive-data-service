@@ -1,0 +1,742 @@
+[
+ {
+  "id": "trade_union-0",
+  "text": "Nadir Thomas est elu du personnel sur la liste Solidaires.",
+  "spans": [
+   [
+    "PERSON",
+    "Nadir Thomas"
+   ],
+   [
+    "TRADE_UNION",
+    "Solidaires"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-1",
+  "text": "Bruno Fleury est elu du personnel sur la liste CFE-CGC.",
+  "spans": [
+   [
+    "PERSON",
+    "Bruno Fleury"
+   ],
+   [
+    "TRADE_UNION",
+    "CFE-CGC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-2",
+  "text": "Igor Chevalier est elu du personnel sur la liste UNSA.",
+  "spans": [
+   [
+    "PERSON",
+    "Igor Chevalier"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-3",
+  "text": "Militante Force Ouvriere, Kevin Zimmer a ete reconnue representante de section.",
+  "spans": [
+   [
+    "PERSON",
+    "Kevin Zimmer"
+   ],
+   [
+    "TRADE_UNION",
+    "Force Ouvriere"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-4",
+  "text": "Militante UNSA, Elodie Ollivier a ete reconnue representante de section.",
+  "spans": [
+   [
+    "PERSON",
+    "Elodie Ollivier"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-5",
+  "text": "Militante FSU, Camille Vasseur a ete reconnue representante de section.",
+  "spans": [
+   [
+    "PERSON",
+    "Camille Vasseur"
+   ],
+   [
+    "TRADE_UNION",
+    "FSU"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-6",
+  "text": "Noemie Quere cotise au syndicat CNT chaque mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Noemie Quere"
+   ],
+   [
+    "TRADE_UNION",
+    "CNT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-7",
+  "text": "Olivia Noel cotise au syndicat Solidaires chaque mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Olivia Noel"
+   ],
+   [
+    "TRADE_UNION",
+    "Solidaires"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-8",
+  "text": "Helene Hamon cotise au syndicat CFE-CGC chaque mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Helene Hamon"
+   ],
+   [
+    "TRADE_UNION",
+    "CFE-CGC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-9",
+  "text": "Secretaire de la section CNT, Ines Chevalier a pose un preavis de greve.",
+  "spans": [
+   [
+    "PERSON",
+    "Ines Chevalier"
+   ],
+   [
+    "TRADE_UNION",
+    "CNT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-10",
+  "text": "Secretaire de la section Solidaires, Manon Humbert a pose un preavis de greve.",
+  "spans": [
+   [
+    "PERSON",
+    "Manon Humbert"
+   ],
+   [
+    "TRADE_UNION",
+    "Solidaires"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-11",
+  "text": "Secretaire de la section FSU, Wendy Bonnet a pose un preavis de greve.",
+  "spans": [
+   [
+    "PERSON",
+    "Wendy Bonnet"
+   ],
+   [
+    "TRADE_UNION",
+    "FSU"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-12",
+  "text": "Compte rendu: Dorothee Aubert appartient a un syndicat (CFE-CGC).",
+  "spans": [
+   [
+    "PERSON",
+    "Dorothee Aubert"
+   ],
+   [
+    "TRADE_UNION",
+    "CFE-CGC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-13",
+  "text": "Compte rendu: Ugo Olivier appartient a un syndicat (Force Ouvriere).",
+  "spans": [
+   [
+    "PERSON",
+    "Ugo Olivier"
+   ],
+   [
+    "TRADE_UNION",
+    "Force Ouvriere"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-14",
+  "text": "Compte rendu: Sabrina Delmas appartient a un syndicat (UNSA).",
+  "spans": [
+   [
+    "PERSON",
+    "Sabrina Delmas"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "religion-15",
+  "text": "Karine Jacquet frequente la synagogue chaque samedi.",
+  "spans": [
+   [
+    "PERSON",
+    "Karine Jacquet"
+   ],
+   [
+    "RELIGION",
+    "synagogue"
+   ]
+  ]
+ },
+ {
+  "id": "religion-16",
+  "text": "Jules Gilbert frequente la synagogue chaque samedi.",
+  "spans": [
+   [
+    "PERSON",
+    "Jules Gilbert"
+   ],
+   [
+    "RELIGION",
+    "synagogue"
+   ]
+  ]
+ },
+ {
+  "id": "religion-17",
+  "text": "Manon Navarro frequente la synagogue chaque samedi.",
+  "spans": [
+   [
+    "PERSON",
+    "Manon Navarro"
+   ],
+   [
+    "RELIGION",
+    "synagogue"
+   ]
+  ]
+ },
+ {
+  "id": "religion-18",
+  "text": "Wilfried Carpentier a ete baptise a l'age de huit ans.",
+  "spans": [
+   [
+    "PERSON",
+    "Wilfried Carpentier"
+   ],
+   [
+    "RELIGION",
+    "baptise"
+   ]
+  ]
+ },
+ {
+  "id": "religion-19",
+  "text": "Samuel Fournier a ete baptise a l'age de huit ans.",
+  "spans": [
+   [
+    "PERSON",
+    "Samuel Fournier"
+   ],
+   [
+    "RELIGION",
+    "baptise"
+   ]
+  ]
+ },
+ {
+  "id": "religion-20",
+  "text": "Wendy Schmitt a ete baptise a l'age de huit ans.",
+  "spans": [
+   [
+    "PERSON",
+    "Wendy Schmitt"
+   ],
+   [
+    "RELIGION",
+    "baptise"
+   ]
+  ]
+ },
+ {
+  "id": "religion-21",
+  "text": "Noemie Perrot est musulman pratiquant et jeune pendant le ramadan.",
+  "spans": [
+   [
+    "PERSON",
+    "Noemie Perrot"
+   ],
+   [
+    "RELIGION",
+    "musulman"
+   ]
+  ]
+ },
+ {
+  "id": "religion-22",
+  "text": "Berenice Aubert est musulman pratiquant et jeune pendant le ramadan.",
+  "spans": [
+   [
+    "PERSON",
+    "Berenice Aubert"
+   ],
+   [
+    "RELIGION",
+    "musulman"
+   ]
+  ]
+ },
+ {
+  "id": "religion-23",
+  "text": "Wendy Marchand est musulman pratiquant et jeune pendant le ramadan.",
+  "spans": [
+   [
+    "PERSON",
+    "Wendy Marchand"
+   ],
+   [
+    "RELIGION",
+    "musulman"
+   ]
+  ]
+ },
+ {
+  "id": "religion-24",
+  "text": "Note RH: Zoe Evrard est de religion juive, absence prevue pour une fete religieuse.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoe Evrard"
+   ],
+   [
+    "RELIGION",
+    "juive"
+   ]
+  ]
+ },
+ {
+  "id": "religion-25",
+  "text": "Note RH: Gregoire Bonnet est de religion sikhe, absence prevue pour une fete religieuse.",
+  "spans": [
+   [
+    "PERSON",
+    "Gregoire Bonnet"
+   ],
+   [
+    "RELIGION",
+    "sikhe"
+   ]
+  ]
+ },
+ {
+  "id": "religion-26",
+  "text": "Note RH: Jules Olivier est de religion anglicane, absence prevue pour une fete religieuse.",
+  "spans": [
+   [
+    "PERSON",
+    "Jules Olivier"
+   ],
+   [
+    "RELIGION",
+    "anglicane"
+   ]
+  ]
+ },
+ {
+  "id": "religion-27",
+  "text": "Dorothee Klein est croyant et fait partie d'une communaute musulmane.",
+  "spans": [
+   [
+    "PERSON",
+    "Dorothee Klein"
+   ],
+   [
+    "RELIGION",
+    "musulmane"
+   ]
+  ]
+ },
+ {
+  "id": "religion-28",
+  "text": "Yasmine Colas est croyant et fait partie d'une communaute catholique.",
+  "spans": [
+   [
+    "PERSON",
+    "Yasmine Colas"
+   ],
+   [
+    "RELIGION",
+    "catholique"
+   ]
+  ]
+ },
+ {
+  "id": "religion-29",
+  "text": "Yasmine Zimmer est croyant et fait partie d'une communaute catholique.",
+  "spans": [
+   [
+    "PERSON",
+    "Yasmine Zimmer"
+   ],
+   [
+    "RELIGION",
+    "catholique"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-30",
+  "text": "David Pasquier s'identifie avec son empreinte du doigt chaque matin.",
+  "spans": [
+   [
+    "PERSON",
+    "David Pasquier"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte du doigt"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-31",
+  "text": "Lea Renard s'identifie avec son empreinte du doigt chaque matin.",
+  "spans": [
+   [
+    "PERSON",
+    "Lea Renard"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte du doigt"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-32",
+  "text": "Ines Tessier s'identifie avec son empreinte du doigt chaque matin.",
+  "spans": [
+   [
+    "PERSON",
+    "Ines Tessier"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte du doigt"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-33",
+  "text": "Le badge de Hugo Barbier a ete remplace par un lecteur d'empreinte retinienne.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Barbier"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte retinienne"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-34",
+  "text": "Le badge de Jules Navarro a ete remplace par un lecteur d'empreinte retinienne.",
+  "spans": [
+   [
+    "PERSON",
+    "Jules Navarro"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte retinienne"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-35",
+  "text": "Le badge de Quentin Jolly a ete remplace par un lecteur d'empreinte retinienne.",
+  "spans": [
+   [
+    "PERSON",
+    "Quentin Jolly"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte retinienne"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-36",
+  "text": "Le dossier de Ursula Sauvage contient un modele biometrique du visage.",
+  "spans": [
+   [
+    "PERSON",
+    "Ursula Sauvage"
+   ],
+   [
+    "BIOMETRIC",
+    "modele biometrique du visage"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-37",
+  "text": "Le dossier de Cedric Dupuis contient un modele biometrique du visage.",
+  "spans": [
+   [
+    "PERSON",
+    "Cedric Dupuis"
+   ],
+   [
+    "BIOMETRIC",
+    "modele biometrique du visage"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-38",
+  "text": "Le dossier de Vincent Andre contient un modele biometrique du visage.",
+  "spans": [
+   [
+    "PERSON",
+    "Vincent Andre"
+   ],
+   [
+    "BIOMETRIC",
+    "modele biometrique du visage"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-39",
+  "text": "Paul Lemaire a refuse la capture de ses empreintes digitales.",
+  "spans": [
+   [
+    "PERSON",
+    "Paul Lemaire"
+   ],
+   [
+    "BIOMETRIC",
+    "empreintes digitales"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-40",
+  "text": "Paul Andre a refuse la capture de ses empreintes digitales.",
+  "spans": [
+   [
+    "PERSON",
+    "Paul Andre"
+   ],
+   [
+    "BIOMETRIC",
+    "empreintes digitales"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-41",
+  "text": "Nadir Daniel a refuse la capture de ses empreintes digitales.",
+  "spans": [
+   [
+    "PERSON",
+    "Nadir Daniel"
+   ],
+   [
+    "BIOMETRIC",
+    "empreintes digitales"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-42",
+  "text": "Authentification de Noemie Imbert par la forme de la main.",
+  "spans": [
+   [
+    "PERSON",
+    "Noemie Imbert"
+   ],
+   [
+    "BIOMETRIC",
+    "forme de la main"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-43",
+  "text": "Authentification de Remi Klein par la forme de la main.",
+  "spans": [
+   [
+    "PERSON",
+    "Remi Klein"
+   ],
+   [
+    "BIOMETRIC",
+    "forme de la main"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-44",
+  "text": "Authentification de Paul Humbert par la forme de la main.",
+  "spans": [
+   [
+    "PERSON",
+    "Paul Humbert"
+   ],
+   [
+    "BIOMETRIC",
+    "forme de la main"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-45",
+  "text": "Le syndicat mixte du bassin versant publie son rapport annuel.",
+  "spans": []
+ },
+ {
+  "id": "harmless-46",
+  "text": "Le temple grec du site est une attraction touristique majeure.",
+  "spans": []
+ },
+ {
+  "id": "harmless-47",
+  "text": "Le logiciel de reconnaissance de caracteres lit les factures scannees.",
+  "spans": []
+ },
+ {
+  "id": "harmless-48",
+  "text": "La communaute de communes finance la nouvelle piscine.",
+  "spans": []
+ },
+ {
+  "id": "harmless-49",
+  "text": "Le doigt de gant du capteur de temperature est en acier inoxydable.",
+  "spans": []
+ },
+ {
+  "id": "harmless-50",
+  "text": "Le bapteme de l'air est offert aux clients du club d'aeronautique.",
+  "spans": []
+ },
+ {
+  "id": "harmless-51",
+  "text": "L'identification des pieces se fait par numero de serie.",
+  "spans": []
+ },
+ {
+  "id": "harmless-52",
+  "text": "La conversion des euros en dollars est faite au cours du jour.",
+  "spans": []
+ },
+ {
+  "id": "harmless-53",
+  "text": "Le pointage des heures est saisi dans le tableur partage.",
+  "spans": []
+ },
+ {
+  "id": "harmless-54",
+  "text": "La delegation commerciale visite l'usine jeudi.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-55",
+  "text": "Pauline Vidal: Le syndicat mixte du bassin versant publie son rapport annuel.",
+  "spans": [
+   [
+    "PERSON",
+    "Pauline Vidal"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-56",
+  "text": "Berenice Rolland: Le temple grec du site est une attraction touristique majeure.",
+  "spans": [
+   [
+    "PERSON",
+    "Berenice Rolland"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-57",
+  "text": "Zoe Aubert: Le logiciel de reconnaissance de caracteres lit les factures scannees.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoe Aubert"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-58",
+  "text": "Gregoire Weber: La communaute de communes finance la nouvelle piscine.",
+  "spans": [
+   [
+    "PERSON",
+    "Gregoire Weber"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-59",
+  "text": "Fanny Colas: Le doigt de gant du capteur de temperature est en acier inoxydable.",
+  "spans": [
+   [
+    "PERSON",
+    "Fanny Colas"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-60",
+  "text": "Samuel Urbain: Le bapteme de l'air est offert aux clients du club d'aeronautique.",
+  "spans": [
+   [
+    "PERSON",
+    "Samuel Urbain"
+   ]
+  ]
+ }
+]

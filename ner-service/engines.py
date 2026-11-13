@@ -1,12 +1,13 @@
 """Entity-recognition engines behind one interface.
 
 An engine returns dicts ``{"label", "start", "end", "score"}``: positions in the received text,
-never the matched string. Labels are the six types of the Java service:
-PERSON, ADDRESS, BIRTH_DATE, SALARY, HEALTH, ID_NUMBER.
+never the matched string. Labels are types of the Java service: PERSON, ADDRESS, BIRTH_DATE,
+SALARY, HEALTH, ID_NUMBER and the special categories TRADE_UNION, RELIGION, BIOMETRIC.
 """
 import os
 
-LABELS = ("PERSON", "ADDRESS", "BIRTH_DATE", "SALARY", "HEALTH", "ID_NUMBER")
+LABELS = ("PERSON", "ADDRESS", "BIRTH_DATE", "SALARY", "HEALTH", "ID_NUMBER",
+          "TRADE_UNION", "RELIGION", "BIOMETRIC")
 
 
 class Engine:
