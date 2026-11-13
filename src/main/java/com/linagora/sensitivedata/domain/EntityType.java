@@ -16,7 +16,8 @@ public enum EntityType {
     SIRET(Category.FINANCIAL),
     SIREN(Category.FINANCIAL),
     PHONE(Category.CONTACT),
-    EMAIL(Category.CONTACT);
+    EMAIL(Category.CONTACT),
+    LICENSE_PLATE(Category.IDENTITY);
 
     private final Category category;
 

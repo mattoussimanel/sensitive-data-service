@@ -58,6 +58,8 @@ scoring:
     CREDIT_CARD: 35
     BIRTH_DATE: 20
     SALARY: 20
+    # A plate identifies a vehicle, so indirectly its owner. Weaker than a birth date: alone it stays LOW.
+    LICENSE_PLATE: 15
     # PERSON and ADDRESS were 8 in the design. Measured with the real NER, the customer letter
     # (a name, an address returned as two parts, an e-mail, a phone number) scored 27 (LOW) while
     # the specification expects MEDIUM; at 10 it scores 31, the sales brochure stays LOW (10), and
