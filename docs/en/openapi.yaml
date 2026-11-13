@@ -215,6 +215,8 @@ components:
         - PHONE
         - EMAIL
         - LICENSE_PLATE
+        - IP_ADDRESS
+        - ONLINE_ID
     Level:
       type: string
       enum: [LOW, MEDIUM, HIGH]

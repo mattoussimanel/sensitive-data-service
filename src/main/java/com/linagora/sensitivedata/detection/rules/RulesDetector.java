@@ -38,6 +38,9 @@ public class RulesDetector implements Detector {
         PRECEDENCE.put(EntityType.BIRTH_DATE, 20);
         PRECEDENCE.put(EntityType.SALARY, 20);
         PRECEDENCE.put(EntityType.LICENSE_PLATE, 15);
+        PRECEDENCE.put(EntityType.IP_ADDRESS, 10);
+        // Equal to EMAIL: an e-mail address written as a login is the e-mail, not an online identifier.
+        PRECEDENCE.put(EntityType.ONLINE_ID, 5);
         PRECEDENCE.put(EntityType.PERSON, 8);
         PRECEDENCE.put(EntityType.ADDRESS, 8);
         PRECEDENCE.put(EntityType.PHONE, 5);
