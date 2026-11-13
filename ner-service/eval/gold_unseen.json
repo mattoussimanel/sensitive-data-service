@@ -1,0 +1,1386 @@
+[
+ {
+  "id": "payslip-01",
+  "text": "BULLETIN DE PAIE - juin 2026\nSalarié : Fatima Roussel\nAdresse : 52 avenue Victor Hugo, 75012 Paris\nSalaire brut : 5 009,56 EUR\nCotisations salariales : 1 163,87 EUR\nNet à payer avant prélèvement à la source : 2 193,51 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Fatima Roussel"
+   ],
+   [
+    "ADDRESS",
+    "52 avenue Victor Hugo, 75012 Paris"
+   ],
+   [
+    "SALARY",
+    "5 009,56 EUR"
+   ],
+   [
+    "SALARY",
+    "2 193,51 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-02",
+  "text": "BULLETIN DE PAIE - juillet 2026\nSalarié : Julien Tessier\nAdresse : 66 rue des Tilleuls, 44000 Nantes\nSalaire brut : 2 650,61 EUR\nCotisations salariales : 491,56 EUR\nMontant net versé : 3 973,55 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Julien Tessier"
+   ],
+   [
+    "ADDRESS",
+    "66 rue des Tilleuls, 44000 Nantes"
+   ],
+   [
+    "SALARY",
+    "2 650,61 EUR"
+   ],
+   [
+    "SALARY",
+    "3 973,55 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-03",
+  "text": "BULLETIN DE PAIE - avril 2026\nSalarié : Lucas Garnier\nAdresse : 72 rue des Tilleuls, 67000 Strasbourg\nSalaire brut : 5 164,60 EUR\nCotisations salariales : 1 226,57 EUR\nNET PAYÉ : 2 349,07 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Lucas Garnier"
+   ],
+   [
+    "ADDRESS",
+    "72 rue des Tilleuls, 67000 Strasbourg"
+   ],
+   [
+    "SALARY",
+    "5 164,60 EUR"
+   ],
+   [
+    "SALARY",
+    "2 349,07 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-04",
+  "text": "BULLETIN DE PAIE - avril 2026\nSalarié : Aïcha Dupuis\nAdresse : 9 quai Jean Jaurès, 13001 Marseille\nSalaire brut : 4 279,74 EUR\nCotisations salariales : 461,05 EUR\nNet imposable après abattement : 1 959,99 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Aïcha Dupuis"
+   ],
+   [
+    "ADDRESS",
+    "9 quai Jean Jaurès, 13001 Marseille"
+   ],
+   [
+    "SALARY",
+    "4 279,74 EUR"
+   ],
+   [
+    "SALARY",
+    "1 959,99 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-05",
+  "text": "BULLETIN DE PAIE - février 2026\nSalarié : Yanis Joly\nAdresse : 19 chemin des Vignes, 33000 Bordeaux\nSalaire brut : 2 956,31 EUR\nCotisations salariales : 1 148,30 EUR\nReste à percevoir : 4 534,75 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Yanis Joly"
+   ],
+   [
+    "ADDRESS",
+    "19 chemin des Vignes, 33000 Bordeaux"
+   ],
+   [
+    "SALARY",
+    "2 956,31 EUR"
+   ],
+   [
+    "SALARY",
+    "4 534,75 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-06",
+  "text": "BULLETIN DE PAIE - novembre 2026\nSalarié : Hugo Navarro\nAdresse : 89 avenue Victor Hugo, 31000 Toulouse\nSalaire brut : 5 249,25 EUR\nCotisations salariales : 646,24 EUR\nNet à régler : 4 694,75 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Navarro"
+   ],
+   [
+    "ADDRESS",
+    "89 avenue Victor Hugo, 31000 Toulouse"
+   ],
+   [
+    "SALARY",
+    "5 249,25 EUR"
+   ],
+   [
+    "SALARY",
+    "4 694,75 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-07",
+  "text": "BULLETIN DE PAIE - août 2026\nSalarié : Pierre Benali\nAdresse : 72 quai Jean Jaurès, 69002 Lyon\nSalaire brut : 2 512,48 EUR\nCotisations salariales : 1 291,81 EUR\nNet à payer avant prélèvement à la source : 2 779,81 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Pierre Benali"
+   ],
+   [
+    "ADDRESS",
+    "72 quai Jean Jaurès, 69002 Lyon"
+   ],
+   [
+    "SALARY",
+    "2 512,48 EUR"
+   ],
+   [
+    "SALARY",
+    "2 779,81 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-08",
+  "text": "BULLETIN DE PAIE - mai 2026\nSalarié : Yanis Faure\nAdresse : 42 quai Jean Jaurès, 34000 Montpellier\nSalaire brut : 4 575,99 EUR\nCotisations salariales : 725,61 EUR\nMontant net versé : 3 595,73 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Yanis Faure"
+   ],
+   [
+    "ADDRESS",
+    "42 quai Jean Jaurès, 34000 Montpellier"
+   ],
+   [
+    "SALARY",
+    "4 575,99 EUR"
+   ],
+   [
+    "SALARY",
+    "3 595,73 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-09",
+  "text": "BULLETIN DE PAIE - septembre 2026\nSalarié : Nicolas Fontaine\nAdresse : 91 avenue Victor Hugo, 44000 Nantes\nSalaire brut : 5 211,63 EUR\nCotisations salariales : 1 048,95 EUR\nNET PAYÉ : 3 274,17 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Nicolas Fontaine"
+   ],
+   [
+    "ADDRESS",
+    "91 avenue Victor Hugo, 44000 Nantes"
+   ],
+   [
+    "SALARY",
+    "5 211,63 EUR"
+   ],
+   [
+    "SALARY",
+    "3 274,17 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-10",
+  "text": "BULLETIN DE PAIE - février 2026\nSalarié : Lina Haddad\nAdresse : 95 rue du Moulin, 34000 Montpellier\nSalaire brut : 5 392,69 EUR\nCotisations salariales : 1 071,00 EUR\nNet imposable après abattement : 2 083,78 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Lina Haddad"
+   ],
+   [
+    "ADDRESS",
+    "95 rue du Moulin, 34000 Montpellier"
+   ],
+   [
+    "SALARY",
+    "5 392,69 EUR"
+   ],
+   [
+    "SALARY",
+    "2 083,78 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-11",
+  "text": "BULLETIN DE PAIE - janvier 2026\nSalarié : Mehdi Fontaine\nAdresse : 98 boulevard Gambetta, 59000 Lille\nSalaire brut : 4 763,57 EUR\nCotisations salariales : 1 275,84 EUR\nReste à percevoir : 3 910,91 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Mehdi Fontaine"
+   ],
+   [
+    "ADDRESS",
+    "98 boulevard Gambetta, 59000 Lille"
+   ],
+   [
+    "SALARY",
+    "4 763,57 EUR"
+   ],
+   [
+    "SALARY",
+    "3 910,91 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "payslip-12",
+  "text": "BULLETIN DE PAIE - octobre 2026\nSalarié : Sophie Carpentier\nAdresse : 73 place de la République, 13001 Marseille\nSalaire brut : 3 983,22 EUR\nCotisations salariales : 1 051,00 EUR\nNet à régler : 3 535,94 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Sophie Carpentier"
+   ],
+   [
+    "ADDRESS",
+    "73 place de la République, 13001 Marseille"
+   ],
+   [
+    "SALARY",
+    "3 983,22 EUR"
+   ],
+   [
+    "SALARY",
+    "3 535,94 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "letter-01",
+  "text": "Manon Aubert\n60 avenue Victor Hugo, 69002 Lyon\n\nObjet : votre commande du 16 décembre\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre gamme Zéphyr. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Manon Aubert"
+   ],
+   [
+    "ADDRESS",
+    "60 avenue Victor Hugo, 69002 Lyon"
+   ]
+  ]
+ },
+ {
+  "id": "letter-02",
+  "text": "Romain Garnier\n9 quai Jean Jaurès, 33000 Bordeaux\n\nObjet : votre commande du 10 décembre\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre module Helios. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Romain Garnier"
+   ],
+   [
+    "ADDRESS",
+    "9 quai Jean Jaurès, 33000 Bordeaux"
+   ]
+  ]
+ },
+ {
+  "id": "letter-03",
+  "text": "Chloé Poirier\n87 rue des Tilleuls, 59000 Lille\n\nObjet : votre commande du 12 mars\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre module Helios. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Chloé Poirier"
+   ],
+   [
+    "ADDRESS",
+    "87 rue des Tilleuls, 59000 Lille"
+   ]
+  ]
+ },
+ {
+  "id": "letter-04",
+  "text": "Baptiste Benali\n65 impasse des Acacias, 75012 Paris\n\nObjet : votre commande du 5 décembre\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre gamme Zéphyr. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Baptiste Benali"
+   ],
+   [
+    "ADDRESS",
+    "65 impasse des Acacias, 75012 Paris"
+   ]
+  ]
+ },
+ {
+  "id": "letter-05",
+  "text": "Lucas Lambert\n52 avenue Victor Hugo, 34000 Montpellier\n\nObjet : votre commande du 15 juillet\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre série Orion X2. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Lucas Lambert"
+   ],
+   [
+    "ADDRESS",
+    "52 avenue Victor Hugo, 34000 Montpellier"
+   ]
+  ]
+ },
+ {
+  "id": "letter-06",
+  "text": "Yanis Perrin\n19 allée des Peupliers, 67000 Strasbourg\n\nObjet : votre commande du 23 juillet\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre gamme Zéphyr. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Yanis Perrin"
+   ],
+   [
+    "ADDRESS",
+    "19 allée des Peupliers, 67000 Strasbourg"
+   ]
+  ]
+ },
+ {
+  "id": "letter-07",
+  "text": "Pierre Schmitt\n50 boulevard Gambetta, 44000 Nantes\n\nObjet : votre commande du 6 mars\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre AquaPro 3000. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Pierre Schmitt"
+   ],
+   [
+    "ADDRESS",
+    "50 boulevard Gambetta, 44000 Nantes"
+   ]
+  ]
+ },
+ {
+  "id": "letter-08",
+  "text": "Lucas Schmitt\n31 rue Pasteur, 75012 Paris\n\nObjet : votre commande du 6 mai\n\nMadame, Monsieur, nous vous confirmons l'expédition de votre pack Altair. La livraison aura lieu sous cinq jours ouvrés. Cordialement, le service client.",
+  "spans": [
+   [
+    "PERSON",
+    "Lucas Schmitt"
+   ],
+   [
+    "ADDRESS",
+    "31 rue Pasteur, 75012 Paris"
+   ]
+  ]
+ },
+ {
+  "id": "medical-01",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Hugo Moreau, né le 05/07/1984\nMotif : suivi d'un(e) diabète de type 2. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Moreau"
+   ],
+   [
+    "BIRTH_DATE",
+    "05/07/1984"
+   ],
+   [
+    "HEALTH",
+    "diabète de type 2"
+   ]
+  ]
+ },
+ {
+  "id": "medical-02",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Pierre Marchand, né le 19/06/1958\nMotif : suivi d'un(e) hypertension artérielle. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Pierre Marchand"
+   ],
+   [
+    "BIRTH_DATE",
+    "19/06/1958"
+   ],
+   [
+    "HEALTH",
+    "hypertension artérielle"
+   ]
+  ]
+ },
+ {
+  "id": "medical-03",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Clara Joly, né le 17/10/1991\nMotif : suivi d'un(e) asthme sévère. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Clara Joly"
+   ],
+   [
+    "BIRTH_DATE",
+    "17/10/1991"
+   ],
+   [
+    "HEALTH",
+    "asthme sévère"
+   ]
+  ]
+ },
+ {
+  "id": "medical-04",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Romain Vidal, né le 02/08/1999\nMotif : suivi d'un(e) dépression. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Romain Vidal"
+   ],
+   [
+    "BIRTH_DATE",
+    "02/08/1999"
+   ],
+   [
+    "HEALTH",
+    "dépression"
+   ]
+  ]
+ },
+ {
+  "id": "medical-05",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Damien Schmitt, né le 26/09/1975\nMotif : suivi d'un(e) chimiothérapie. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Damien Schmitt"
+   ],
+   [
+    "BIRTH_DATE",
+    "26/09/1975"
+   ],
+   [
+    "HEALTH",
+    "chimiothérapie"
+   ]
+  ]
+ },
+ {
+  "id": "medical-06",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Chloé Lambert, né le 13/02/1980\nMotif : suivi d'un(e) fracture du poignet. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Chloé Lambert"
+   ],
+   [
+    "BIRTH_DATE",
+    "13/02/1980"
+   ],
+   [
+    "HEALTH",
+    "fracture du poignet"
+   ]
+  ]
+ },
+ {
+  "id": "medical-07",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Aïcha Lambert, né le 02/04/1954\nMotif : suivi d'un(e) migraine chronique. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Aïcha Lambert"
+   ],
+   [
+    "BIRTH_DATE",
+    "02/04/1954"
+   ],
+   [
+    "HEALTH",
+    "migraine chronique"
+   ]
+  ]
+ },
+ {
+  "id": "medical-08",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Inès Masson, né le 06/02/1971\nMotif : suivi d'un(e) insuffisance rénale. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Inès Masson"
+   ],
+   [
+    "BIRTH_DATE",
+    "06/02/1971"
+   ],
+   [
+    "HEALTH",
+    "insuffisance rénale"
+   ]
+  ]
+ },
+ {
+  "id": "medical-09",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Baptiste Lefèvre, né le 04/01/1986\nMotif : suivi d'un(e) épilepsie. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Baptiste Lefèvre"
+   ],
+   [
+    "BIRTH_DATE",
+    "04/01/1986"
+   ],
+   [
+    "HEALTH",
+    "épilepsie"
+   ]
+  ]
+ },
+ {
+  "id": "medical-10",
+  "text": "COMPTE RENDU DE CONSULTATION\nPatient : Nadia Navarro, né le 04/06/1989\nMotif : suivi d'un(e) traitement par insuline. Le traitement est ajusté, prochain contrôle dans trois mois.",
+  "spans": [
+   [
+    "PERSON",
+    "Nadia Navarro"
+   ],
+   [
+    "BIRTH_DATE",
+    "04/06/1989"
+   ],
+   [
+    "HEALTH",
+    "traitement par insuline"
+   ]
+  ]
+ },
+ {
+  "id": "hr-01",
+  "text": "Dossier RH - Camille Garnier\nDomicile : 80 boulevard Gambetta, 67000 Strasbourg\nRémunération annuelle brute : 45 444,33 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Camille Garnier"
+   ],
+   [
+    "ADDRESS",
+    "80 boulevard Gambetta, 67000 Strasbourg"
+   ],
+   [
+    "SALARY",
+    "45 444,33 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-02",
+  "text": "Dossier RH - Aïcha Perrin\nDomicile : 79 rue Pasteur, 59000 Lille\nRémunération annuelle brute : 57 141,14 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Aïcha Perrin"
+   ],
+   [
+    "ADDRESS",
+    "79 rue Pasteur, 59000 Lille"
+   ],
+   [
+    "SALARY",
+    "57 141,14 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-03",
+  "text": "Dossier RH - Karim Benali\nDomicile : 61 rue Pasteur, 34000 Montpellier\nRémunération annuelle brute : 68 942,11 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Karim Benali"
+   ],
+   [
+    "ADDRESS",
+    "61 rue Pasteur, 34000 Montpellier"
+   ],
+   [
+    "SALARY",
+    "68 942,11 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-04",
+  "text": "Dossier RH - Hugo Garnier\nDomicile : 15 rue du Moulin, 59000 Lille\nRémunération annuelle brute : 40 089,45 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Garnier"
+   ],
+   [
+    "ADDRESS",
+    "15 rue du Moulin, 59000 Lille"
+   ],
+   [
+    "SALARY",
+    "40 089,45 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-05",
+  "text": "Dossier RH - Antoine Bertin\nDomicile : 22 rue des Tilleuls, 35000 Rennes\nRémunération annuelle brute : 86 053,92 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Antoine Bertin"
+   ],
+   [
+    "ADDRESS",
+    "22 rue des Tilleuls, 35000 Rennes"
+   ],
+   [
+    "SALARY",
+    "86 053,92 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-06",
+  "text": "Dossier RH - Inès Rey\nDomicile : 20 rue des Tilleuls, 35000 Rennes\nRémunération annuelle brute : 58 345,99 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Inès Rey"
+   ],
+   [
+    "ADDRESS",
+    "20 rue des Tilleuls, 35000 Rennes"
+   ],
+   [
+    "SALARY",
+    "58 345,99 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-07",
+  "text": "Dossier RH - Océane Rey\nDomicile : 84 rue du Moulin, 69002 Lyon\nRémunération annuelle brute : 53 005,57 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Océane Rey"
+   ],
+   [
+    "ADDRESS",
+    "84 rue du Moulin, 69002 Lyon"
+   ],
+   [
+    "SALARY",
+    "53 005,57 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "hr-08",
+  "text": "Dossier RH - Léa Chevalier\nDomicile : 47 allée des Peupliers, 44000 Nantes\nRémunération annuelle brute : 42 012,50 EUR\nEntretien annuel : objectifs atteints, augmentation étudiée en janvier.",
+  "spans": [
+   [
+    "PERSON",
+    "Léa Chevalier"
+   ],
+   [
+    "ADDRESS",
+    "47 allée des Peupliers, 44000 Nantes"
+   ],
+   [
+    "SALARY",
+    "42 012,50 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "identity-01",
+  "text": "PASSEPORT - République française\nNom et prénom : Yanis Carpentier\nDate de naissance : 17/06/1990\nNuméro de passeport : 40GD36203\nDomicile : 30 impasse des Acacias, 13001 Marseille",
+  "spans": [
+   [
+    "PERSON",
+    "Yanis Carpentier"
+   ],
+   [
+    "BIRTH_DATE",
+    "17/06/1990"
+   ],
+   [
+    "ID_NUMBER",
+    "40GD36203"
+   ],
+   [
+    "ADDRESS",
+    "30 impasse des Acacias, 13001 Marseille"
+   ]
+  ]
+ },
+ {
+  "id": "identity-02",
+  "text": "PASSEPORT - République française\nNom et prénom : Léa Girard\nDate de naissance : 12/12/1951\nNuméro de passeport : 43DF68619\nDomicile : 5 rue Pasteur, 33000 Bordeaux",
+  "spans": [
+   [
+    "PERSON",
+    "Léa Girard"
+   ],
+   [
+    "BIRTH_DATE",
+    "12/12/1951"
+   ],
+   [
+    "ID_NUMBER",
+    "43DF68619"
+   ],
+   [
+    "ADDRESS",
+    "5 rue Pasteur, 33000 Bordeaux"
+   ]
+  ]
+ },
+ {
+  "id": "identity-03",
+  "text": "PASSEPORT - République française\nNom et prénom : Nicolas Tessier\nDate de naissance : 24/06/1973\nNuméro de passeport : 39HD54267\nDomicile : 12 avenue Victor Hugo, 44000 Nantes",
+  "spans": [
+   [
+    "PERSON",
+    "Nicolas Tessier"
+   ],
+   [
+    "BIRTH_DATE",
+    "24/06/1973"
+   ],
+   [
+    "ID_NUMBER",
+    "39HD54267"
+   ],
+   [
+    "ADDRESS",
+    "12 avenue Victor Hugo, 44000 Nantes"
+   ]
+  ]
+ },
+ {
+  "id": "identity-04",
+  "text": "PASSEPORT - République française\nNom et prénom : Inès Girard\nDate de naissance : 20/10/2003\nNuméro de passeport : 92BB60926\nDomicile : 2 place de la République, 34000 Montpellier",
+  "spans": [
+   [
+    "PERSON",
+    "Inès Girard"
+   ],
+   [
+    "BIRTH_DATE",
+    "20/10/2003"
+   ],
+   [
+    "ID_NUMBER",
+    "92BB60926"
+   ],
+   [
+    "ADDRESS",
+    "2 place de la République, 34000 Montpellier"
+   ]
+  ]
+ },
+ {
+  "id": "identity-05",
+  "text": "PASSEPORT - République française\nNom et prénom : Nicolas Leroux\nDate de naissance : 25/04/1980\nNuméro de passeport : 21GH62610\nDomicile : 24 place de la République, 67000 Strasbourg",
+  "spans": [
+   [
+    "PERSON",
+    "Nicolas Leroux"
+   ],
+   [
+    "BIRTH_DATE",
+    "25/04/1980"
+   ],
+   [
+    "ID_NUMBER",
+    "21GH62610"
+   ],
+   [
+    "ADDRESS",
+    "24 place de la République, 67000 Strasbourg"
+   ]
+  ]
+ },
+ {
+  "id": "identity-06",
+  "text": "PASSEPORT - République française\nNom et prénom : Samir Garnier\nDate de naissance : 24/03/1960\nNuméro de passeport : 85HC90160\nDomicile : 18 boulevard Gambetta, 75012 Paris",
+  "spans": [
+   [
+    "PERSON",
+    "Samir Garnier"
+   ],
+   [
+    "BIRTH_DATE",
+    "24/03/1960"
+   ],
+   [
+    "ID_NUMBER",
+    "85HC90160"
+   ],
+   [
+    "ADDRESS",
+    "18 boulevard Gambetta, 75012 Paris"
+   ]
+  ]
+ },
+ {
+  "id": "neutral-01",
+  "text": "Découvrez la pack Altair. Livraison offerte dès 50 EUR d'achat, garantie 2 ans, service après-vente en France. Offre valable jusqu'au 31 août.",
+  "spans": []
+ },
+ {
+  "id": "neutral-02",
+  "text": "Compte rendu de réunion du 24/03/2026. Points abordés : planification du trimestre, budget de l'outil de supervision, migration vers la nouvelle version. Prochaine réunion dans deux semaines.",
+  "spans": []
+ },
+ {
+  "id": "neutral-03",
+  "text": "Spécification v3.4.8. Le service expose l'endpoint /api/v2/items. Identifiant technique : build-7b44a. Délai d'expiration : 30 secondes. Aucune donnée n'est conservée.",
+  "spans": []
+ },
+ {
+  "id": "neutral-04",
+  "text": "FACTURE 2026-0644 - Boréal Logistique. Prestation de maintenance : 5 789,36 EUR HT. TVA 20 %. Règlement à 30 jours à compter de la date d'émission, le 22/10/2026.",
+  "spans": []
+ },
+ {
+  "id": "neutral-05",
+  "text": "Politique de sauvegarde : les copies sont réalisées chaque nuit, chiffrées, conservées trente jours. La restauration est testée chaque trimestre. Contact : le service informatique.",
+  "spans": []
+ },
+ {
+  "id": "neutral-06",
+  "text": "Menu de la semaine : lundi, soupe de légumes et gratin ; mardi, poisson et riz ; mercredi, salade composée ; jeudi, lasagnes ; vendredi, crêpes. Bon appétit à tous.",
+  "spans": []
+ },
+ {
+  "id": "neutral-07",
+  "text": "Découvrez la pack Altair. Livraison offerte dès 50 EUR d'achat, garantie 2 ans, service après-vente en France. Offre valable jusqu'au 31 août.",
+  "spans": []
+ },
+ {
+  "id": "neutral-08",
+  "text": "Compte rendu de réunion du 15/09/2026. Points abordés : planification du trimestre, budget de l'outil de supervision, migration vers la nouvelle version. Prochaine réunion dans deux semaines.",
+  "spans": []
+ },
+ {
+  "id": "neutral-09",
+  "text": "Spécification v4.8.8. Le service expose l'endpoint /api/v2/items. Identifiant technique : build-deafa. Délai d'expiration : 30 secondes. Aucune donnée n'est conservée.",
+  "spans": []
+ },
+ {
+  "id": "neutral-10",
+  "text": "FACTURE 2026-0501 - Delta Services. Prestation de maintenance : 3 613,28 EUR HT. TVA 20 %. Règlement à 30 jours à compter de la date d'émission, le 18/04/2026.",
+  "spans": []
+ },
+ {
+  "id": "neutral-11",
+  "text": "Politique de sauvegarde : les copies sont réalisées chaque nuit, chiffrées, conservées trente jours. La restauration est testée chaque trimestre. Contact : le service informatique.",
+  "spans": []
+ },
+ {
+  "id": "neutral-12",
+  "text": "Menu de la semaine : lundi, soupe de légumes et gratin ; mardi, poisson et riz ; mercredi, salade composée ; jeudi, lasagnes ; vendredi, crêpes. Bon appétit à tous.",
+  "spans": []
+ },
+ {
+  "id": "neutral-13",
+  "text": "Découvrez la série Orion X2. Livraison offerte dès 50 EUR d'achat, garantie 2 ans, service après-vente en France. Offre valable jusqu'au 31 mars.",
+  "spans": []
+ },
+ {
+  "id": "neutral-14",
+  "text": "Compte rendu de réunion du 12/01/2026. Points abordés : planification du trimestre, budget de l'outil de supervision, migration vers la nouvelle version. Prochaine réunion dans deux semaines.",
+  "spans": []
+ },
+ {
+  "id": "neutral-15",
+  "text": "Spécification v5.1.1. Le service expose l'endpoint /api/v2/items. Identifiant technique : build-fb25a. Délai d'expiration : 30 secondes. Aucune donnée n'est conservée.",
+  "spans": []
+ },
+ {
+  "id": "neutral-16",
+  "text": "FACTURE 2026-0532 - Cartier-Lemaire SAS. Prestation de maintenance : 4 556,67 EUR HT. TVA 20 %. Règlement à 30 jours à compter de la date d'émission, le 09/01/2026.",
+  "spans": []
+ },
+ {
+  "id": "list-01",
+  "text": "LISTE DU PERSONNEL - extrait\nAmélie Garnier ; 34 207,05 EUR\nAmélie Joly ; 62 065,28 EUR\nBaptiste Joly ; 24 968,57 EUR\nCamille Bouvier ; 52 450,11 EUR\nClara Fontaine ; 59 044,27 EUR\nClara Haddad ; 46 469,70 EUR\nJulien Aubert ; 34 840,16 EUR\nLucas Garnier ; 27 624,35 EUR\nManon Girard ; 68 200,83 EUR\nMaxime Rey ; 44 001,47 EUR\nMehdi Poirier ; 33 181,45 EUR\nNadia Navarro ; 37 543,33 EUR\nSophie Aubert ; 45 969,36 EUR\nSophie Perrin ; 28 226,15 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Amélie Garnier"
+   ],
+   [
+    "SALARY",
+    "34 207,05 EUR"
+   ],
+   [
+    "PERSON",
+    "Amélie Joly"
+   ],
+   [
+    "SALARY",
+    "62 065,28 EUR"
+   ],
+   [
+    "PERSON",
+    "Baptiste Joly"
+   ],
+   [
+    "SALARY",
+    "24 968,57 EUR"
+   ],
+   [
+    "PERSON",
+    "Camille Bouvier"
+   ],
+   [
+    "SALARY",
+    "52 450,11 EUR"
+   ],
+   [
+    "PERSON",
+    "Clara Fontaine"
+   ],
+   [
+    "SALARY",
+    "59 044,27 EUR"
+   ],
+   [
+    "PERSON",
+    "Clara Haddad"
+   ],
+   [
+    "SALARY",
+    "46 469,70 EUR"
+   ],
+   [
+    "PERSON",
+    "Julien Aubert"
+   ],
+   [
+    "SALARY",
+    "34 840,16 EUR"
+   ],
+   [
+    "PERSON",
+    "Lucas Garnier"
+   ],
+   [
+    "SALARY",
+    "27 624,35 EUR"
+   ],
+   [
+    "PERSON",
+    "Manon Girard"
+   ],
+   [
+    "SALARY",
+    "68 200,83 EUR"
+   ],
+   [
+    "PERSON",
+    "Maxime Rey"
+   ],
+   [
+    "SALARY",
+    "44 001,47 EUR"
+   ],
+   [
+    "PERSON",
+    "Mehdi Poirier"
+   ],
+   [
+    "SALARY",
+    "33 181,45 EUR"
+   ],
+   [
+    "PERSON",
+    "Nadia Navarro"
+   ],
+   [
+    "SALARY",
+    "37 543,33 EUR"
+   ],
+   [
+    "PERSON",
+    "Sophie Aubert"
+   ],
+   [
+    "SALARY",
+    "45 969,36 EUR"
+   ],
+   [
+    "PERSON",
+    "Sophie Perrin"
+   ],
+   [
+    "SALARY",
+    "28 226,15 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "list-02",
+  "text": "LISTE DU PERSONNEL - extrait\nAmélie Chevalier ; 44 609,09 EUR\nAmélie Lefèvre ; 61 501,73 EUR\nAïcha Colin ; 32 915,52 EUR\nCamille Moreau ; 60 253,68 EUR\nInès Colin ; 65 523,74 EUR\nLéa Carpentier ; 69 793,93 EUR\nLéa Girard ; 56 974,44 EUR\nMaxime Colin ; 66 503,89 EUR\nNicolas Moreau ; 49 818,71 EUR\nRomain Fontaine ; 42 050,70 EUR\nSamir Rey ; 43 257,41 EUR\nThomas Mercier ; 52 748,14 EUR\nYanis Mercier ; 40 661,82 EUR\nÉlodie Rey ; 35 720,46 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Amélie Chevalier"
+   ],
+   [
+    "SALARY",
+    "44 609,09 EUR"
+   ],
+   [
+    "PERSON",
+    "Amélie Lefèvre"
+   ],
+   [
+    "SALARY",
+    "61 501,73 EUR"
+   ],
+   [
+    "PERSON",
+    "Aïcha Colin"
+   ],
+   [
+    "SALARY",
+    "32 915,52 EUR"
+   ],
+   [
+    "PERSON",
+    "Camille Moreau"
+   ],
+   [
+    "SALARY",
+    "60 253,68 EUR"
+   ],
+   [
+    "PERSON",
+    "Inès Colin"
+   ],
+   [
+    "SALARY",
+    "65 523,74 EUR"
+   ],
+   [
+    "PERSON",
+    "Léa Carpentier"
+   ],
+   [
+    "SALARY",
+    "69 793,93 EUR"
+   ],
+   [
+    "PERSON",
+    "Léa Girard"
+   ],
+   [
+    "SALARY",
+    "56 974,44 EUR"
+   ],
+   [
+    "PERSON",
+    "Maxime Colin"
+   ],
+   [
+    "SALARY",
+    "66 503,89 EUR"
+   ],
+   [
+    "PERSON",
+    "Nicolas Moreau"
+   ],
+   [
+    "SALARY",
+    "49 818,71 EUR"
+   ],
+   [
+    "PERSON",
+    "Romain Fontaine"
+   ],
+   [
+    "SALARY",
+    "42 050,70 EUR"
+   ],
+   [
+    "PERSON",
+    "Samir Rey"
+   ],
+   [
+    "SALARY",
+    "43 257,41 EUR"
+   ],
+   [
+    "PERSON",
+    "Thomas Mercier"
+   ],
+   [
+    "SALARY",
+    "52 748,14 EUR"
+   ],
+   [
+    "PERSON",
+    "Yanis Mercier"
+   ],
+   [
+    "SALARY",
+    "40 661,82 EUR"
+   ],
+   [
+    "PERSON",
+    "Élodie Rey"
+   ],
+   [
+    "SALARY",
+    "35 720,46 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "list-03",
+  "text": "LISTE DU PERSONNEL - extrait\nAmélie Faure ; 39 548,45 EUR\nBaptiste Boucher ; 37 214,82 EUR\nChloé Chevalier ; 46 568,43 EUR\nClara Colin ; 61 398,47 EUR\nDamien Rey ; 24 303,89 EUR\nJulien Bertin ; 46 082,42 EUR\nJulien Masson ; 54 546,39 EUR\nNadia Moreau ; 51 592,32 EUR\nRomain Colin ; 69 891,84 EUR\nSamir Poirier ; 51 139,99 EUR\nSophie Bouvier ; 44 505,65 EUR\nSophie Schmitt ; 26 889,60 EUR\nThomas Lefèvre ; 49 966,76 EUR\nZoé Lambert ; 42 275,91 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Amélie Faure"
+   ],
+   [
+    "SALARY",
+    "39 548,45 EUR"
+   ],
+   [
+    "PERSON",
+    "Baptiste Boucher"
+   ],
+   [
+    "SALARY",
+    "37 214,82 EUR"
+   ],
+   [
+    "PERSON",
+    "Chloé Chevalier"
+   ],
+   [
+    "SALARY",
+    "46 568,43 EUR"
+   ],
+   [
+    "PERSON",
+    "Clara Colin"
+   ],
+   [
+    "SALARY",
+    "61 398,47 EUR"
+   ],
+   [
+    "PERSON",
+    "Damien Rey"
+   ],
+   [
+    "SALARY",
+    "24 303,89 EUR"
+   ],
+   [
+    "PERSON",
+    "Julien Bertin"
+   ],
+   [
+    "SALARY",
+    "46 082,42 EUR"
+   ],
+   [
+    "PERSON",
+    "Julien Masson"
+   ],
+   [
+    "SALARY",
+    "54 546,39 EUR"
+   ],
+   [
+    "PERSON",
+    "Nadia Moreau"
+   ],
+   [
+    "SALARY",
+    "51 592,32 EUR"
+   ],
+   [
+    "PERSON",
+    "Romain Colin"
+   ],
+   [
+    "SALARY",
+    "69 891,84 EUR"
+   ],
+   [
+    "PERSON",
+    "Samir Poirier"
+   ],
+   [
+    "SALARY",
+    "51 139,99 EUR"
+   ],
+   [
+    "PERSON",
+    "Sophie Bouvier"
+   ],
+   [
+    "SALARY",
+    "44 505,65 EUR"
+   ],
+   [
+    "PERSON",
+    "Sophie Schmitt"
+   ],
+   [
+    "SALARY",
+    "26 889,60 EUR"
+   ],
+   [
+    "PERSON",
+    "Thomas Lefèvre"
+   ],
+   [
+    "SALARY",
+    "49 966,76 EUR"
+   ],
+   [
+    "PERSON",
+    "Zoé Lambert"
+   ],
+   [
+    "SALARY",
+    "42 275,91 EUR"
+   ]
+  ]
+ },
+ {
+  "id": "list-04",
+  "text": "LISTE DU PERSONNEL - extrait\nAmélie Bertin ; 43 529,48 EUR\nAntoine Perrin ; 31 086,92 EUR\nCamille Colin ; 68 391,63 EUR\nCamille Garnier ; 37 023,49 EUR\nCamille Haddad ; 56 675,00 EUR\nChloé Dupuis ; 51 358,16 EUR\nChloé Garnier ; 65 455,72 EUR\nHugo Bouvier ; 36 537,87 EUR\nInès Boucher ; 47 838,45 EUR\nJulien Lambert ; 36 142,69 EUR\nLéa Bouvier ; 27 673,20 EUR\nLéa Carpentier ; 67 031,98 EUR\nPierre Fontaine ; 60 007,65 EUR\nSophie Roussel ; 66 407,85 EUR",
+  "spans": [
+   [
+    "PERSON",
+    "Amélie Bertin"
+   ],
+   [
+    "SALARY",
+    "43 529,48 EUR"
+   ],
+   [
+    "PERSON",
+    "Antoine Perrin"
+   ],
+   [
+    "SALARY",
+    "31 086,92 EUR"
+   ],
+   [
+    "PERSON",
+    "Camille Colin"
+   ],
+   [
+    "SALARY",
+    "68 391,63 EUR"
+   ],
+   [
+    "PERSON",
+    "Camille Garnier"
+   ],
+   [
+    "SALARY",
+    "37 023,49 EUR"
+   ],
+   [
+    "PERSON",
+    "Camille Haddad"
+   ],
+   [
+    "SALARY",
+    "56 675,00 EUR"
+   ],
+   [
+    "PERSON",
+    "Chloé Dupuis"
+   ],
+   [
+    "SALARY",
+    "51 358,16 EUR"
+   ],
+   [
+    "PERSON",
+    "Chloé Garnier"
+   ],
+   [
+    "SALARY",
+    "65 455,72 EUR"
+   ],
+   [
+    "PERSON",
+    "Hugo Bouvier"
+   ],
+   [
+    "SALARY",
+    "36 537,87 EUR"
+   ],
+   [
+    "PERSON",
+    "Inès Boucher"
+   ],
+   [
+    "SALARY",
+    "47 838,45 EUR"
+   ],
+   [
+    "PERSON",
+    "Julien Lambert"
+   ],
+   [
+    "SALARY",
+    "36 142,69 EUR"
+   ],
+   [
+    "PERSON",
+    "Léa Bouvier"
+   ],
+   [
+    "SALARY",
+    "27 673,20 EUR"
+   ],
+   [
+    "PERSON",
+    "Léa Carpentier"
+   ],
+   [
+    "SALARY",
+    "67 031,98 EUR"
+   ],
+   [
+    "PERSON",
+    "Pierre Fontaine"
+   ],
+   [
+    "SALARY",
+    "60 007,65 EUR"
+   ],
+   [
+    "PERSON",
+    "Sophie Roussel"
+   ],
+   [
+    "SALARY",
+    "66 407,85 EUR"
+   ]
+  ]
+ }
+]
