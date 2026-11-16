@@ -21,7 +21,7 @@
     <java.version>21</java.version>
     <pdfbox.version>3.0.8</pdfbox.version>
     <poi.version>5.3.0</poi.version>
-    <commons-csv.version>1.11.0</commons-csv.version>
+    <commons-csv.version>1.14.1</commons-csv.version>
     <commons-validator.version>1.9.0</commons-validator.version>
     <springdoc.version>3.2.0</springdoc.version>
     <!-- SonarQube: ./mvnw verify sonar:sonar -Dsonar.host.url=... -Dsonar.token=... -->
