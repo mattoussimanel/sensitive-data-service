@@ -122,8 +122,8 @@ What was learned, in the order it happened:
   `gold_unseen.json`.
 - Sets of 45 to 48 entities are small and written by one person from templates: each figure moves by
   several points with one sentence.
-- **The Java service does not use these three labels yet**: it ignores any label it does not know,
-  so nothing changes in the API until the types are added there.
+- The Java service maps these labels to the types `TRADE_UNION`, `RELIGION` and `BIOMETRIC`
+  (weight 40 each), so a document that states one of them scores at least `MEDIUM`.
 
 **Choice: GLiNER**, because it covers all six types and the specification needs more than names.
 **Its limit is speed:** at about 1.7 s per 1,000 characters (CSV, 8 cores), a document of roughly

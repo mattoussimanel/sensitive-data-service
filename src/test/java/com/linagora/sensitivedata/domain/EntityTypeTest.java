@@ -22,6 +22,6 @@ class EntityTypeTest {
         for (final EntityType type : EntityType.values()) {
             assertNotNull(type.category(), type.name());
         }
-        assertEquals(16,EntityType.values().length);
+        assertEquals(19, EntityType.values().length);
     }
 }

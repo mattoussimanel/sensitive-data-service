@@ -163,6 +163,17 @@ class NerDetectorTest {
     }
 
     @Test
+    void specialCategoriesAreAccepted() {
+        fixedAnswer = "{\"entities\":[" + entity("TRADE_UNION", 0, 3) + "," + entity("RELIGION", 4, 7) + ","
+                + entity("BIOMETRIC", 8, 11) + "," + entity("EMAIL", 12, 15) + "]}";
+
+        final List<Match> matches = detector(5).detect(pages("abc def ghi jkl"));
+
+        assertEquals(List.of(new Match(EntityType.TRADE_UNION, 1, 0, 3, 0.9), new Match(EntityType.RELIGION, 1, 4, 7, 0.9),
+                new Match(EntityType.BIOMETRIC, 1, 8, 11, 0.9)), matches);
+    }
+
+    @Test
     void noEntityIsNotAnError() {
         fixedAnswer = "{\"entities\":[]}";
 

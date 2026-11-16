@@ -217,6 +217,9 @@ components:
         - LICENSE_PLATE
         - IP_ADDRESS
         - ONLINE_ID
+        - TRADE_UNION
+        - RELIGION
+        - BIOMETRIC
     Level:
       type: string
       enum: [LOW, MEDIUM, HIGH]

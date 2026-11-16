@@ -151,9 +151,12 @@ curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
 ## NER detector
 
 A separate container (`ner-service/`, Python) finds **names, addresses, birth dates, salaries,
-health terms and identity numbers** and returns their positions. The service cuts each page in
-chunks of 4,000 characters with a 200-character overlap, merges the results, and maps the labels
-to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`, `SALARY`, `HEALTH`, `ID_NUMBER`.
+health terms, identity numbers, trade union membership, religion and biometric data** and returns
+their positions. The service cuts each page in chunks of 4,000 characters with a 200-character
+overlap, merges the results, and maps the labels to the types `PERSON`, `ADDRESS`, `BIRTH_DATE`,
+`SALARY`, `HEALTH`, `ID_NUMBER`, `TRADE_UNION`, `RELIGION`, `BIOMETRIC`. The last three are special
+categories (GDPR art. 9); the NER finds the word that carries the information ("CFDT", "islam"),
+so the words around it stay readable after redaction (see `ner-service/README.md`).
 
 - **Model: GLiNER** (`urchade/gliner_multi-v2.1`, Apache-2.0), chosen by a measured comparison
   with spaCy on a small gold set: see [`ner-service/README.md`](ner-service/README.md) for the
@@ -224,7 +227,7 @@ fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
 ## Score
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
-capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `IBAN` 35,
+capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `TRADE_UNION` 40, `RELIGION` 40, `BIOMETRIC` 40, `IBAN` 35,
 `CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
 `SIRET`/`SIREN` 3. `LOW` is below 30, `MEDIUM` from 30 to 69, `HIGH` from 70.
 
