@@ -1,18 +1,18 @@
 package com.linagora.sensitivedata.detection.llm;
 
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Set;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.Level;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Accepts the LLM answer only if it has exactly the required format. Anything else (prose, an
@@ -28,9 +28,10 @@ final class LlmResponseParser {
     /** A Markdown code fence, which models often put around the JSON (with or without the "json" tag). */
     private static final String FENCE = "```";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper(
-            new JsonFactory().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION))
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     private LlmResponseParser() {
     }
@@ -42,7 +43,7 @@ final class LlmResponseParser {
         final JsonNode root;
         try {
             root = MAPPER.readTree(withoutFence(content.trim()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             // The parser message quotes the input: never pass it on.
             throw new LlmUnavailableException(INVALID);
         }
@@ -67,9 +68,8 @@ final class LlmResponseParser {
 
     private static boolean hasExactlyTheRequiredFields(final JsonNode object) {
         int count = 0;
-        final Iterator<String> names = object.fieldNames();
-        while (names.hasNext()) {
-            if (!FIELDS.contains(names.next())) {
+        for (final String name : object.propertyNames()) {
+            if (!FIELDS.contains(name)) {
                 return false;
             }
             count++;

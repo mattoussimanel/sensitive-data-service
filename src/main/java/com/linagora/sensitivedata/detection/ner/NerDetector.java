@@ -16,9 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.config.NerProperties;
 import com.linagora.sensitivedata.detection.Detector;
 import com.linagora.sensitivedata.detection.DetectorUnavailableException;
@@ -101,7 +101,7 @@ public class NerDetector implements Detector {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(Map.of("text", chunkText))))
                     .build();
-        } catch (JsonProcessingException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             throw new DetectorUnavailableException("invalid request");
         }
         final HttpResponse<String> response;
@@ -127,7 +127,7 @@ public class NerDetector implements Detector {
                 throw new DetectorUnavailableException("invalid answer");
             }
             return body;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             // The parser message may quote the answer: never pass it on.
             LOG.warn("NER answer refused: not JSON");
             throw new DetectorUnavailableException("invalid answer");

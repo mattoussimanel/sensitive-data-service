@@ -16,9 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.config.LlmProperties;
 import com.linagora.sensitivedata.domain.DocumentText;
 
@@ -112,7 +112,7 @@ public class LlmDetector {
                     .header("Authorization", "Bearer " + properties.apiKey())
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
                     .build();
-        } catch (JsonProcessingException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             // The message of IllegalArgumentException would quote the address: not logged.
             throw new LlmUnavailableException("invalid request");
         }
@@ -135,7 +135,7 @@ public class LlmDetector {
                 throw new LlmUnavailableException("empty answer");
             }
             return content.textValue();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new LlmUnavailableException("empty answer");
         }
     }

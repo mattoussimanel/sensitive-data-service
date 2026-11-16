@@ -13,8 +13,9 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -22,8 +23,8 @@ import org.springframework.http.MediaType;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.linagora.sensitivedata.detection.llm.LlmAssessment;
 import com.linagora.sensitivedata.detection.llm.LlmDetector;
 import com.linagora.sensitivedata.detection.llm.LlmUnavailableException;
@@ -37,6 +38,7 @@ import com.linagora.sensitivedata.domain.Level;
  * {@code LlmLiveTest}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 class TestSetLlmAcceptanceTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -44,7 +46,7 @@ class TestSetLlmAcceptanceTest {
     @Autowired
     private TestRestTemplate rest;
 
-    @MockBean
+    @MockitoBean
     private LlmDetector llm;
 
     private void llmAnswers(final Level level, final Category... categories) throws Exception {
