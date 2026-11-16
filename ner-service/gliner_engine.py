@@ -2,7 +2,7 @@
 from engines import Engine
 
 MODEL = "urchade/gliner_multi-v2.1"
-THRESHOLD = 0.4
+THRESHOLD = 0.35
 # GLiNER keeps at most 384 tokens and silently drops the rest: with 1000 characters a CSV export
 # lost most of its names (25 of 200 found), with 400 characters 189 of 200 (measured, same time).
 WINDOW = 400
@@ -13,7 +13,13 @@ DESCRIPTIONS = {
     "adresse postale": "ADDRESS",
     "date de naissance": "BIRTH_DATE",
     "salaire ou rémunération": "SALARY",
+    # The label words compete with each other: "montant net à payer" finds the net of a payslip
+    # (0 of 12 missed instead of 12), but a generic "montant d'une rémunération en euros" made
+    # salaries and health worse, so it is not here. See eval/benchmark.py and the README.
+    "montant net à payer sur un bulletin de paie": "SALARY",
     "maladie, diagnostic ou traitement médical": "HEALTH",
+    "maladie": "HEALTH",
+    "blessure, pathologie ou traitement": "HEALTH",
     "numéro de passeport ou de pièce d'identité": "ID_NUMBER",
 }
 

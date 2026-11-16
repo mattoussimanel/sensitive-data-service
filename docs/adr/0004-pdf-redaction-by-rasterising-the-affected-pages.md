@@ -21,5 +21,7 @@ values are gone.
 ## Consequences
 - A redacted page loses its whole text layer (no search, no selection).
 - Refused with 422, never half-redacted: truncated document, scan, rotated page to redact.
-- Redaction is only as complete as the detection: on the fictitious payslip the NER masks the gross
-  salary but not the "net a payer" amount. A human review stays necessary.
+- Redaction is only as complete as the detection. The NER first missed the "net a payer" amount of
+  the fictitious payslip; a dedicated label now finds it, but other wordings and bare salary
+  amounts still escape (`ner-service/README.md`, "Precision and recall"). A human review stays
+  necessary.

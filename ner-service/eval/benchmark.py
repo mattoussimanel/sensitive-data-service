@@ -1,8 +1,11 @@
-"""Compares NER engines on the fictitious gold set. Prints counts only, never the texts.
+"""Compares NER engines on the fictitious gold set: counts, precision, recall and F1 per type.
 
-Usage (from ner-service/):  python eval/benchmark.py gliner spacy
-A predicted entity matches a gold span when the labels are equal and the overlap is at least half
-of the gold span (partial boundaries are tolerated: the service only needs the area).
+Usage (from ner-service/):  python eval/benchmark.py gliner spacy [--details]
+--details also lists every missed and every false entity. Only use it with this fictitious set:
+it prints the matched text.
+An expected entity is found when the predictions of the same type cover at least half of it
+together (the service only needs the area, not exact boundaries). A prediction is false only when
+it touches no expected entity of its type.
 """
 import json
 import os
@@ -14,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from engines import LABELS, load_engine  # noqa: E402
 
-GOLD = os.path.join(os.path.dirname(__file__), "gold.json")
+GOLD = os.environ.get("GOLD_FILE", os.path.join(os.path.dirname(__file__), "gold.json"))
 
 
 def gold_spans(item):
@@ -25,36 +28,51 @@ def gold_spans(item):
     return spans
 
 
-def overlaps(a, b):
-    overlap = min(a["end"], b["end"]) - max(a["start"], b["start"])
-    return overlap > 0 and overlap * 2 >= (b["end"] - b["start"])
-
-
 def evaluate(engine, items):
     counts = {label: defaultdict(int) for label in LABELS}
     chars, seconds = 0, 0.0
+    problems = []
     for item in items:
         begin = time.perf_counter()
         predicted = engine.extract(item["text"])
         seconds += time.perf_counter() - begin
         chars += len(item["text"])
         gold = gold_spans(item)
-        used = set()
         for span in gold:
-            hit = next((i for i, p in enumerate(predicted)
-                        if i not in used and p["label"] == span["label"] and overlaps(p, span)), None)
-            if hit is None:
-                counts[span["label"]]["miss"] += 1
-            else:
-                used.add(hit)
+            if covered(span, [p for p in predicted if p["label"] == span["label"]]):
                 counts[span["label"]]["found"] += 1
-        for i, p in enumerate(predicted):
-            if i not in used and p["label"] in counts:
+            else:
+                counts[span["label"]]["miss"] += 1
+                problems.append((item["id"], "MISSED", span["label"], item["text"][span["start"]:span["end"]]))
+        for p in predicted:
+            if p["label"] in counts and not any(touches(p, g) for g in gold if g["label"] == p["label"]):
                 counts[p["label"]]["false"] += 1
-    return counts, chars, seconds
+                problems.append((item["id"], "FALSE", p["label"], item["text"][p["start"]:p["end"]]))
+    return counts, chars, seconds, problems
 
 
-def main(names):
+def touches(a, b):
+    return min(a["end"], b["end"]) > max(a["start"], b["start"])
+
+
+def covered(span, same_label):
+    """True when the entities of the same type cover at least half of the expected span (together)."""
+    length = span["end"] - span["start"]
+    marked = set()
+    for p in same_label:
+        marked.update(range(max(p["start"], span["start"]), min(p["end"], span["end"])))
+    return len(marked) * 2 >= length
+
+
+def ratio(numerator, denominator):
+    return numerator / denominator if denominator else float("nan")
+
+
+def f1(precision, recall):
+    return 2 * precision * recall / (precision + recall) if precision + recall else float("nan")
+
+
+def main(names, details=False):
     with open(GOLD, encoding="utf-8") as handle:
         items = json.load(handle)
     total = sum(len(item["spans"]) for item in items)
@@ -64,16 +82,28 @@ def main(names):
         engine = load_engine(name)
         engine.extract("warm up")
         load_seconds = time.perf_counter() - load_begin
-        counts, chars, seconds = evaluate(engine, items)
+        counts, chars, seconds, problems = evaluate(engine, items)
         print(f"\n== {name} (load {load_seconds:.1f} s, {seconds * 1000 / (chars / 1000):.0f} ms per 1,000 chars)")
-        print(f"{'type':<11}{'expected':>9}{'found':>7}{'missed':>8}{'false':>7}")
+        print(f"{'type':<11}{'expected':>9}{'found':>7}{'missed':>8}{'false':>7}{'precision':>11}{'recall':>8}{'F1':>6}")
         for label in LABELS:
             c = counts[label]
-            print(f"{label:<11}{c['found'] + c['miss']:>9}{c['found']:>7}{c['miss']:>8}{c['false']:>7}")
+            row(label, c["found"] + c["miss"], c["found"], c["miss"], c["false"])
         found = sum(c["found"] for c in counts.values())
         false = sum(c["false"] for c in counts.values())
-        print(f"{'ALL':<11}{total:>9}{found:>7}{total - found:>8}{false:>7}")
+        row("ALL", total, found, total - found, false)
+        if details:
+            print("\nMISSED = expected but not found, FALSE = found but not expected (fictitious texts only)")
+            for item_id, kind, label, value in problems:
+                print(f"  {item_id:<22}{kind:<8}{label:<11}{value!r}")
+
+
+def row(label, expected, found, missed, false):
+    precision = ratio(found, found + false)
+    recall = ratio(found, expected)
+    print(f"{label:<11}{expected:>9}{found:>7}{missed:>8}{false:>7}"
+          f"{precision:>11.2f}{recall:>8.2f}{f1(precision, recall):>6.2f}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["gliner"])
+    arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(arguments or ["gliner"], details="--details" in sys.argv)

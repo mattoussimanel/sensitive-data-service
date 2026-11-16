@@ -24,7 +24,7 @@ Glisser les fichiers depuis `demo-files/` dans la page. Pour chaque cas : ce qu'
 |---|---|---|---|
 | 0 | (la page) | Les pastilles : `rules ok`, `ner ok`, `llm` | « Les trois détecteurs ; le LLM est éteint sans clé » |
 | 1 | `payslip.pdf` | Cas simple et grave | **HIGH 100** : numéro de sécurité sociale, IBAN (règles), nom, adresses, salaire (NER) |
-| 2 | `payslip.pdf` → **Redact and download** | Rédaction réelle | PDF avec zones noires ; ouvrir le PDF : le texte n'est plus sélectionnable. **Limite à dire** : le « Net à payer » reste visible |
+| 2 | `payslip.pdf` → **Redact and download** | Rédaction réelle | PDF avec zones noires ; ouvrir le PDF : le texte n'est plus sélectionnable. Le « Net à payer » est noirci comme le salaire brut (vérifié le 13 novembre 2026 ; le NER le trouve avec un score de 0,5, juste au-dessus du seuil de 0,35) |
 | 3 | `customer-export.csv` | Volume | **HIGH 78** ; 200 e-mails, 200 téléphones, environ 200 noms ; ~25 s (le NER est lent) |
 | 4 | `customer-letter.docx` | Donnée accessoire | **MEDIUM 31** : un nom et une adresse |
 | 5 | `supplier-invoice.pdf` | Pas de personne | **MEDIUM 38** : un IBAN et un SIRET d'entreprise |
@@ -50,7 +50,7 @@ Glisser les fichiers depuis `demo-files/` dans la page. Pour chaque cas : ce qu'
 ## Ce qu'il faut dire sur les limites (honnêteté)
 
 - Le NER est lent sur processeur : environ 1,7 s par millier de caractères ; au-delà de 20 000 à 35 000 caractères il peut dépasser le délai de 60 s (signalé `timeout`).
-- Le NER rate parfois des éléments (ex. le « Net à payer »). La rédaction n'est aussi complète que la détection : une relecture reste nécessaire.
+- Le NER rate parfois des éléments (ex. un salaire écrit comme un simple montant sans mot autour, ou « Reste à percevoir » au lieu de « Net à payer »). Les chiffres sont dans `ner-service/README.md`, section « Precision and recall ». La rédaction n'est aussi complète que la détection : une relecture reste nécessaire.
 - Une page rédigée devient une image (plus de texte à sélectionner).
 - Les poids du score sont réglés sur 11 documents : ils peuvent coller de trop près à ce jeu.
 - Sans LLM, le document piège reste `MEDIUM`.
