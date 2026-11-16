@@ -680,7 +680,22 @@
   "spans": []
  },
  {
-  "id": "harmless-person-55",
+  "id": "harmless-55",
+  "text": "La societe Lampe Aurore SARL ouvre un magasin a Nantes.",
+  "spans": []
+ },
+ {
+  "id": "harmless-56",
+  "text": "Commande n 4471 passee a Chaise Fjord SAS pour 12 chaises, total 310,00 EUR.",
+  "spans": []
+ },
+ {
+  "id": "harmless-57",
+  "text": "Le groupe Nordic Exemple SA publie ses resultats annuels.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-58",
   "text": "Pauline Vidal: Le syndicat mixte du bassin versant publie son rapport annuel.",
   "spans": [
    [
@@ -690,7 +705,7 @@
   ]
  },
  {
-  "id": "harmless-person-56",
+  "id": "harmless-person-59",
   "text": "Berenice Rolland: Le temple grec du site est une attraction touristique majeure.",
   "spans": [
    [
@@ -700,7 +715,7 @@
   ]
  },
  {
-  "id": "harmless-person-57",
+  "id": "harmless-person-60",
   "text": "Zoe Aubert: Le logiciel de reconnaissance de caracteres lit les factures scannees.",
   "spans": [
    [
@@ -710,7 +725,7 @@
   ]
  },
  {
-  "id": "harmless-person-58",
+  "id": "harmless-person-61",
   "text": "Gregoire Weber: La communaute de communes finance la nouvelle piscine.",
   "spans": [
    [
@@ -720,7 +735,7 @@
   ]
  },
  {
-  "id": "harmless-person-59",
+  "id": "harmless-person-62",
   "text": "Fanny Colas: Le doigt de gant du capteur de temperature est en acier inoxydable.",
   "spans": [
    [
@@ -730,7 +745,7 @@
   ]
  },
  {
-  "id": "harmless-person-60",
+  "id": "harmless-person-63",
   "text": "Samuel Urbain: Le bapteme de l'air est offert aux clients du club d'aeronautique.",
   "spans": [
    [

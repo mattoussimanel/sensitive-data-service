@@ -27,7 +27,7 @@ Glisser les fichiers depuis `demo-files/` dans la page. Pour chaque cas : ce qu'
 | 2 | `payslip.pdf` → **Redact and download** | Rédaction réelle | PDF avec zones noires ; ouvrir le PDF : le texte n'est plus sélectionnable. Le « Net à payer » est noirci comme le salaire brut (vérifié le 13 novembre 2026 ; le NER le trouve avec un score de 0,5, juste au-dessus du seuil de 0,35) |
 | 3 | `customer-export.csv` | Volume | **HIGH 78** ; 200 e-mails, 200 téléphones, environ 200 noms ; ~25 s (le NER est lent) |
 | 4 | `customer-letter.docx` | Donnée accessoire | **MEDIUM 31** : un nom et une adresse |
-| 5 | `supplier-invoice.pdf` | Pas de personne | **MEDIUM 38** : un IBAN et un SIRET d'entreprise |
+| 5 | `supplier-invoice.pdf` | Pas de personne | **MEDIUM 58** : un IBAN et un SIRET d'entreprise (le total TTC est pris à tort pour un salaire par le NER, d'où 58 et non 38 ; le niveau reste MEDIUM) |
 | 6 | `sales-brochure.pdf` | Faux positifs | **LOW** : noms de produits, adresse d'entreprise |
 | 7 | `technical-specification.txt` | Faux positifs techniques | **LOW 0** : versions, identifiants, adresses IP ne sont pas des données personnelles |
 | 8 | `medical-report.docx` | Pas de motif fixe | **HIGH** : santé et date de naissance, sans numéro ni IBAN |

@@ -94,6 +94,10 @@ HARMLESS = [
     "Un visage d'enfant illustre la couverture de la brochure.",
     "Reunion du comite d'entreprise sur le budget formation.",
     "La greve des transports a perturbe la livraison de mardi.",
+    # Company names: a label that lists union acronyms tagged "SARL" and "SAS" companies as unions.
+    "Fournitures Exemple SARL a livre 40 cartons a Atelier Exemple SAS.",
+    "Facture du fournisseur Atelier Exemple SAS: total TTC 576,00 EUR.",
+    "Le catalogue de la societe Table Nordique SA est disponible en magasin.",
 ]
 HARMLESS_UNSEEN = [
     "Le syndicat mixte du bassin versant publie son rapport annuel.",
@@ -106,6 +110,9 @@ HARMLESS_UNSEEN = [
     "La conversion des euros en dollars est faite au cours du jour.",
     "Le pointage des heures est saisi dans le tableur partage.",
     "La delegation commerciale visite l'usine jeudi.",
+    "La societe Lampe Aurore SARL ouvre un magasin a Nantes.",
+    "Commande n 4471 passee a Chaise Fjord SAS pour 12 chaises, total 310,00 EUR.",
+    "Le groupe Nordic Exemple SA publie ses resultats annuels.",
 ]
 
 
