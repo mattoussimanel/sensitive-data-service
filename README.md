@@ -26,6 +26,8 @@ so in `detectors.ner` and `detectors.llm`.
 | Phone number | French and `+` international formats |
 | E-mail address | pattern |
 | Vehicle licence plate (`LICENSE_PLATE`) | current French format `AB-123-CD` (no I, O, U; not `SS`); the old format `1234 AB 56` only right after "immatriculation" or "plaque" |
+| IP address (`IP_ADDRESS`) | IPv4 and IPv6, only when a word such as "adresse IP" or "connexion" stands before it on the same line; private, loopback and link-local ranges are never reported |
+| Online identifier (`ONLINE_ID`) | the value after a label (`identifiant :`, `user id =`, `device id:`) or a handle `@name` after a network word (Instagram, pseudo…); a bare `@Override` is ignored |
 | Birth date (`BIRTH_DATE`) | a date written right after "né(e) le" or "date de naissance" only; a bare date is not birth data |
 
 Numbers written with spaces, no-break spaces or dashes (for example copied from a PDF) are found,
@@ -223,7 +225,7 @@ fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
 capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `IBAN` 35,
-`CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
+`CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
 `SIRET`/`SIREN` 3. `LOW` is below 30, `MEDIUM` from 30 to 69, `HIGH` from 70.
 
 The weights and the cap are tuning values, not final: they are adjusted on the test set. For
