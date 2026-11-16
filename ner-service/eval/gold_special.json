@@ -1,0 +1,794 @@
+[
+ {
+  "id": "trade_union-0",
+  "text": "Farid Fabre est delegue syndical CFTC.",
+  "spans": [
+   [
+    "PERSON",
+    "Farid Fabre"
+   ],
+   [
+    "TRADE_UNION",
+    "CFTC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-1",
+  "text": "Alice Boyer est delegue syndical CFDT.",
+  "spans": [
+   [
+    "PERSON",
+    "Alice Boyer"
+   ],
+   [
+    "TRADE_UNION",
+    "CFDT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-2",
+  "text": "Ines Evrard est delegue syndical SUD.",
+  "spans": [
+   [
+    "PERSON",
+    "Ines Evrard"
+   ],
+   [
+    "TRADE_UNION",
+    "SUD"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-3",
+  "text": "Valerie Barbier, adherent a la CFTC depuis 2015.",
+  "spans": [
+   [
+    "PERSON",
+    "Valerie Barbier"
+   ],
+   [
+    "TRADE_UNION",
+    "CFTC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-4",
+  "text": "Louis Yvon, adherent a la CFDT depuis 2015.",
+  "spans": [
+   [
+    "PERSON",
+    "Louis Yvon"
+   ],
+   [
+    "TRADE_UNION",
+    "CFDT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-5",
+  "text": "Karine Delmas, adherent a la CFDT depuis 2015.",
+  "spans": [
+   [
+    "PERSON",
+    "Karine Delmas"
+   ],
+   [
+    "TRADE_UNION",
+    "CFDT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-6",
+  "text": "Au comite social, Josephine Fleury represente le syndicat UNSA.",
+  "spans": [
+   [
+    "PERSON",
+    "Josephine Fleury"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-7",
+  "text": "Au comite social, Bruno Olivier represente le syndicat CGT.",
+  "spans": [
+   [
+    "PERSON",
+    "Bruno Olivier"
+   ],
+   [
+    "TRADE_UNION",
+    "CGT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-8",
+  "text": "Au comite social, Dorothee Sauvage represente le syndicat CFTC.",
+  "spans": [
+   [
+    "PERSON",
+    "Dorothee Sauvage"
+   ],
+   [
+    "TRADE_UNION",
+    "CFTC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-9",
+  "text": "Berenice Bonnet est syndique.",
+  "spans": [
+   [
+    "PERSON",
+    "Berenice Bonnet"
+   ],
+   [
+    "TRADE_UNION",
+    "syndique"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-10",
+  "text": "Hugo Urbain est syndique.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Urbain"
+   ],
+   [
+    "TRADE_UNION",
+    "syndique"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-11",
+  "text": "Dorothee Maillard est syndique.",
+  "spans": [
+   [
+    "PERSON",
+    "Dorothee Maillard"
+   ],
+   [
+    "TRADE_UNION",
+    "syndique"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-12",
+  "text": "Fiche salarie: Yasmine Barbier, membre du syndicat CFDT.",
+  "spans": [
+   [
+    "PERSON",
+    "Yasmine Barbier"
+   ],
+   [
+    "TRADE_UNION",
+    "CFDT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-13",
+  "text": "Fiche salarie: Quentin Colas, membre du syndicat SUD.",
+  "spans": [
+   [
+    "PERSON",
+    "Quentin Colas"
+   ],
+   [
+    "TRADE_UNION",
+    "SUD"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-14",
+  "text": "Fiche salarie: Gaelle Lemaire, membre du syndicat SUD.",
+  "spans": [
+   [
+    "PERSON",
+    "Gaelle Lemaire"
+   ],
+   [
+    "TRADE_UNION",
+    "SUD"
+   ]
+  ]
+ },
+ {
+  "id": "religion-15",
+  "text": "Kevin Rolland est de confession catholique.",
+  "spans": [
+   [
+    "PERSON",
+    "Kevin Rolland"
+   ],
+   [
+    "RELIGION",
+    "catholique"
+   ]
+  ]
+ },
+ {
+  "id": "religion-16",
+  "text": "Igor Wagner est de confession bouddhiste.",
+  "spans": [
+   [
+    "PERSON",
+    "Igor Wagner"
+   ],
+   [
+    "RELIGION",
+    "bouddhiste"
+   ]
+  ]
+ },
+ {
+  "id": "religion-17",
+  "text": "Helene Barbier est de confession musulmane.",
+  "spans": [
+   [
+    "PERSON",
+    "Helene Barbier"
+   ],
+   [
+    "RELIGION",
+    "musulmane"
+   ]
+  ]
+ },
+ {
+  "id": "religion-18",
+  "text": "Pauline Fabre pratique la religion juive.",
+  "spans": [
+   [
+    "PERSON",
+    "Pauline Fabre"
+   ],
+   [
+    "RELIGION",
+    "juive"
+   ]
+  ]
+ },
+ {
+  "id": "religion-19",
+  "text": "Elodie Weber pratique la religion bouddhiste.",
+  "spans": [
+   [
+    "PERSON",
+    "Elodie Weber"
+   ],
+   [
+    "RELIGION",
+    "bouddhiste"
+   ]
+  ]
+ },
+ {
+  "id": "religion-20",
+  "text": "Rania Wagner pratique la religion musulmane.",
+  "spans": [
+   [
+    "PERSON",
+    "Rania Wagner"
+   ],
+   [
+    "RELIGION",
+    "musulmane"
+   ]
+  ]
+ },
+ {
+  "id": "religion-21",
+  "text": "Dossier du salarie Samuel Klein: pratiquant de confession catholique, demande un amenagement d'horaires.",
+  "spans": [
+   [
+    "PERSON",
+    "Samuel Klein"
+   ],
+   [
+    "RELIGION",
+    "catholique"
+   ]
+  ]
+ },
+ {
+  "id": "religion-22",
+  "text": "Dossier du salarie Alice Carpentier: pratiquant de confession protestante, demande un amenagement d'horaires.",
+  "spans": [
+   [
+    "PERSON",
+    "Alice Carpentier"
+   ],
+   [
+    "RELIGION",
+    "protestante"
+   ]
+  ]
+ },
+ {
+  "id": "religion-23",
+  "text": "Dossier du salarie Bruno Vidal: pratiquant de confession musulmane, demande un amenagement d'horaires.",
+  "spans": [
+   [
+    "PERSON",
+    "Bruno Vidal"
+   ],
+   [
+    "RELIGION",
+    "musulmane"
+   ]
+  ]
+ },
+ {
+  "id": "religion-24",
+  "text": "Farid Jolly s'est converti a l'islam l'an dernier.",
+  "spans": [
+   [
+    "PERSON",
+    "Farid Jolly"
+   ],
+   [
+    "RELIGION",
+    "islam"
+   ]
+  ]
+ },
+ {
+  "id": "religion-25",
+  "text": "Helene Fleury s'est converti a l'islam l'an dernier.",
+  "spans": [
+   [
+    "PERSON",
+    "Helene Fleury"
+   ],
+   [
+    "RELIGION",
+    "islam"
+   ]
+  ]
+ },
+ {
+  "id": "religion-26",
+  "text": "Zoe Rolland s'est converti a l'islam l'an dernier.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoe Rolland"
+   ],
+   [
+    "RELIGION",
+    "islam"
+   ]
+  ]
+ },
+ {
+  "id": "religion-27",
+  "text": "Jules Jacquet est temoin de Jehovah.",
+  "spans": [
+   [
+    "PERSON",
+    "Jules Jacquet"
+   ],
+   [
+    "RELIGION",
+    "Jehovah"
+   ]
+  ]
+ },
+ {
+  "id": "religion-28",
+  "text": "Josephine Imbert est temoin de Jehovah.",
+  "spans": [
+   [
+    "PERSON",
+    "Josephine Imbert"
+   ],
+   [
+    "RELIGION",
+    "Jehovah"
+   ]
+  ]
+ },
+ {
+  "id": "religion-29",
+  "text": "Jules Klein est temoin de Jehovah.",
+  "spans": [
+   [
+    "PERSON",
+    "Jules Klein"
+   ],
+   [
+    "RELIGION",
+    "Jehovah"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-30",
+  "text": "Le pointage de Farid Fleury se fait par empreinte digitale.",
+  "spans": [
+   [
+    "PERSON",
+    "Farid Fleury"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte digitale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-31",
+  "text": "Le pointage de Camille Andre se fait par empreinte digitale.",
+  "spans": [
+   [
+    "PERSON",
+    "Camille Andre"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte digitale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-32",
+  "text": "Le pointage de Zoe Guerin se fait par empreinte digitale.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoe Guerin"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte digitale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-33",
+  "text": "Tristan Navarro a enregistre son visage pour la reconnaissance faciale.",
+  "spans": [
+   [
+    "PERSON",
+    "Tristan Navarro"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance faciale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-34",
+  "text": "Thais Dupuis a enregistre son visage pour la reconnaissance faciale.",
+  "spans": [
+   [
+    "PERSON",
+    "Thais Dupuis"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance faciale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-35",
+  "text": "Berenice Wagner a enregistre son visage pour la reconnaissance faciale.",
+  "spans": [
+   [
+    "PERSON",
+    "Berenice Wagner"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance faciale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-36",
+  "text": "Le dossier de Valerie Hamon contient des donnees biometriques.",
+  "spans": [
+   [
+    "PERSON",
+    "Valerie Hamon"
+   ],
+   [
+    "BIOMETRIC",
+    "donnees biometriques"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-37",
+  "text": "Le dossier de Hugo Etienne contient des donnees biometriques.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Etienne"
+   ],
+   [
+    "BIOMETRIC",
+    "donnees biometriques"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-38",
+  "text": "Le dossier de Xavier Barbier contient des donnees biometriques.",
+  "spans": [
+   [
+    "PERSON",
+    "Xavier Barbier"
+   ],
+   [
+    "BIOMETRIC",
+    "donnees biometriques"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-39",
+  "text": "Le controle d'acces de Josephine Lacroix se fait par scan de l'iris.",
+  "spans": [
+   [
+    "PERSON",
+    "Josephine Lacroix"
+   ],
+   [
+    "BIOMETRIC",
+    "scan de l'iris"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-40",
+  "text": "Le controle d'acces de Yasmine Maillard se fait par scan de l'iris.",
+  "spans": [
+   [
+    "PERSON",
+    "Yasmine Maillard"
+   ],
+   [
+    "BIOMETRIC",
+    "scan de l'iris"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-41",
+  "text": "Le controle d'acces de Oscar Barbier se fait par scan de l'iris.",
+  "spans": [
+   [
+    "PERSON",
+    "Oscar Barbier"
+   ],
+   [
+    "BIOMETRIC",
+    "scan de l'iris"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-42",
+  "text": "L'acces de Hugo Marchand au batiment utilise sa reconnaissance vocale.",
+  "spans": [
+   [
+    "PERSON",
+    "Hugo Marchand"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance vocale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-43",
+  "text": "L'acces de Alice Sauvage au batiment utilise sa reconnaissance vocale.",
+  "spans": [
+   [
+    "PERSON",
+    "Alice Sauvage"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance vocale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-44",
+  "text": "L'acces de Sabrina Guerin au batiment utilise sa reconnaissance vocale.",
+  "spans": [
+   [
+    "PERSON",
+    "Sabrina Guerin"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance vocale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-45",
+  "text": "Adrien Etienne: gabarit d'empreinte stocke dans le lecteur.",
+  "spans": [
+   [
+    "PERSON",
+    "Adrien Etienne"
+   ],
+   [
+    "BIOMETRIC",
+    "gabarit d'empreinte"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-46",
+  "text": "Thais Colas: gabarit d'empreinte stocke dans le lecteur.",
+  "spans": [
+   [
+    "PERSON",
+    "Thais Colas"
+   ],
+   [
+    "BIOMETRIC",
+    "gabarit d'empreinte"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-47",
+  "text": "Ursula Olivier: gabarit d'empreinte stocke dans le lecteur.",
+  "spans": [
+   [
+    "PERSON",
+    "Ursula Olivier"
+   ],
+   [
+    "BIOMETRIC",
+    "gabarit d'empreinte"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-48",
+  "text": "Le syndicat d'initiative de Lyon ouvre a 9 h.",
+  "spans": []
+ },
+ {
+  "id": "harmless-49",
+  "text": "Le syndicat des coproprietaires se reunit mardi a 18 h dans le hall.",
+  "spans": []
+ },
+ {
+  "id": "harmless-50",
+  "text": "L'eglise Saint-Pierre date du douzieme siecle, la visite dure une heure.",
+  "spans": []
+ },
+ {
+  "id": "harmless-51",
+  "text": "Notre empreinte carbone a baisse de 12 % cette annee.",
+  "spans": []
+ },
+ {
+  "id": "harmless-52",
+  "text": "La reconnaissance de dette est signee par les deux parties.",
+  "spans": []
+ },
+ {
+  "id": "harmless-53",
+  "text": "Le calendrier de l'entreprise marque les jours feries: Noel et Paques.",
+  "spans": []
+ },
+ {
+  "id": "harmless-54",
+  "text": "Projet de transformation digitale: planning du deuxieme trimestre.",
+  "spans": []
+ },
+ {
+  "id": "harmless-55",
+  "text": "La mosquee de la ville est un monument classe, ouvert aux visiteurs.",
+  "spans": []
+ },
+ {
+  "id": "harmless-56",
+  "text": "Le lecteur de codes-barres de l'entrepot a ete remplace.",
+  "spans": []
+ },
+ {
+  "id": "harmless-57",
+  "text": "Un visage d'enfant illustre la couverture de la brochure.",
+  "spans": []
+ },
+ {
+  "id": "harmless-58",
+  "text": "Reunion du comite d'entreprise sur le budget formation.",
+  "spans": []
+ },
+ {
+  "id": "harmless-59",
+  "text": "La greve des transports a perturbe la livraison de mardi.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-60",
+  "text": "Quentin Hamon: Le syndicat d'initiative de Lyon ouvre a 9 h.",
+  "spans": [
+   [
+    "PERSON",
+    "Quentin Hamon"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-61",
+  "text": "Mathis Dupuis: Le syndicat des coproprietaires se reunit mardi a 18 h dans le hall.",
+  "spans": [
+   [
+    "PERSON",
+    "Mathis Dupuis"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-62",
+  "text": "Cedric Schmitt: L'eglise Saint-Pierre date du douzieme siecle, la visite dure une heure.",
+  "spans": [
+   [
+    "PERSON",
+    "Cedric Schmitt"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-63",
+  "text": "Oscar Dupuis: Notre empreinte carbone a baisse de 12 % cette annee.",
+  "spans": [
+   [
+    "PERSON",
+    "Oscar Dupuis"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-64",
+  "text": "Camille Chevalier: La reconnaissance de dette est signee par les deux parties.",
+  "spans": [
+   [
+    "PERSON",
+    "Camille Chevalier"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-65",
+  "text": "Ugo Fournier: Le calendrier de l'entreprise marque les jours feries: Noel et Paques.",
+  "spans": [
+   [
+    "PERSON",
+    "Ugo Fournier"
+   ]
+  ]
+ }
+]

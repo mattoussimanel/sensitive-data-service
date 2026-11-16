@@ -21,6 +21,12 @@ DESCRIPTIONS = {
     "maladie": "HEALTH",
     "blessure, pathologie ou traitement": "HEALTH",
     "numéro de passeport ou de pièce d'identité": "ID_NUMBER",
+    # Special categories. Name the thing, not the person: "délégué syndical" made the model tag
+    # names instead (person recall 51/51 -> 34/51). See the README, "Special categories".
+    "syndicat ouvrier (CGT, CFDT, FO)": "TRADE_UNION",
+    "religion": "RELIGION",
+    "empreinte digitale": "BIOMETRIC",
+    "reconnaissance faciale ou vocale": "BIOMETRIC",
 }
 
 

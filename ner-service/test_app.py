@@ -5,7 +5,7 @@ os.environ["NER_ENGINE"] = "fake"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import app  # noqa: E402
+from app import _clean, app  # noqa: E402
 
 client = TestClient(app)
 
@@ -27,6 +27,14 @@ def test_entities_have_positions_and_never_the_matched_text():
     assert entities == [{"label": "PERSON", "start": 8, "end": 22, "score": 1.0}]
     assert TEXT[8:22] == "Camille Moreau"
     assert all(set(e) == {"label", "start", "end", "score"} for e in entities)
+
+
+def test_special_categories_are_kept_and_other_labels_dropped():
+    for label in ("TRADE_UNION", "RELIGION", "BIOMETRIC"):
+        assert _clean({"label": label, "start": 2, "end": 6, "score": 0.9}, 10) == {
+            "label": label, "start": 2, "end": 6, "score": 0.9}
+    assert _clean({"label": "EMAIL", "start": 2, "end": 6, "score": 0.9}, 10) is None
+    assert _clean({"label": "RELIGION", "start": 2, "end": 60, "score": 0.9}, 10) is None
 
 
 def test_empty_text_gives_no_entity():
