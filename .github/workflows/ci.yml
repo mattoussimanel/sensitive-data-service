@@ -112,10 +112,14 @@ jobs:
           done
           curl -fs localhost:8080/v1/health | grep -q '"rules":"ok"'
           docker stop sds
-      # Report only (exit-code 0): the result depends on the base image, the team decides if it must block.
+      # Blocking: a HIGH or CRITICAL vulnerability that has a fix fails the delivery. A vulnerability
+      # with no fix yet (ignore-unfixed) is only a report: nothing can be done about it. The result
+      # depends on the base image and on a database updated every day, so a pull request can turn red
+      # without touching the dependencies: update the dependency or the base image named in the report.
       - name: Scan the image for known vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: sensitive-data-service
           severity: HIGH,CRITICAL
-          exit-code: '0'
+          ignore-unfixed: true
+          exit-code: '1'
