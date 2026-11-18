@@ -1,11 +1,15 @@
 import logging
 import os
 
+import pytest
+
 os.environ["NER_ENGINE"] = "fake"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+import app as ner  # noqa: E402
 from app import _clean, app  # noqa: E402
+from engines import Engine  # noqa: E402
 
 client = TestClient(app)
 
@@ -35,6 +39,43 @@ def test_special_categories_are_kept_and_other_labels_dropped():
             "label": label, "start": 2, "end": 6, "score": 0.9}
     assert _clean({"label": "EMAIL", "start": 2, "end": 6, "score": 0.9}, 10) is None
     assert _clean({"label": "RELIGION", "start": 2, "end": 60, "score": 0.9}, 10) is None
+
+
+def test_the_model_is_loaded_when_the_app_starts_not_at_the_first_request(monkeypatch):
+    # The first document used to wait for the model (about 20 s) and the service gave up first.
+    monkeypatch.setattr(ner, "_engine", None)
+
+    with TestClient(app):
+        assert ner._engine is not None
+
+
+def test_the_engine_is_warmed_up_with_one_extraction_of_its_own_text(monkeypatch):
+    seen = []
+
+    class Recorder(Engine):
+        name = "recorder"
+
+        def extract(self, text):
+            seen.append(text)
+            return []
+
+    monkeypatch.setattr(ner, "_engine", None)
+    monkeypatch.setattr(ner, "load_engine", Recorder)
+
+    with TestClient(app):
+        assert seen == ["warm up"], "one constant text, never a document"
+
+
+def test_a_model_that_cannot_load_stops_the_start(monkeypatch):
+    def broken():
+        raise RuntimeError("model missing")
+
+    monkeypatch.setattr(ner, "_engine", None)
+    monkeypatch.setattr(ner, "load_engine", broken)
+
+    with pytest.raises(RuntimeError):
+        with TestClient(app):
+            pass
 
 
 def test_empty_text_gives_no_entity():
