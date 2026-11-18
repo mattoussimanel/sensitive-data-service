@@ -106,8 +106,10 @@ Open `http://localhost:8080/` once the service runs. One page, in plain HTML, CS
 read one card per file (level with its word and score, categories, findings with counts and
 detector, state and timing of each detector, skipped or truncated reasons), and for a PDF choose
 a style and **Redact and download**. It shows only what the API returns, so never a detected
-value. Files stay in the browser's memory; nothing is stored. The first analysis after a start
-can take a few seconds while the NER model warms up.
+value. Files stay in the browser's memory; nothing is stored. The NER model is loaded when its
+container starts and the service starts after it (a health check in `docker-compose.yml`), so the
+first analysis is no slower than the next ones apart from a second or two for the JVM (1.6 s for
+the demo payslip, measured; it used to take 22 to 31 s and the NER timed out).
 
 The header background is an abstract network drawn by `scripts/make_background.js` (an original
 picture, not a stock image: `node scripts/make_background.js` regenerates it).
