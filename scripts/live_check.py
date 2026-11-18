@@ -33,6 +33,22 @@ EXPECTED = [
 ]
 
 
+# Types that may be found in a document whose content is known (fictitious). Any other type is a
+# false detection, even when the level does not change: "Employeur: Atelier Exemple SAS" was found
+# as a TRADE_UNION in the payslip and the table of levels did not show it. Documents not listed
+# here are only printed. SALARY in the invoice is a known false detection (the total, 0.37).
+ALLOWED_TYPES = {
+    "payslip.pdf": {"FR_NIR", "IBAN", "PERSON", "ADDRESS", "SALARY"},
+    "supplier-invoice.pdf": {"IBAN", "SIRET", "SALARY"},
+    "sales-brochure.pdf": {"ADDRESS"},
+    "technical-specification.txt": set(),
+}
+
+
+def types_of(result):
+    return sorted({finding["type"] for finding in result.get("findings") or []})
+
+
 def analyze(name):
     begin = time.time()
     out = subprocess.run(["curl", "-s", "-F", f"files=@{TESTSET / name}",
@@ -55,20 +71,28 @@ def main():
     print("service:", health["status"], health["detectors"])
     llm_on = health["detectors"].get("llm") == "ok"
     ok = 0
+    wrong_types = 0
     print(f"{'document':<30}{'expected':<11}{'got':<11}{'score':<7}{'detectors':<34}{'s':>5}  result")
     for name, expected, needs_llm in EXPECTED:
         result, seconds = analyze(name)
         got = result.get("level") or result["status"] + ("+truncated" if result.get("truncated") else "")
         states = ",".join(f"{k}={v[:4]}" for k, v in (result.get("detectors") or {}).items())
         passed = verdict(result, expected)
-        if passed:
+        unexpected = sorted(set(types_of(result)) - ALLOWED_TYPES[name]) if name in ALLOWED_TYPES else []
+        if passed and not unexpected:
             verdict_text, ok = "OK", ok + 1
+        elif passed:
+            verdict_text = "UNEXPECTED TYPE: " + ", ".join(unexpected)
+            wrong_types += 1
         elif needs_llm and not llm_on:
             verdict_text = "needs the LLM (not configured)"
         else:
             verdict_text = "DIFFERENT FROM THE SPECIFICATION"
         print(f"{name:<30}{expected:<11}{got:<11}{str(result.get('score', '-')):<7}{states:<34}{seconds:>5.1f}  {verdict_text}")
+        print(f"    types: {', '.join(types_of(result)) or '-'}")
     print(f"\n{ok} of {len(EXPECTED)} documents match the specification.")
+    if wrong_types:
+        print(f"{wrong_types} document(s) have the right level but a type that should not be there.")
 
 
 if __name__ == "__main__":

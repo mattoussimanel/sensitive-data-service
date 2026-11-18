@@ -98,6 +98,9 @@ HARMLESS = [
     "Fournitures Exemple SARL a livre 40 cartons a Atelier Exemple SAS.",
     "Facture du fournisseur Atelier Exemple SAS: total TTC 576,00 EUR.",
     "Le catalogue de la societe Table Nordique SA est disponible en magasin.",
+    "Employeur: Atelier Exemple SAS. Salarie en poste depuis 2019.",
+    "Employeur: Fournitures Exemple SARL, siege social a Lyon.",
+    "Contrat de travail entre la societe Table Nordique SAS et son employe.",
 ]
 HARMLESS_UNSEEN = [
     "Le syndicat mixte du bassin versant publie son rapport annuel.",
@@ -113,6 +116,10 @@ HARMLESS_UNSEEN = [
     "La societe Lampe Aurore SARL ouvre un magasin a Nantes.",
     "Commande n 4471 passee a Chaise Fjord SAS pour 12 chaises, total 310,00 EUR.",
     "Le groupe Nordic Exemple SA publie ses resultats annuels.",
+    # The employer of a payslip: with union acronyms in the label, "Atelier Exemple SAS" was a union at 0.80.
+    "Employeur: Atelier Exemple SAS. Bulletin de paie de novembre.",
+    "Employeur: Lampe Aurore SA, societe de menuiserie.",
+    "Contrat de travail entre la societe Chaise Fjord EURL et son employe.",
 ]
 
 # Third set: the same categories written with the accents of real French documents ("délégué",
@@ -150,6 +157,9 @@ HARMLESS_ACCENTS = [
     "Le bureau d'études de l'entreprise Éléa SAS est fermé le vendredi.",
     "Le comité d'entreprise a voté le budget de formation.",
     "La mosquée de la ville est un monument classé, ouvert aux visiteurs.",
+    "Employeur : Atelier Exemple SAS. Bulletin de paie de novembre.",
+    "Contrat de travail entre la société Lampe Aurore SARL et son employé.",
+    "Le syndicat des copropriétaires se réunit mardi à 18 h.",
 ]
 
 

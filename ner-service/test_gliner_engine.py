@@ -5,7 +5,7 @@ label descriptions, offsets), not the quality of the detection: that is measured
 import gliner_engine
 from gliner_engine import DESCRIPTIONS, MIN_SCORE, THRESHOLD, WINDOW, GlinerEngine
 
-UNION = "syndicat ouvrier (CGT, CFDT, FO)"
+UNION = "centrale syndicale"
 RELIGION = "religion"
 SALARY = "salaire ou rémunération"
 
@@ -44,6 +44,36 @@ def test_a_union_at_or_above_its_minimum_score_is_kept():
     found = engine_with([entity(UNION, 0, 4, 0.65), entity(UNION, 10, 14, 0.97)]).extract("CFDT ...... CGT.")
 
     assert [(e["label"], e["start"], e["end"]) for e in found] == [("TRADE_UNION", 0, 4), ("TRADE_UNION", 10, 14)]
+
+
+def test_the_word_syndicat_in_another_sense_is_not_a_union():
+    for sentence in ("Le syndicat d'initiative de Lyon", "Le syndicat des copropriétaires", "Le syndicat de copropriété",
+                     "Le syndicat mixte du bassin", "Le syndicat intercommunal"):
+        found = engine_with([entity(UNION, 0, len(sentence), 0.95)]).extract(sentence)
+
+        assert found == [], sentence
+
+
+def test_a_real_union_next_to_the_word_syndicat_is_kept():
+    for sentence in ("délégué du syndicat CFDT", "adhérent au syndicat des salariés de l'entreprise"):
+        found = engine_with([entity(UNION, 0, len(sentence), 0.9)]).extract(sentence)
+
+        assert [e["label"] for e in found] == ["TRADE_UNION"], sentence
+
+
+def test_the_exclusion_only_concerns_the_union_label():
+    sentence = "Le syndicat des copropriétaires"
+
+    found = engine_with([entity("religion", 0, len(sentence), 0.9)]).extract(sentence)
+
+    assert [e["label"] for e in found] == ["RELIGION"]
+
+
+def test_the_union_label_names_the_thing_and_not_the_acronyms():
+    # Union acronyms in the label attracted company names ("Employeur: Atelier Exemple SAS" at 0.80).
+    union_labels = [d for d, label in DESCRIPTIONS.items() if label == "TRADE_UNION"]
+
+    assert union_labels == ["centrale syndicale"]
 
 
 def test_other_labels_use_the_general_threshold():

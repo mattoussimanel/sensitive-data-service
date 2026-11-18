@@ -460,7 +460,22 @@
   "spans": []
  },
  {
-  "id": "harmless-person-38",
+  "id": "harmless-38",
+  "text": "Employeur : Atelier Exemple SAS. Bulletin de paie de novembre.",
+  "spans": []
+ },
+ {
+  "id": "harmless-39",
+  "text": "Contrat de travail entre la société Lampe Aurore SARL et son employé.",
+  "spans": []
+ },
+ {
+  "id": "harmless-40",
+  "text": "Le syndicat des copropriétaires se réunit mardi à 18 h.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-41",
   "text": "Zoé Bonnet: Le syndicat d'initiative de Lyon ouvre à 9 h.",
   "spans": [
    [
@@ -470,7 +485,7 @@
   ]
  },
  {
-  "id": "harmless-person-39",
+  "id": "harmless-person-42",
   "text": "Frédéric Klein: L'église Saint-Pierre date du douzième siècle.",
   "spans": [
    [
@@ -480,7 +495,7 @@
   ]
  },
  {
-  "id": "harmless-person-40",
+  "id": "harmless-person-43",
   "text": "Jérôme Lemaire: Notre empreinte carbone a baissé de 12 % cette année.",
   "spans": [
    [
@@ -490,7 +505,7 @@
   ]
  },
  {
-  "id": "harmless-person-41",
+  "id": "harmless-person-44",
   "text": "Rémi Klein: La reconnaissance de dette est signée par les deux parties.",
   "spans": [
    [
@@ -500,7 +515,7 @@
   ]
  },
  {
-  "id": "harmless-person-42",
+  "id": "harmless-person-45",
   "text": "Élodie Lacroix: Fournitures Exemple SARL a livré 40 cartons à Atelier Exemple SAS.",
   "spans": [
    [
@@ -510,7 +525,7 @@
   ]
  },
  {
-  "id": "harmless-person-43",
+  "id": "harmless-person-46",
   "text": "Cécile Klein: Le bureau d'études de l'entreprise Éléa SAS est fermé le vendredi.",
   "spans": [
    [
