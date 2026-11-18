@@ -16,3 +16,9 @@ src/main/resources/static/brand/*.avif
 
 # Files prepared for the demonstration (scripts/make_demo_files.sh)
 demo-files/
+
+# Local tools: the SonarQube scanner cache (scripts/sonar_local.sh) and the working notes and plans
+# of the coding assistant. They are not part of the project.
+.sonar/
+.superpowers/
+docs/superpowers/
