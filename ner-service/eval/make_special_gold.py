@@ -115,10 +115,47 @@ HARMLESS_UNSEEN = [
     "Le groupe Nordic Exemple SA publie ses resultats annuels.",
 ]
 
+# Third set: the same categories written with the accents of real French documents ("délégué",
+# "témoin de Jéhovah"). The first two sets have no accents, which hides any effect on the model.
+FIRST_ACCENTS = ["Élodie", "Gaëlle", "Joséphine", "Médéric", "Zoé", "Chloé", "Noémie", "Raphaël", "Léa",
+                 "Stéphane", "Hélène", "Jérôme", "Cécile", "Frédéric", "Océane", "Anaïs", "Thérèse", "Rémi"]
+RELIGIONS_ACCENTS = ["musulmane", "catholique", "juive", "bouddhiste", "orthodoxe", "protestante"]
+TRADE_UNION_ACCENTS = [
+    ("{n} est délégué syndical {u}.", "{u}"),
+    ("{n}, adhérente à la {u} depuis 2015.", "{u}"),
+    ("Au comité social, {n} représente le syndicat {u}.", "{u}"),
+    ("{n} est syndiqué.", "syndiqué"),
+    ("Fiche salarié : {n}, membre du syndicat {u}.", "{u}"),
+]
+RELIGION_ACCENTS = [
+    ("{n} est de confession {r}.", "{r}"),
+    ("{n} s'est converti à l'islam l'an dernier.", "islam"),
+    ("{n} est témoin de Jéhovah.", "Jéhovah"),
+    ("{n} fréquente la synagogue chaque samedi.", "synagogue"),
+    ("{n} a été baptisé à l'âge de huit ans.", "baptisé"),
+]
+BIOMETRIC_ACCENTS = [
+    ("Le pointage de {n} se fait par empreinte digitale.", "empreinte digitale"),
+    ("{n} a enregistré son visage pour la reconnaissance faciale.", "reconnaissance faciale"),
+    ("Le dossier de {n} contient des données biométriques.", "données biométriques"),
+    ("Le contrôle d'accès de {n} se fait par scan de l'iris.", "scan de l'iris"),
+    ("{n} s'identifie avec son empreinte rétinienne chaque matin.", "empreinte rétinienne"),
+]
+HARMLESS_ACCENTS = [
+    "Le syndicat d'initiative de Lyon ouvre à 9 h.",
+    "L'église Saint-Pierre date du douzième siècle.",
+    "Notre empreinte carbone a baissé de 12 % cette année.",
+    "La reconnaissance de dette est signée par les deux parties.",
+    "Fournitures Exemple SARL a livré 40 cartons à Atelier Exemple SAS.",
+    "Le bureau d'études de l'entreprise Éléa SAS est fermé le vendredi.",
+    "Le comité d'entreprise a voté le budget de formation.",
+    "La mosquée de la ville est un monument classé, ouvert aux visiteurs.",
+]
+
 
 def build(rng, unions, religions, union_templates, religion_templates, biometric_templates, harmless,
-          per_template):
-    names = rng.sample([f"{f} {l}" for f in FIRST for l in LAST], 80)
+          per_template, first_names=FIRST):
+    names = rng.sample([f"{f} {l}" for f in first_names for l in LAST], 80)
     items = []
 
     def add(kind, template, phrase, **values):
@@ -152,6 +189,9 @@ def main():
         "gold_special_unseen.json": build(random.Random(23), UNIONS_UNSEEN, RELIGIONS_UNSEEN,
                                           TRADE_UNION_UNSEEN, RELIGION_UNSEEN, BIOMETRIC_UNSEEN,
                                           HARMLESS_UNSEEN, 3),
+        "gold_special_accents.json": build(random.Random(37), UNIONS, RELIGIONS_ACCENTS, TRADE_UNION_ACCENTS,
+                                           RELIGION_ACCENTS, BIOMETRIC_ACCENTS, HARMLESS_ACCENTS, 2,
+                                           first_names=FIRST_ACCENTS),
     }
     for name, items in sets.items():
         with open(os.path.join(here, name), "w", encoding="utf-8") as handle:
