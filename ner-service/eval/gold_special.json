@@ -747,7 +747,22 @@
   "spans": []
  },
  {
-  "id": "harmless-person-63",
+  "id": "harmless-63",
+  "text": "Employeur: Atelier Exemple SAS. Salarie en poste depuis 2019.",
+  "spans": []
+ },
+ {
+  "id": "harmless-64",
+  "text": "Employeur: Fournitures Exemple SARL, siege social a Lyon.",
+  "spans": []
+ },
+ {
+  "id": "harmless-65",
+  "text": "Contrat de travail entre la societe Table Nordique SAS et son employe.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-66",
   "text": "Quentin Hamon: Le syndicat d'initiative de Lyon ouvre a 9 h.",
   "spans": [
    [
@@ -757,7 +772,7 @@
   ]
  },
  {
-  "id": "harmless-person-64",
+  "id": "harmless-person-67",
   "text": "Mathis Dupuis: Le syndicat des coproprietaires se reunit mardi a 18 h dans le hall.",
   "spans": [
    [
@@ -767,7 +782,7 @@
   ]
  },
  {
-  "id": "harmless-person-65",
+  "id": "harmless-person-68",
   "text": "Cedric Schmitt: L'eglise Saint-Pierre date du douzieme siecle, la visite dure une heure.",
   "spans": [
    [
@@ -777,7 +792,7 @@
   ]
  },
  {
-  "id": "harmless-person-66",
+  "id": "harmless-person-69",
   "text": "Oscar Dupuis: Notre empreinte carbone a baisse de 12 % cette annee.",
   "spans": [
    [
@@ -787,7 +802,7 @@
   ]
  },
  {
-  "id": "harmless-person-67",
+  "id": "harmless-person-70",
   "text": "Camille Chevalier: La reconnaissance de dette est signee par les deux parties.",
   "spans": [
    [
@@ -797,7 +812,7 @@
   ]
  },
  {
-  "id": "harmless-person-68",
+  "id": "harmless-person-71",
   "text": "Ugo Fournier: Le calendrier de l'entreprise marque les jours feries: Noel et Paques.",
   "spans": [
    [

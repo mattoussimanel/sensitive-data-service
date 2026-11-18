@@ -86,12 +86,12 @@ What changed, and what each step did:
 ## Special categories: trade union, religion, biometric data
 
 Three more labels (`TRADE_UNION`, `RELIGION`, `BIOMETRIC`) were added to GLiNER, with their own
-fictitious sets built by `python eval/make_special_gold.py`: `eval/gold_special.json` (69 texts, 48
-expected entities, used to choose the labels) and `eval/gold_special_unseen.json` (64 texts, 45
+fictitious sets built by `python eval/make_special_gold.py`: `eval/gold_special.json` (72 texts, 48
+expected entities, used to choose the labels) and `eval/gold_special_unseen.json` (67 texts, 45
 entities, other wordings, not used to choose the labels). Each set has harmless sentences that reuse
-the words ("syndicat d'initiative", "empreinte carbone", "temple grec") and company names ("SARL",
-"SAS", "SA") to count false detections. Before the labels the NER found none of these, since it had
-no label for them.
+the words ("syndicat d'initiative", "empreinte carbone", "temple grec") and company names
+("Employeur: Atelier Exemple SAS", "SARL", "SA") to count false detections. Before the labels the NER
+found none of these, since it had no label for them.
 
 | | Tuning set | Held-out set |
 |---|---|---|
@@ -102,31 +102,49 @@ no label for them.
 What was learned, in the order it happened:
 - **Describe the thing, not the person.** A label such as "délégué syndical ou syndiqué" tagged the
   person's name instead: person recall fell from 51/51 to 34/51. The labels kept are the plain words
-  "syndicat ouvrier (CGT, CFDT, FO)", "religion", "empreinte digitale" and "reconnaissance faciale ou
-  vocale".
+  "centrale syndicale", "religion", "empreinte digitale" and "reconnaissance faciale ou vocale".
 - **The model finds the word that carries the information, not the phrase around it.** It tags
   "CFDT" in "délégué syndical CFDT" and "islam" in "converti à l'islam". The expected span of the
   sets was changed to that word after a first measurement had counted every phrase as missed
   (trade union 0 of 15, religion 1 of 15 with the whole phrase expected). So **the words around the
   name stay readable after masking** ("délégué syndical ██"): a human review is needed.
 - A "donnée biométrique" label found nothing the other two did not, so it was removed.
-- **Company names were tagged as unions.** Running the whole service on the fictitious demo
-  documents (`scripts/live_check.py`) showed it: the invoice and the brochure, with "Atelier Exemple
-  SAS" and "Fournitures Exemple SARL", scored `HIGH` and `MEDIUM` instead of `MEDIUM` and `LOW`. The
-  union acronyms in the label attract company names (scores 0.47 to 0.60). A minimum score per label
-  (`MIN_SCORE` in `gliner_engine.py`) of **0.65 for `TRADE_UNION`** removes them. The real unions
-  score 0.84 or more on the tuning set and 0.47 to 0.91 on the held-out set, so 0.65 loses two of
-  them there. The margin is thin (0.60 against 0.65) and the held-out set was used to choose the
-  value: it is not held-out for this one parameter. The simple label "syndicat" did worse
-  (it tagged "syndicat d'initiative" and "Table Nordique SA").
-- **No special minimum for `SALARY`.** The total of the invoice is tagged `SALARY` at 0.37, since
-  the threshold went from 0.4 to 0.35 for the net pay and the health terms. A minimum of 0.40 would
-  remove it, but also two real salaries ("68 500 EUR", "2 500 EUR"): for a redaction tool, missing a
-  salary is worse than blacking out an invoice total. The invoice stays `MEDIUM`, with a score of 58
-  instead of 38.
+- **Company names were tagged as unions, twice.** First, running the whole service on the fictitious
+  demo documents (`scripts/live_check.py`) showed the invoice and the brochure at `HIGH` and
+  `MEDIUM`: "Atelier Exemple SAS" and "Fournitures Exemple SARL" were unions (0.47 to 0.60). A
+  minimum score of 0.65 for `TRADE_UNION` (`MIN_SCORE`) hid that, but not the employer of the demo
+  payslip: **"Employeur: Atelier Exemple SAS" scored 0.80**, higher than some real unions, so no
+  minimum score can separate them. The `live_check.py` table only showed the level, which stayed
+  `HIGH`, so the extra `TRADE_UNION` went unnoticed until the types were read. The cause is the
+  label: the union acronyms in "syndicat ouvrier (CGT, CFDT, FO)" attract company forms (SAS, SARL).
+- **Choosing another label.** Six wordings were compared on the 40 sentences with a union of the
+  three special sets (found at a minimum score of 0.65), the company names, and the other texts:
+
+  | Label | Unions found | Worst company name | Other false (>= 0.65) |
+  |---|---|---|---|
+  | "syndicat ouvrier (CGT, CFDT, FO)" (before) | 32 | 0.85 | 0 |
+  | "syndicat de salariés" | 34 | 0.67 | 6 |
+  | "syndicat de travailleurs" | 34 | 0.58 | 6 |
+  | **"centrale syndicale"** (kept) | 33 | **0.37** | 6 |
+  | "confédération syndicale des travailleurs" | 22 | at most 0.63 (companies and others together) | 0 |
+
+  The other false detections of the new label are the homonyms "syndicat d'initiative" and
+  "syndicat des copropriétaires". A company name is far more frequent than these in an HR document
+  (every payslip has an employer), so the label with no company name was kept, and the homonyms are
+  dropped by a short exclusion list on the text of the detection (`NOT_A_UNION`: "d'initiative",
+  "mixte", "intercommunal", "de/des copropriété"), tested with a fake model. The simple label
+  "syndicat" had been worse. The comparison used the three sets, so none of them is held-out for
+  this choice.
+- **No special minimum for `SALARY`.** With the previous union label the total of the invoice was
+  tagged `SALARY` at 0.37 (the threshold went from 0.4 to 0.35 for the net pay and the health
+  terms), which moved the invoice from 38 to 58. A minimum of 0.40 would have removed it, but also
+  two real salaries ("68 500 EUR", "2 500 EUR"): for a redaction tool, missing a salary is worse
+  than blacking out an invoice total. With the current labels the total is no longer tagged and the
+  invoice is back to `MEDIUM` 38, but only because the labels compete: it can come back with the next
+  label change, so `scripts/live_check.py` now prints the types found in each document.
 
 **Accents.** The first two sets are written without accents, which real French documents have. A
-third set, `eval/gold_special_accents.json` (44 texts, 30 entities, "délégué", "témoin de Jéhovah",
+third set, `eval/gold_special_accents.json` (47 texts, 30 entities, "délégué", "témoin de Jéhovah",
 "données biométriques"), finds `TRADE_UNION` 8 of 10 (precision 1.00), `RELIGION` 6 of 10 (0.86)
 and `BIOMETRIC` 8 of 10 (0.80), with the same misses as without accents ("syndiqué" without a name,
 "synagogue", "baptisé"). No visible effect of the accents, but 10 entities per type is too small to
@@ -139,9 +157,11 @@ exclude one, and these are still fictitious templates.
   biométrique du visage" (9 of 15 missed on the held-out set).
 - A few false detections remain: "empreinte carbone" as biometric, "temple grec" and "Saint-Pierre"
   as religion.
-- **The new labels cost a little on the old types** (they compete with the other labels): 220 of 282
-  found instead of 223 on `gold.json` (two addresses and a birth date), 192 of 254 instead of 193 on
-  `gold_unseen.json`.
+- **The labels compete, so each change moves the other types.** With the current labels the old sets
+  find 223 of 282 (`gold.json`) and 193 of 254 (`gold_unseen.json`), the same as before the special
+  categories; with the previous union label it was 220 and 192. The price is a few false `PERSON`
+  detections (2 and 1) that the sets did not show before, and one more false `RELIGION`
+  ("La mosquée de la ville") on the tuning set.
 - **A false detection weighs a lot**: `TRADE_UNION` and `RELIGION` have a weight of 40 in the Java
   service, so one false detection already scores `MEDIUM`. `BIOMETRIC` has 25 because it is the
   least reliable (12 of 18, 6 of 15, and "empreinte carbone"): one detection alone stays `LOW`, which
