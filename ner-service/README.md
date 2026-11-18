@@ -19,6 +19,28 @@ before the first request is accepted (27 s measured on 8 cores). Until then the 
 what the health check of `docker-compose.yml` waits for before starting the service. A model that
 cannot be loaded stops the container (exit code 3) instead of failing request after request.
 
+## Dependencies and their security
+
+The CI scans the Python dependencies with Trivy (`requirements*.txt`) and fails on a HIGH or CRITICAL
+vulnerability that has a fix. Two limits to know:
+- Trivy only reads files named exactly `requirements.txt`: the CI adds a pattern for
+  `requirements-gliner.txt` and `requirements-spacy.txt`. Without it the scan reported "0" while
+  `transformers` was never read.
+- **Not covered**: `torch` (installed from the PyTorch index, no version pinned), the dependencies of
+  the dependencies, and the base image `python:3.12-slim`.
+
+`transformers` went from 4.57.6 to **5.22.1** because 4.57.6 had three HIGH vulnerabilities
+(CVE-2026-4372 and CVE-2026-5241, code execution through `trust_remote_code`; CVE-2026-9856, file
+write by path traversal), fixed in 5.10.0 at the latest. The container loads one fixed model offline
+and never a model chosen by a user, so these were probably not exploitable here, but the fix was
+available. `gliner` 0.2.30 requires `transformers` below 5.23.0, so 5.22.1 is the newest one
+allowed: the next upgrade needs a new `gliner` first.
+**Checked before accepting it**: the benchmark on the five fictitious sets (`gold`, `gold_unseen`,
+`gold_special`, `gold_special_unseen`, `gold_special_accents`) gives the same counts as with 4.57.6,
+and the 14 demo documents keep their level and their types (`scripts/live_check.py`). Run the same
+measures before any upgrade of `transformers`, `gliner` or `torch`: a model library can change the
+scores without any test failing.
+
 ## Comparison on the gold set
 
 The first comparison below used the **14 original fictitious French texts, 28 expected entities**

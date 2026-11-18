@@ -316,13 +316,13 @@ when the NER exists. No figure is given before it has been measured.
 | Area | Technology | Version |
 |---|---|---|
 | Language, build | Java (Temurin), Maven (wrapper) | 21, 3.9.9 |
-| Framework | Spring Boot | 3.3.5 |
-| Documents | Apache PDFBox, Apache POI, commons-csv, commons-validator | 3.0.3, 5.3.0, 1.11.0, 1.9.0 |
-| API documentation | springdoc-openapi (Swagger UI) | 2.6.0 |
-| NER container | Python, GLiNER (`urchade/gliner_multi-v2.1`), transformers, spaCy (alternative engine), FastAPI, Uvicorn | 3.12, 0.2.30, 4.57.6, 3.8.18, 0.162.0, 0.54.0 |
+| Framework | Spring Boot | 4.1.2 |
+| Documents | Apache PDFBox, Apache POI, commons-csv, commons-validator | 3.0.8, 5.3.0, 1.11.0, 1.11.0 |
+| API documentation | springdoc-openapi (Swagger UI) | 3.2.0 |
+| NER container | Python, GLiNER (`urchade/gliner_multi-v2.1`), transformers, spaCy (alternative engine), FastAPI, Uvicorn | 3.12, 0.2.30, 5.22.1, 3.8.18, 0.162.0, 0.54.0 |
 | Tests and quality | JUnit 5 (Spring Boot managed), JaCoCo, Checkstyle, SpotBugs, ArchUnit, SonarQube Maven plugin | 0.8.12, 10.18.2, 4.8.6.6, 1.3.0, 4.0.0.4121 |
 | API tests | [Bruno](https://www.usebruno.com) CLI | 4.3.0 |
-| Delivery | Docker, Docker Compose, GitHub Actions, Trivy action | 29.7, 2.40, checkout/setup v4-v5, 0.36.0 |
+| Delivery | Docker, Docker Compose, GitHub Actions, Trivy (action, and scanner for the NER dependencies) | 29.7, 2.40, checkout/setup v4-v5, 0.36.0 (scanner 0.70.0) |
 
 The Bruno collection is in [`bruno/`](bruno/). Bruno is open source and stores each request as a
 text file, so the collection is versioned, reviewed and shared with Git, and the same files run
