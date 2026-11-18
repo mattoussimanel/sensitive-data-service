@@ -1,7 +1,10 @@
 package com.linagora.sensitivedata.testset;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -132,6 +135,73 @@ public final class TestSetGenerator {
                 "Diagnostic: diabete de type 2 et hypertension arterielle.",
                 "Traitement: metformine, suivi cardiologique tous les trois mois.",
                 "Ce dossier medical est couvert par le secret professionnel.")));
+
+        // Rules only: a vehicle plate, an IP address and an account identifier; the IP and the
+        // identifier are written next to a word that says what they are. No name, so the NER has
+        // nothing to add. The wording matters: with "plaque d'immatriculation" and "visiteur" the
+        // NER tagged the plate as an identity number (0.37) and "visiteur" as a person (0.36), and
+        // the level went from MEDIUM to HIGH. 203.0.113.0/24 is a range reserved for documentation:
+        // the address belongs to nobody.
+        Files.writeString(dir.resolve("access-log.txt"), String.join("\n",
+                "REGISTRE D'ACCES - Site de Lyon, 12 mars 2026",
+                "Vehicule gare au parking B : AB-123-CD",
+                "Connexion au wifi des invites depuis l'adresse IP 203.0.113.45",
+                "Identifiant : invite-0042", ""), StandardCharsets.UTF_8);
+
+        // Special categories (GDPR art. 9): a trade union, a religion and a fingerprint have no fixed
+        // pattern, so only the NER sees them. With the rules alone this document is LOW.
+        Files.writeString(dir.resolve("hr-confidential-note.txt"), String.join("\n",
+                "NOTE RH CONFIDENTIELLE - Novembre 2026",
+                "Camille Moreau est delegue syndical CFDT depuis 2019.",
+                "Elle pratique la religion catholique et demande un amenagement de ses horaires le vendredi.",
+                "Le pointage de Camille Moreau se fait par empreinte digitale.", ""), StandardCharsets.UTF_8);
+
+        // A signature scanned into a small picture, right below the word "Signature": the rules find
+        // it from the layout of the page, and /v1/redact paints it over.
+        Files.write(dir.resolve("signed-contract.pdf"), signedContractPdf());
+    }
+
+    private static byte[] signedContractPdf() throws IOException {
+        final BufferedImage signature = new BufferedImage(300, 100, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D graphics = signature.createGraphics();
+        graphics.setColor(Color.WHITE);
+        graphics.fillRect(0, 0, 300, 100);
+        graphics.setColor(Color.BLACK);
+        graphics.setStroke(new BasicStroke(3f));
+        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        final Path2D.Float stroke = new Path2D.Float();
+        stroke.moveTo(10, 70);
+        stroke.curveTo(40, 10, 70, 90, 100, 40);
+        stroke.curveTo(120, 10, 140, 80, 180, 50);
+        stroke.curveTo(210, 30, 240, 70, 290, 30);
+        graphics.draw(stroke);
+        graphics.dispose();
+        try (PDDocument document = new PDDocument()) {
+            final PDPage page = new PDPage();
+            document.addPage(page);
+            final PDType1Font font = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+                content.beginText();
+                content.setFont(font, 12);
+                content.setLeading(16);
+                content.newLineAtOffset(50, 750);
+                for (final String line : List.of("CONTRAT DE PRESTATION DE SERVICE - Novembre 2026",
+                        "Entre Atelier Exemple SAS et Fournitures Exemple SARL.",
+                        "Le present contrat est conclu pour une duree de douze mois.",
+                        "Les conditions generales sont annexees au present contrat.")) {
+                    content.showText(line);
+                    content.newLine();
+                }
+                content.endText();
+                content.beginText();
+                content.setFont(font, 12);
+                content.newLineAtOffset(50, 600);
+                content.showText("Signature :");
+                content.endText();
+                content.drawImage(LosslessFactory.createFromImage(document, signature), 50, 520, 150, 50);
+            }
+            return save(document);
+        }
     }
 
     private static String customerExport() {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepares the folder demo-files/ with every document of the demonstration (see docs/demo.md):
-# the 11 fictitious documents of the test set plus three error cases. Nothing here is real data.
+# the 14 fictitious documents of the test set plus three error cases. Nothing here is real data.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

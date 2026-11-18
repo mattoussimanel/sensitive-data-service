@@ -1,0 +1,4 @@
+REGISTRE D'ACCES - Site de Lyon, 12 mars 2026
+Vehicule gare au parking B : AB-123-CD
+Connexion au wifi des invites depuis l'adresse IP 203.0.113.45
+Identifiant : invite-0042

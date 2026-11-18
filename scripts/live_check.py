@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Passes the 11 fictitious test documents through a RUNNING service and compares each with the
+"""Passes the 14 fictitious test documents through a RUNNING service and compares each with the
 level expected by the specification (section 7). Prints levels and states only, never any text.
 
 Usage:  docker compose up -d --build     # service on :8080 with the NER container
@@ -30,6 +30,10 @@ EXPECTED = [
     ("trap.txt", "HIGH", True),
     ("scanned.pdf", "skipped", False),
     ("very-long.pdf", "truncated", False),
+    # Added with the plates, the IP addresses, the signatures and the special categories.
+    ("access-log.txt", "MEDIUM", False),
+    ("signed-contract.pdf", "LOW", False),
+    ("hr-confidential-note.txt", "HIGH", False),
 ]
 
 
@@ -42,6 +46,9 @@ ALLOWED_TYPES = {
     "supplier-invoice.pdf": {"IBAN", "SIRET", "SALARY"},
     "sales-brochure.pdf": {"ADDRESS"},
     "technical-specification.txt": set(),
+    "access-log.txt": {"LICENSE_PLATE", "IP_ADDRESS", "ONLINE_ID"},
+    "signed-contract.pdf": {"SIGNATURE"},
+    "hr-confidential-note.txt": {"PERSON", "TRADE_UNION", "RELIGION", "BIOMETRIC"},
 }
 
 

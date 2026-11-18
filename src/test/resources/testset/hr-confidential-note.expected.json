@@ -1,0 +1,9 @@
+{
+  "file": "hr-confidential-note.txt",
+  "status": "analyzed",
+  "minimum_level": "LOW",
+  "maximum_level": "LOW",
+  "max_findings": 0,
+  "values_never_returned": ["Camille Moreau", "CFDT", "catholique"],
+  "note": "A trade union, a religion and a fingerprint (special categories, GDPR art. 9) have no fixed pattern: the rules alone find nothing and say LOW. Only the NER sees them, and the level is then HIGH (scripts/live_check.py with the NER container)."
+}

@@ -1,0 +1,10 @@
+{
+  "file": "signed-contract.pdf",
+  "status": "analyzed",
+  "minimum_level": "LOW",
+  "maximum_level": "LOW",
+  "required_findings": ["SIGNATURE"],
+  "max_findings": 1,
+  "values_never_returned": ["Atelier Exemple"],
+  "note": "A scanned signature: a small picture right below the word Signature, found from the layout of the page. Weight 20, so LOW on its own; /v1/redact paints it over (the page becomes an image)."
+}
