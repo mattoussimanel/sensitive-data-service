@@ -5,6 +5,7 @@ the text of an entity.
 """
 import logging
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -12,7 +13,6 @@ from pydantic import BaseModel
 from engines import LABELS, load_engine
 
 log = logging.getLogger("ner")
-app = FastAPI(title="NER service", docs_url=None, redoc_url=None)
 
 _engine = None
 
@@ -22,6 +22,23 @@ def get_engine():
     if _engine is None:
         _engine = load_engine()
     return _engine
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    """Loads the model and runs one extraction before the first request is accepted.
+
+    The first document used to wait for the model (about 20 s) and the service gave up after its
+    timeout, so the demonstration needed a warming call. A model that cannot be loaded now stops the
+    start (the container exits) instead of failing request after request. The text is a constant.
+    """
+    begin = time.perf_counter()
+    get_engine().extract("warm up")
+    log.info("model ready ms=%d", (time.perf_counter() - begin) * 1000)
+    yield
+
+
+app = FastAPI(title="NER service", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
 class EntitiesRequest(BaseModel):

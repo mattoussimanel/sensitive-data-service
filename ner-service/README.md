@@ -14,6 +14,11 @@ POST /entities  {"text": "..."} -> {"entities":[{"label":"PERSON","start":8,"end
 The engine is chosen at build time (`NER_ENGINE=gliner|spacy`, default `gliner`) and its model is
 downloaded during the build, so the running container needs no network.
 
+The model is loaded, and one extraction of a constant text runs, **when the container starts**,
+before the first request is accepted (27 s measured on 8 cores). Until then the connection is refused, which is
+what the health check of `docker-compose.yml` waits for before starting the service. A model that
+cannot be loaded stops the container (exit code 3) instead of failing request after request.
+
 ## Comparison on the gold set
 
 The first comparison below used the **14 original fictitious French texts, 28 expected entities**

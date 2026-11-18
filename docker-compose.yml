@@ -21,8 +21,11 @@ services:
       NER_TIMEOUT_SECONDS: ${NER_TIMEOUT_SECONDS:-30}
       # Optional protection: when set, /v1/analyze and /v1/redact require the X-API-Key header.
       API_KEY: ${API_KEY:-}
+    # Starts once the NER model is loaded (see the healthcheck below): the first document no longer
+    # waits for the model, and `docker compose up -d` returns when everything is usable.
     depends_on:
-      - ner-service
+      ner-service:
+        condition: service_healthy
     # The service stores nothing: the container file system is read-only,
     # only an in-memory /tmp is writable (upload buffering).
     read_only: true
@@ -40,3 +43,13 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    # The app accepts requests only after its start, which loads the model: until then the
+    # connection is refused and the container is "starting" (27 s measured on 8 cores; the check gives
+    # up after 20 s + 40 x 5 s, about 3.5 min, and the service then does not start).
+    # No curl in the image: Python is enough.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+      start_period: 20s

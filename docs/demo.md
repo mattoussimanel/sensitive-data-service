@@ -6,13 +6,15 @@ Durée prévue : 8 à 10 minutes. Tous les documents sont **fictifs** (aucune do
 
 ```bash
 scripts/make_demo_files.sh                       # prépare le dossier demo-files/ (17 fichiers)
-docker compose up -d --build                     # le service et le conteneur NER
+docker compose up -d --build                     # le NER charge son modèle, puis le service démarre (environ 30 s)
 # Facultatif, pour montrer le LLM : exporter la clé DANS CE TERMINAL (jamais dans un fichier)
 # export LLM_BASE_URL=https://ai-api.linagora.com/v1 LLM_API_KEY=... && docker compose up -d
 ```
 
-Ouvrir `http://localhost:8080/`. **Le premier document est lent (environ 20 s)** : le modèle NER se charge.
-Analysez d'abord `payslip.pdf` avant de filmer, pour que la suite soit rapide.
+Ouvrir `http://localhost:8080/` quand la commande ci-dessus est terminée. Le conteneur NER charge son modèle
+**au démarrage** et le service ne démarre qu'ensuite (contrôle de santé dans `docker-compose.yml`) : le premier
+document n'est plus lent (environ 1,6 s mesuré sur `payslip.pdf`, NER compris, contre 22 à 31 s et un `timeout`
+du NER auparavant). Plus besoin d'analyser un document pour « chauffer » avant de filmer.
 
 Enregistrer l'écran : `Ctrl + Shift + Alt + R` (enregistreur intégré d'Ubuntu), même raccourci pour arrêter.
 
