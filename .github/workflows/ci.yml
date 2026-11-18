@@ -93,6 +93,18 @@ jobs:
         run: pip install -r ner-service/requirements.txt httpx pytest
       - name: Test
         run: python -m pytest -q ner-service/test_app.py ner-service/test_gliner_engine.py
+      # The NER image is not built in the CI (the model is about 1 GB), so its Python dependencies are
+      # scanned from their files, with the same Trivy version as the image scan. Blocking, like the
+      # image scan: a HIGH or CRITICAL vulnerability that has a fix fails the pipeline.
+      # Trivy only reads files named exactly requirements.txt: the pattern adds requirements-gliner.txt
+      # and requirements-spacy.txt (without it, transformers was never scanned).
+      # NOT covered: torch (installed from the PyTorch index, no version pinned), the dependencies of
+      # the dependencies, and the base image python:3.12-slim.
+      - name: Scan the Python dependencies of the NER for known vulnerabilities
+        run: >
+          docker run --rm -v "$PWD/ner-service:/scan" aquasec/trivy:0.70.0 fs
+          --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
+          --file-patterns "pip:requirements-.*\.txt" --exit-code 1 /scan
 
   docker:
     name: Docker image and vulnerability scan
