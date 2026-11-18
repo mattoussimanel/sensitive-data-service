@@ -11,6 +11,7 @@ import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
+import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.PageText;
 
@@ -26,6 +27,7 @@ public class PdfExtractor implements TextExtractor {
     public DocumentText extract(final byte[] content) throws UnreadableDocumentException {
         final List<PageText> pages = new ArrayList<>();
         boolean hasText = false;
+        List<AreaMatch> areas = List.of();
         try (PDDocument document = Loader.loadPDF(content)) {
             final PDFTextStripper stripper = new PDFTextStripper();
             stripper.setSortByPosition(true);
@@ -38,6 +40,7 @@ public class PdfExtractor implements TextExtractor {
                 }
                 pages.add(new PageText(number, text));
             }
+            areas = PdfSignatureFields.read(document);
         } catch (InvalidPasswordException e) {
             throw new UnreadableDocumentException("password protected");
         } catch (IOException | RuntimeException e) {
@@ -47,6 +50,6 @@ public class PdfExtractor implements TextExtractor {
             // Scan or empty PDF: never reported as "no sensitive data".
             throw new UnreadableDocumentException("no readable text");
         }
-        return new DocumentText(pages);
+        return new DocumentText(pages, areas);
     }
 }

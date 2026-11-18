@@ -22,6 +22,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 
+import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.Match;
 import com.linagora.sensitivedata.extraction.PdfLayout;
 
@@ -47,20 +48,29 @@ public final class PdfRedactor {
     }
 
     public static byte[] redact(final byte[] pdf, final List<Match> matches, final RedactionStyle style) {
+        return redact(pdf, matches, List.of(), style);
+    }
+
+    /** Also paints over the page areas (a signature): they have no text, only a rectangle. */
+    public static byte[] redact(final byte[] pdf, final List<Match> matches, final List<AreaMatch> areas,
+            final RedactionStyle style) {
         try (PDDocument source = Loader.loadPDF(pdf); PDDocument target = new PDDocument()) {
             final List<PdfLayout.Page> layout = PdfLayout.read(pdf);
             final Map<Integer, List<Match>> byPage = group(matches, layout);
+            final Map<Integer, List<AreaMatch>> areasByPage = groupAreas(areas, layout.size());
             final PDFRenderer renderer = new PDFRenderer(source);
             for (int number = 1; number <= source.getNumberOfPages(); number++) {
                 final PDPage original = source.getPage(number - 1);
-                final List<Match> pageMatches = byPage.get(number);
-                if (pageMatches == null) {
+                final List<Match> pageMatches = byPage.getOrDefault(number, List.of());
+                final List<AreaMatch> pageAreas = areasByPage.getOrDefault(number, List.of());
+                if (pageMatches.isEmpty() && pageAreas.isEmpty()) {
                     target.importPage(original);
                 } else {
                     if (original.getRotation() % 360 != 0) {
                         throw new RedactionRefusedException("rotated page");
                     }
-                    addRedactedPage(target, renderer, original, number, layout.get(number - 1), pageMatches, style);
+                    addRedactedPage(target, renderer, original, number, layout.get(number - 1), pageMatches,
+                            pageAreas, style);
                 }
             }
             final ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -83,14 +93,29 @@ public final class PdfRedactor {
         return byPage;
     }
 
+    private static Map<Integer, List<AreaMatch>> groupAreas(final List<AreaMatch> areas, final int pages) {
+        final Map<Integer, List<AreaMatch>> byPage = new TreeMap<>();
+        for (final AreaMatch area : areas) {
+            if (area.page() > pages) {
+                throw new RedactionRefusedException("invalid position");
+            }
+            byPage.computeIfAbsent(area.page(), key -> new ArrayList<>()).add(area);
+        }
+        return byPage;
+    }
+
     private static void addRedactedPage(final PDDocument target, final PDFRenderer renderer, final PDPage original,
-            final int number, final PdfLayout.Page page, final List<Match> matches, final RedactionStyle style)
-            throws IOException {
+            final int number, final PdfLayout.Page page, final List<Match> matches, final List<AreaMatch> pageAreas,
+            final RedactionStyle style) throws IOException {
         final BufferedImage image = renderer.renderImageWithDPI(number - 1, DPI, ImageType.RGB);
         final float scale = DPI / POINTS_PER_INCH;
         final List<Area> areas = new ArrayList<>();
         for (final Match match : matches) {
             areas.addAll(areasOf(page, match));
+        }
+        for (final AreaMatch area : pageAreas) {
+            areas.add(new Area(area.x() - PADDING, area.y() - PADDING, area.width() + 2 * PADDING,
+                    area.height() + 2 * PADDING, "[" + area.type().name() + "]"));
         }
         final Graphics2D graphics = image.createGraphics();
         graphics.setColor(style == RedactionStyle.black ? Color.BLACK : new Color(200, 200, 200));

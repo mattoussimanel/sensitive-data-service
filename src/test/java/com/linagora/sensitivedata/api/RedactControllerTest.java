@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.linagora.sensitivedata.testsupport.SignedPdf;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -107,6 +110,23 @@ class RedactControllerTest {
         mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf"))
                 .param("detectors", "llm"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aSignedSignatureFieldIsReportedAndPaintedOver() throws Exception {
+        final byte[] signed = SignedPdf.withSignatureField(new PDRectangle(100, 100, 200, 60), true);
+
+        final MvcResult result = mockMvc.perform(multipart("/v1/redact")
+                .file(new MockMultipartFile("file", "contract.pdf", "application/pdf", signed)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        final Map<String, byte[]> parts = parts(result);
+        final JsonNode json = MAPPER.readTree(parts.get("result"));
+        assertEquals("SIGNATURE", json.get("findings").get(0).get("type").asText());
+        assertEquals(20, json.get("score").asInt());
+        assertFalse(text(parts.get("file")).contains("Contrat"),
+                "the page with the signature is replaced by an image");
     }
 
     @Test

@@ -118,7 +118,7 @@ public class RedactController {
         }
         final byte[] redacted;
         try {
-            redacted = PdfRedactor.redact(pdf, outcome.matches(), style);
+            redacted = PdfRedactor.redact(pdf, outcome.matches(), outcome.areas(), style);
         } catch (RedactionRefusedException e) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
         }

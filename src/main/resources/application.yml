@@ -64,6 +64,9 @@ scoring:
     CREDIT_CARD: 35
     BIRTH_DATE: 20
     SALARY: 20
+    # A signed signature field of a PDF: a handwriting, found in the layout. Like a birth date,
+    # alone it stays LOW; with a name it reaches MEDIUM.
+    SIGNATURE: 20
     # A plate identifies a vehicle, so indirectly its owner. Weaker than a birth date: alone it stays LOW.
     LICENSE_PLATE: 15
     # Found only next to a context word ("adresse IP", "identifiant"), so each one is meant to be personal.

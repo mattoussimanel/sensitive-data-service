@@ -27,6 +27,7 @@ so in `detectors.ner` and `detectors.llm`.
 | E-mail address | pattern |
 | Vehicle licence plate (`LICENSE_PLATE`) | current French format `AB-123-CD` (no I, O, U; not `SS`); the old format `1234 AB 56` only right after "immatriculation" or "plaque" |
 | IP address (`IP_ADDRESS`) | IPv4 and IPv6, only when a word such as "adresse IP" or "connexion" stands before it on the same line; private, loopback and link-local ranges are never reported |
+| Signed signature field of a PDF (`SIGNATURE`) | a field of the PDF form that holds a signature and has a visible area (an area of the page, not text) |
 | Online identifier (`ONLINE_ID`) | the value after a label (`identifiant :`, `user id =`, `device id:`) or a handle `@name` after a network word (Instagram, pseudo…); a bare `@Override` is ignored |
 | Birth date (`BIRTH_DATE`) | a date written right after "né(e) le" or "date de naissance" only; a bare date is not birth data |
 
@@ -147,6 +148,13 @@ curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
   a reviewer remains necessary.
 - If the NER is down the PDF is redacted with the rules only, and `detectors.ner` in the `result`
   part says so: check it before relying on the redaction of names and addresses.
+- **Signatures (`SIGNATURE`).** A signed signature field of the PDF form is a finding of the rules
+  and is painted over with its page, like a text finding. It has no entry in `locations`, which
+  are positions in the text: it appears in `findings` (type and count) and in the score (weight
+  20). Only a field that holds a signature and has a visible area counts: an empty field to
+  sign later, and an invisible digital signature, are ignored. **Not covered:** a handwritten
+  signature that is only an image or a drawing (no signature field), and a scan. Redaction
+  rewrites the page, so a digital signature of the original file is no longer valid afterwards.
 
 ## NER detector
 
@@ -228,7 +236,7 @@ fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
 capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `TRADE_UNION` 40, `RELIGION` 40, `IBAN` 35,
-`CREDIT_CARD` 35, `BIOMETRIC` 25, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
+`CREDIT_CARD` 35, `BIOMETRIC` 25, `BIRTH_DATE` 20, `SALARY` 20, `SIGNATURE` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
 `SIRET`/`SIREN` 3. `LOW` is below 30, `MEDIUM` from 30 to 69, `HIGH` from 70.
 
 The weights and the cap are tuning values, not final: they are adjusted on the test set. For

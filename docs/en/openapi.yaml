@@ -220,6 +220,7 @@ components:
         - TRADE_UNION
         - RELIGION
         - BIOMETRIC
+        - SIGNATURE
     Level:
       type: string
       enum: [LOW, MEDIUM, HIGH]
