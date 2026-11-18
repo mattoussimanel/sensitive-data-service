@@ -227,8 +227,8 @@ fictitious excerpts (`glm-5.3-flash` is the fallback; `qwen3.8` was too slow).
 ## Score
 
 A type found `n` times scores `weight × (1 + 0.10 × (min(n, cap) − 1))`; the total is rounded and
-capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `TRADE_UNION` 40, `RELIGION` 40, `BIOMETRIC` 40, `IBAN` 35,
-`CREDIT_CARD` 35, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
+capped at 100. Starting weights: `FR_NIR` 45, `ID_NUMBER` 40, `HEALTH` 40, `TRADE_UNION` 40, `RELIGION` 40, `IBAN` 35,
+`CREDIT_CARD` 35, `BIOMETRIC` 25, `BIRTH_DATE` 20, `SALARY` 20, `LICENSE_PLATE` 15, `IP_ADDRESS` 10, `ONLINE_ID` 10, `PERSON` 10, `ADDRESS` 10, `PHONE` 5, `EMAIL` 5,
 `SIRET`/`SIREN` 3. `LOW` is below 30, `MEDIUM` from 30 to 69, `HIGH` from 70.
 
 The weights and the cap are tuning values, not final: they are adjusted on the test set. For

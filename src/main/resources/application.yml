@@ -54,10 +54,12 @@ scoring:
     FR_NIR: 45
     ID_NUMBER: 40
     HEALTH: 40
-    # Special categories (GDPR art. 9), same weight as health: a single one is already MEDIUM.
+    # Special categories (GDPR art. 9). Union and religion weigh as much as health: one is already
+    # MEDIUM. BIOMETRIC is lower (25): the NER finds it the least reliably and tags harmless words
+    # ("empreinte carbone"), so one detection alone stays LOW and it takes two, or a name, for MEDIUM.
     TRADE_UNION: 40
     RELIGION: 40
-    BIOMETRIC: 40
+    BIOMETRIC: 25
     IBAN: 35
     CREDIT_CARD: 35
     BIRTH_DATE: 20
