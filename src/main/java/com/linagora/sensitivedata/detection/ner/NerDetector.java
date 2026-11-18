@@ -29,8 +29,8 @@ import com.linagora.sensitivedata.domain.Match;
 import com.linagora.sensitivedata.domain.PageText;
 
 /**
- * Finds names, addresses, birth dates, salaries, health terms and identity numbers by asking the
- * NER container. The text is sent in overlapping chunks; the container answers positions only.
+ * Finds names, addresses, birth dates, salaries, health terms, identity numbers, trade union
+ * membership, religion and biometric data by asking the NER container. The text is sent in overlapping chunks; the container answers positions only.
  * Nothing about the text or the entities is logged: on failure only the kind of failure is.
  */
 @Component
@@ -146,7 +146,7 @@ public class NerDetector implements Detector {
         try {
             final EntityType type = EntityType.valueOf(label);
             return switch (type) {
-                case PERSON, ADDRESS, BIRTH_DATE, SALARY, HEALTH, ID_NUMBER -> type;
+                case PERSON, ADDRESS, BIRTH_DATE, SALARY, HEALTH, ID_NUMBER, TRADE_UNION, RELIGION, BIOMETRIC -> type;
                 default -> null;
             };
         } catch (IllegalArgumentException e) {

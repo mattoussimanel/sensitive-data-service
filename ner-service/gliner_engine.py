@@ -3,6 +3,11 @@ from engines import Engine
 
 MODEL = "urchade/gliner_multi-v2.1"
 THRESHOLD = 0.35
+# A label that needs a higher score. Company names such as "Atelier Exemple SAS" were tagged
+# TRADE_UNION at 0.47 to 0.60. Real unions score 0.84 or more on one fictitious set and 0.47 to 0.91
+# on another, so 0.65 is a compromise with a thin margin. SALARY is not here on purpose: 0.40 would
+# drop the total of an invoice (0.37, a harmless false detection) but also two real salaries.
+MIN_SCORE = {"TRADE_UNION": 0.65}
 # GLiNER keeps at most 384 tokens and silently drops the rest: with 1000 characters a CSV export
 # lost most of its names (25 of 200 found), with 400 characters 189 of 200 (measured, same time).
 WINDOW = 400
@@ -46,7 +51,7 @@ class GlinerEngine(Engine):
             window = text[start:end]
             for e in self._model.predict_entities(window, list(DESCRIPTIONS), threshold=THRESHOLD):
                 label = DESCRIPTIONS.get(e["label"])
-                if label is None:
+                if label is None or float(e["score"]) < MIN_SCORE.get(label, THRESHOLD):
                     continue
                 key = (label, start + e["start"], start + e["end"])
                 found[key] = max(found.get(key, 0.0), float(e["score"]))

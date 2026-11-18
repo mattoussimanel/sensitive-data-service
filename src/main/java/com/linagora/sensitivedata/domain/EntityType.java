@@ -19,7 +19,11 @@ public enum EntityType {
     EMAIL(Category.CONTACT),
     LICENSE_PLATE(Category.IDENTITY),
     IP_ADDRESS(Category.IDENTITY),
-    ONLINE_ID(Category.IDENTITY);
+    ONLINE_ID(Category.IDENTITY),
+    // Special categories (GDPR art. 9), found by the NER only.
+    TRADE_UNION(Category.HR),
+    RELIGION(Category.IDENTITY),
+    BIOMETRIC(Category.IDENTITY);
 
     private final Category category;
 

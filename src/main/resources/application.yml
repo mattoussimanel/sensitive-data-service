@@ -54,6 +54,10 @@ scoring:
     FR_NIR: 45
     ID_NUMBER: 40
     HEALTH: 40
+    # Special categories (GDPR art. 9), same weight as health: a single one is already MEDIUM.
+    TRADE_UNION: 40
+    RELIGION: 40
+    BIOMETRIC: 40
     IBAN: 35
     CREDIT_CARD: 35
     BIRTH_DATE: 20
