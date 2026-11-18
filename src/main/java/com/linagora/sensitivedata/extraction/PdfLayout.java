@@ -28,12 +28,17 @@ public final class PdfLayout {
 
     public static List<Page> read(final byte[] pdf) throws IOException {
         try (PDDocument document = Loader.loadPDF(pdf)) {
-            final List<Page> pages = new ArrayList<>();
-            for (int number = 1; number <= document.getNumberOfPages(); number++) {
-                pages.add(readPage(document, number));
-            }
-            return pages;
+            return read(document);
         }
+    }
+
+    /** The same for a document that is already open (it stays open). */
+    public static List<Page> read(final PDDocument document) throws IOException {
+        final List<Page> pages = new ArrayList<>();
+        for (int number = 1; number <= document.getNumberOfPages(); number++) {
+            pages.add(readPage(document, number));
+        }
+        return pages;
     }
 
     private static Page readPage(final PDDocument document, final int number) throws IOException {

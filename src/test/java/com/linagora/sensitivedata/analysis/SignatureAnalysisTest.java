@@ -54,6 +54,24 @@ class SignatureAnalysisTest {
     }
 
     @Test
+    void aPictureNextToTheWordSignatureIsAFindingToo() throws Exception {
+        final byte[] pdf = SignedPdf.withLabelAndImage("Signature :", 50, 600, new PDRectangle(50, 520, 150, 50));
+
+        final FileResult result = service.analyze("contract.pdf", pdf, RULES);
+
+        assertEquals(List.of(new FindingDto(EntityType.SIGNATURE, Category.IDENTITY, 1, DetectorName.rules)),
+                result.findings());
+        assertEquals(20, result.score());
+    }
+
+    @Test
+    void aLogoFarFromTheWordIsNotAFinding() throws Exception {
+        final byte[] pdf = SignedPdf.withLabelAndImage("Signature :", 50, 600, new PDRectangle(50, 300, 150, 50));
+
+        assertTrue(service.analyze("contract.pdf", pdf, RULES).findings().isEmpty());
+    }
+
+    @Test
     void anAreaHasNoTextLocationInTheAnswer() throws Exception {
         final FileResult result = service.analyze("contract.pdf", SignedPdf.withSignatureField(BOX, true), RULES);
 

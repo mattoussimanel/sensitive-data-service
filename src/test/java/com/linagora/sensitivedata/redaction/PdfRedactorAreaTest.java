@@ -63,6 +63,19 @@ class PdfRedactorAreaTest {
     }
 
     @Test
+    void aSignaturePictureNextToTheWordIsPaintedOverToo() throws Exception {
+        final byte[] source = SignedPdf.withLabelAndImage("Signature :", 50, 600, new PDRectangle(50, 520, 150, 50));
+        final AreaMatch area = areas(source).get(0);
+        final float centreX = area.x() + area.width() / 2;
+        final float centreY = area.y() + area.height() / 2;
+        assertEquals(0xC8C8C8, pixel(source, centreX, centreY), "the picture is light grey before redaction");
+
+        final byte[] redacted = PdfRedactor.redact(source, List.of(), List.of(area), RedactionStyle.black);
+
+        assertEquals(0x000000, pixel(redacted, centreX, centreY));
+    }
+
+    @Test
     void aPageWithOnlyASignatureIsRasterisedSoItsTextLayerIsGone() throws Exception {
         final byte[] source = SignedPdf.withSignatureField(BOX, true);
         assertTrue(text(source).contains("Contrat"));

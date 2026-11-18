@@ -40,7 +40,9 @@ public class PdfExtractor implements TextExtractor {
                 }
                 pages.add(new PageText(number, text));
             }
-            areas = PdfSignatureFields.read(document);
+            final List<AreaMatch> fields = PdfSignatureFields.read(document);
+            areas = new ArrayList<>(fields);
+            areas.addAll(PdfSignatureImages.read(document, fields));
         } catch (InvalidPasswordException e) {
             throw new UnreadableDocumentException("password protected");
         } catch (IOException | RuntimeException e) {
