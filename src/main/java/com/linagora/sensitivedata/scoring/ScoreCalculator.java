@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import com.linagora.sensitivedata.config.ScoringProperties;
+import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.EntityType;
 import com.linagora.sensitivedata.domain.Level;
 import com.linagora.sensitivedata.domain.Match;
@@ -32,9 +33,18 @@ public class ScoreCalculator {
     }
 
     public ScoreResult compute(final List<Match> matches, final Optional<Level> llmFloor) {
+        return compute(matches, List.of(), llmFloor);
+    }
+
+    /** Text matches and page areas (a signature) count the same way: by type. */
+    public ScoreResult compute(final List<Match> matches, final List<AreaMatch> areas,
+            final Optional<Level> llmFloor) {
         final Map<EntityType, Integer> counts = new EnumMap<>(EntityType.class);
         for (final Match match : matches) {
             counts.merge(match.type(), 1, Integer::sum);
+        }
+        for (final AreaMatch area : areas) {
+            counts.merge(area.type(), 1, Integer::sum);
         }
 
         double total = 0;

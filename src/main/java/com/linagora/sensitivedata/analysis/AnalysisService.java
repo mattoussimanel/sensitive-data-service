@@ -34,6 +34,7 @@ import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.EntityType;
 import com.linagora.sensitivedata.domain.Level;
+import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.Match;
 import com.linagora.sensitivedata.domain.PageText;
 import com.linagora.sensitivedata.extraction.ExtractorRegistry;
@@ -84,8 +85,14 @@ public class AnalysisService {
         executor.shutdownNow();
     }
 
-    /** The result for one file and the matches it was built from (positions only), for redaction. */
-    public record Outcome(FileResult result, List<Match> matches) {
+    /**
+     * The result for one file and what it was built from (positions and areas only), for redaction.
+     */
+    public record Outcome(FileResult result, List<Match> matches, List<AreaMatch> areas) {
+
+        public Outcome(final FileResult result, final List<Match> matches) {
+            this(result, matches, List.of());
+        }
     }
 
     public FileResult analyze(final String filename, final byte[] content, final AnalysisOptions options) {
@@ -95,9 +102,10 @@ public class AnalysisService {
     public Outcome analyzeWithMatches(final String filename, final byte[] content, final AnalysisOptions options) {
         final String name = filename == null ? "" : filename;
         final List<Match> matches = new ArrayList<>();
+        final List<AreaMatch> areas = new ArrayList<>();
         try {
-            final FileResult result = doAnalyze(name, content, options, matches);
-            return new Outcome(result, List.copyOf(matches));
+            final FileResult result = doAnalyze(name, content, options, matches, areas);
+            return new Outcome(result, List.copyOf(matches), List.copyOf(areas));
         } catch (RuntimeException e) {
             // Only the exception class: its message could contain document content.
             LOG.warn("Analysis failed: {}", e.getClass().getSimpleName());
@@ -106,7 +114,7 @@ public class AnalysisService {
     }
 
     private FileResult doAnalyze(final String name, final byte[] content, final AnalysisOptions options,
-            final List<Match> sink) {
+            final List<Match> sink, final List<AreaMatch> areaSink) {
         final long start = System.nanoTime();
         if (content == null || content.length == 0) {
             return FileResult.skipped(name, "empty file");
@@ -175,6 +183,16 @@ public class AnalysisService {
         all.sort(Comparator.comparingInt(Match::page).thenComparingInt(Match::start));
         sink.addAll(all);
 
+        // The areas the extractor found (signed signature fields) belong to the rules: they are
+        // reported only if the rules were asked for and ran to the end.
+        final List<AreaMatch> areas = states.get(DetectorName.rules) == DetectorState.ok
+                ? text.areas().stream()
+                        .filter(area -> options.categories().isEmpty()
+                                || options.categories().contains(area.type().category()))
+                        .toList()
+                : List.of();
+        areaSink.addAll(areas);
+
         // The LLM floor counts only if it concerns a requested category (like the findings do).
         final Optional<Level> floor = assessment
                 .filter(answer -> concerns(answer, options.categories()))
@@ -183,10 +201,11 @@ public class AnalysisService {
         final boolean anyOk = states.containsValue(DetectorState.ok);
         // No reliable level when nothing ran to the end, or when a truncated text had no finding
         // and the LLM did not raise the level (it read excerpts, "LOW" cannot vouch for the rest).
-        final boolean reliable = anyOk && !(truncated && all.isEmpty() && !llmRaises);
-        final ScoreResult score = reliable ? calculator.compute(all, floor) : null;
+        final boolean reliable = anyOk && !(truncated && all.isEmpty() && areas.isEmpty() && !llmRaises);
+        final ScoreResult score = reliable ? calculator.compute(all, areas, floor) : null;
 
         final List<FindingDto> findings = findings(kept);
+        findings.addAll(areaFindings(areas));
         final EnumSet<Category> categories = EnumSet.noneOf(Category.class);
         findings.forEach(finding -> categories.add(finding.category()));
         assessment.ifPresent(answer -> answer.categories().stream()
@@ -306,6 +325,16 @@ public class AnalysisService {
             states.put(detectorName, DetectorState.unavailable);
         }
         durations.put(detectorName, (System.nanoTime() - begin) / 1_000_000);
+    }
+
+    /** One finding per area type, attributed to the rules; the areas have no text location. */
+    private static List<FindingDto> areaFindings(final List<AreaMatch> areas) {
+        final Map<EntityType, Integer> counts = new EnumMap<>(EntityType.class);
+        areas.forEach(area -> counts.merge(area.type(), 1, Integer::sum));
+        final List<FindingDto> findings = new ArrayList<>();
+        counts.forEach((type, count) ->
+                findings.add(new FindingDto(type, type.category(), count, DetectorName.rules)));
+        return findings;
     }
 
     private static List<FindingDto> findings(final Map<DetectorName, List<Match>> byDetector) {

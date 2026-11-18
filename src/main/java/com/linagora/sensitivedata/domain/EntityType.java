@@ -23,7 +23,9 @@ public enum EntityType {
     // Special categories (GDPR art. 9), found by the NER only.
     TRADE_UNION(Category.HR),
     RELIGION(Category.IDENTITY),
-    BIOMETRIC(Category.IDENTITY);
+    BIOMETRIC(Category.IDENTITY),
+    // Found in the layout of a PDF (an area of a page), not in its text.
+    SIGNATURE(Category.IDENTITY);
 
     private final Category category;
 
