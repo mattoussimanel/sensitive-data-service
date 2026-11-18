@@ -125,6 +125,13 @@ What was learned, in the order it happened:
   salary is worse than blacking out an invoice total. The invoice stays `MEDIUM`, with a score of 58
   instead of 38.
 
+**Accents.** The first two sets are written without accents, which real French documents have. A
+third set, `eval/gold_special_accents.json` (44 texts, 30 entities, "délégué", "témoin de Jéhovah",
+"données biométriques"), finds `TRADE_UNION` 8 of 10 (precision 1.00), `RELIGION` 6 of 10 (0.86)
+and `BIOMETRIC` 8 of 10 (0.80), with the same misses as without accents ("syndiqué" without a name,
+"synagogue", "baptisé"). No visible effect of the accents, but 10 entities per type is too small to
+exclude one, and these are still fictitious templates.
+
 **What is still wrong**
 - A union written without a name ("est syndiqué") is not found (3 of 3 missed on the tuning set),
   nor are some religion wordings ("synagogue", "baptisé": 6 of 6 missed on the held-out set), nor

@@ -1,0 +1,522 @@
+[
+ {
+  "id": "trade_union-0",
+  "text": "Chloé Rolland est délégué syndical UNSA.",
+  "spans": [
+   [
+    "PERSON",
+    "Chloé Rolland"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-1",
+  "text": "Noémie Barbier est délégué syndical CFTC.",
+  "spans": [
+   [
+    "PERSON",
+    "Noémie Barbier"
+   ],
+   [
+    "TRADE_UNION",
+    "CFTC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-2",
+  "text": "Élodie Wagner, adhérente à la CFDT depuis 2015.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Wagner"
+   ],
+   [
+    "TRADE_UNION",
+    "CFDT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-3",
+  "text": "Frédéric Pasquier, adhérente à la SUD depuis 2015.",
+  "spans": [
+   [
+    "PERSON",
+    "Frédéric Pasquier"
+   ],
+   [
+    "TRADE_UNION",
+    "SUD"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-4",
+  "text": "Au comité social, Noémie Urbain représente le syndicat CGT.",
+  "spans": [
+   [
+    "PERSON",
+    "Noémie Urbain"
+   ],
+   [
+    "TRADE_UNION",
+    "CGT"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-5",
+  "text": "Au comité social, Frédéric Thomas représente le syndicat CFTC.",
+  "spans": [
+   [
+    "PERSON",
+    "Frédéric Thomas"
+   ],
+   [
+    "TRADE_UNION",
+    "CFTC"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-6",
+  "text": "Zoé Schmitt est syndiqué.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoé Schmitt"
+   ],
+   [
+    "TRADE_UNION",
+    "syndiqué"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-7",
+  "text": "Océane Boyer est syndiqué.",
+  "spans": [
+   [
+    "PERSON",
+    "Océane Boyer"
+   ],
+   [
+    "TRADE_UNION",
+    "syndiqué"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-8",
+  "text": "Fiche salarié : Noémie Guerin, membre du syndicat UNSA.",
+  "spans": [
+   [
+    "PERSON",
+    "Noémie Guerin"
+   ],
+   [
+    "TRADE_UNION",
+    "UNSA"
+   ]
+  ]
+ },
+ {
+  "id": "trade_union-9",
+  "text": "Fiche salarié : Anaïs Quere, membre du syndicat CGT.",
+  "spans": [
+   [
+    "PERSON",
+    "Anaïs Quere"
+   ],
+   [
+    "TRADE_UNION",
+    "CGT"
+   ]
+  ]
+ },
+ {
+  "id": "religion-10",
+  "text": "Zoé Guerin est de confession catholique.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoé Guerin"
+   ],
+   [
+    "RELIGION",
+    "catholique"
+   ]
+  ]
+ },
+ {
+  "id": "religion-11",
+  "text": "Élodie Noel est de confession juive.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Noel"
+   ],
+   [
+    "RELIGION",
+    "juive"
+   ]
+  ]
+ },
+ {
+  "id": "religion-12",
+  "text": "Anaïs Andre s'est converti à l'islam l'an dernier.",
+  "spans": [
+   [
+    "PERSON",
+    "Anaïs Andre"
+   ],
+   [
+    "RELIGION",
+    "islam"
+   ]
+  ]
+ },
+ {
+  "id": "religion-13",
+  "text": "Élodie Weber s'est converti à l'islam l'an dernier.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Weber"
+   ],
+   [
+    "RELIGION",
+    "islam"
+   ]
+  ]
+ },
+ {
+  "id": "religion-14",
+  "text": "Rémi Zimmer est témoin de Jéhovah.",
+  "spans": [
+   [
+    "PERSON",
+    "Rémi Zimmer"
+   ],
+   [
+    "RELIGION",
+    "Jéhovah"
+   ]
+  ]
+ },
+ {
+  "id": "religion-15",
+  "text": "Médéric Tessier est témoin de Jéhovah.",
+  "spans": [
+   [
+    "PERSON",
+    "Médéric Tessier"
+   ],
+   [
+    "RELIGION",
+    "Jéhovah"
+   ]
+  ]
+ },
+ {
+  "id": "religion-16",
+  "text": "Raphaël Zimmer fréquente la synagogue chaque samedi.",
+  "spans": [
+   [
+    "PERSON",
+    "Raphaël Zimmer"
+   ],
+   [
+    "RELIGION",
+    "synagogue"
+   ]
+  ]
+ },
+ {
+  "id": "religion-17",
+  "text": "Noémie Wagner fréquente la synagogue chaque samedi.",
+  "spans": [
+   [
+    "PERSON",
+    "Noémie Wagner"
+   ],
+   [
+    "RELIGION",
+    "synagogue"
+   ]
+  ]
+ },
+ {
+  "id": "religion-18",
+  "text": "Élodie Zimmer a été baptisé à l'âge de huit ans.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Zimmer"
+   ],
+   [
+    "RELIGION",
+    "baptisé"
+   ]
+  ]
+ },
+ {
+  "id": "religion-19",
+  "text": "Zoé Perrot a été baptisé à l'âge de huit ans.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoé Perrot"
+   ],
+   [
+    "RELIGION",
+    "baptisé"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-20",
+  "text": "Le pointage de Cécile Renard se fait par empreinte digitale.",
+  "spans": [
+   [
+    "PERSON",
+    "Cécile Renard"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte digitale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-21",
+  "text": "Le pointage de Anaïs Etienne se fait par empreinte digitale.",
+  "spans": [
+   [
+    "PERSON",
+    "Anaïs Etienne"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte digitale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-22",
+  "text": "Gaëlle Weber a enregistré son visage pour la reconnaissance faciale.",
+  "spans": [
+   [
+    "PERSON",
+    "Gaëlle Weber"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance faciale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-23",
+  "text": "Hélène Vasseur a enregistré son visage pour la reconnaissance faciale.",
+  "spans": [
+   [
+    "PERSON",
+    "Hélène Vasseur"
+   ],
+   [
+    "BIOMETRIC",
+    "reconnaissance faciale"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-24",
+  "text": "Le dossier de Frédéric Fleury contient des données biométriques.",
+  "spans": [
+   [
+    "PERSON",
+    "Frédéric Fleury"
+   ],
+   [
+    "BIOMETRIC",
+    "données biométriques"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-25",
+  "text": "Le dossier de Élodie Humbert contient des données biométriques.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Humbert"
+   ],
+   [
+    "BIOMETRIC",
+    "données biométriques"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-26",
+  "text": "Le contrôle d'accès de Élodie Imbert se fait par scan de l'iris.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Imbert"
+   ],
+   [
+    "BIOMETRIC",
+    "scan de l'iris"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-27",
+  "text": "Le contrôle d'accès de Gaëlle Quere se fait par scan de l'iris.",
+  "spans": [
+   [
+    "PERSON",
+    "Gaëlle Quere"
+   ],
+   [
+    "BIOMETRIC",
+    "scan de l'iris"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-28",
+  "text": "Léa Vasseur s'identifie avec son empreinte rétinienne chaque matin.",
+  "spans": [
+   [
+    "PERSON",
+    "Léa Vasseur"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte rétinienne"
+   ]
+  ]
+ },
+ {
+  "id": "biometric-29",
+  "text": "Hélène Ollivier s'identifie avec son empreinte rétinienne chaque matin.",
+  "spans": [
+   [
+    "PERSON",
+    "Hélène Ollivier"
+   ],
+   [
+    "BIOMETRIC",
+    "empreinte rétinienne"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-30",
+  "text": "Le syndicat d'initiative de Lyon ouvre à 9 h.",
+  "spans": []
+ },
+ {
+  "id": "harmless-31",
+  "text": "L'église Saint-Pierre date du douzième siècle.",
+  "spans": []
+ },
+ {
+  "id": "harmless-32",
+  "text": "Notre empreinte carbone a baissé de 12 % cette année.",
+  "spans": []
+ },
+ {
+  "id": "harmless-33",
+  "text": "La reconnaissance de dette est signée par les deux parties.",
+  "spans": []
+ },
+ {
+  "id": "harmless-34",
+  "text": "Fournitures Exemple SARL a livré 40 cartons à Atelier Exemple SAS.",
+  "spans": []
+ },
+ {
+  "id": "harmless-35",
+  "text": "Le bureau d'études de l'entreprise Éléa SAS est fermé le vendredi.",
+  "spans": []
+ },
+ {
+  "id": "harmless-36",
+  "text": "Le comité d'entreprise a voté le budget de formation.",
+  "spans": []
+ },
+ {
+  "id": "harmless-37",
+  "text": "La mosquée de la ville est un monument classé, ouvert aux visiteurs.",
+  "spans": []
+ },
+ {
+  "id": "harmless-person-38",
+  "text": "Zoé Bonnet: Le syndicat d'initiative de Lyon ouvre à 9 h.",
+  "spans": [
+   [
+    "PERSON",
+    "Zoé Bonnet"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-39",
+  "text": "Frédéric Klein: L'église Saint-Pierre date du douzième siècle.",
+  "spans": [
+   [
+    "PERSON",
+    "Frédéric Klein"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-40",
+  "text": "Jérôme Lemaire: Notre empreinte carbone a baissé de 12 % cette année.",
+  "spans": [
+   [
+    "PERSON",
+    "Jérôme Lemaire"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-41",
+  "text": "Rémi Klein: La reconnaissance de dette est signée par les deux parties.",
+  "spans": [
+   [
+    "PERSON",
+    "Rémi Klein"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-42",
+  "text": "Élodie Lacroix: Fournitures Exemple SARL a livré 40 cartons à Atelier Exemple SAS.",
+  "spans": [
+   [
+    "PERSON",
+    "Élodie Lacroix"
+   ]
+  ]
+ },
+ {
+  "id": "harmless-person-43",
+  "text": "Cécile Klein: Le bureau d'études de l'entreprise Éléa SAS est fermé le vendredi.",
+  "spans": [
+   [
+    "PERSON",
+    "Cécile Klein"
+   ]
+  ]
+ }
+]

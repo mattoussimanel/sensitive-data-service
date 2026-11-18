@@ -92,7 +92,7 @@ jobs:
       - name: Install test dependencies
         run: pip install -r ner-service/requirements.txt httpx pytest
       - name: Test
-        run: python -m pytest -q ner-service/test_app.py
+        run: python -m pytest -q ner-service/test_app.py ner-service/test_gliner_engine.py
 
   docker:
     name: Docker image and vulnerability scan

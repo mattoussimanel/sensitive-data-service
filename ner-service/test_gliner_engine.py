@@ -1,0 +1,89 @@
+"""Tests of the filtering done by GlinerEngine, with a fake model: the real model is not loaded, so
+these tests are fast and run in the CI. They check OUR code (minimum score per label, mapping of the
+label descriptions, offsets), not the quality of the detection: that is measured by eval/benchmark.py.
+"""
+import gliner_engine
+from gliner_engine import DESCRIPTIONS, MIN_SCORE, THRESHOLD, WINDOW, GlinerEngine
+
+UNION = "syndicat ouvrier (CGT, CFDT, FO)"
+RELIGION = "religion"
+SALARY = "salaire ou rémunération"
+
+
+class FakeModel:
+    """Answers the same entities for every window and remembers the labels it was asked for."""
+
+    def __init__(self, entities):
+        self.entities = entities
+        self.asked = []
+
+    def predict_entities(self, window, labels, threshold):
+        self.asked.append((list(labels), threshold))
+        return [dict(e) for e in self.entities]
+
+
+def engine_with(entities):
+    engine = GlinerEngine.__new__(GlinerEngine)  # no model download
+    engine._model = FakeModel(entities)
+    return engine
+
+
+def entity(description, start, end, score):
+    return {"label": description, "start": start, "end": end, "score": score}
+
+
+def test_a_union_below_its_minimum_score_is_dropped():
+    # "Atelier Exemple SAS" was tagged as a union at 0.59 on the fictitious invoice.
+    found = engine_with([entity(UNION, 0, 19, 0.59)]).extract("Atelier Exemple SAS")
+
+    assert found == []
+
+
+def test_a_union_at_or_above_its_minimum_score_is_kept():
+    assert MIN_SCORE["TRADE_UNION"] == 0.65
+    found = engine_with([entity(UNION, 0, 4, 0.65), entity(UNION, 10, 14, 0.97)]).extract("CFDT ...... CGT.")
+
+    assert [(e["label"], e["start"], e["end"]) for e in found] == [("TRADE_UNION", 0, 4), ("TRADE_UNION", 10, 14)]
+
+
+def test_other_labels_use_the_general_threshold():
+    kept = engine_with([entity(RELIGION, 0, 10, THRESHOLD)]).extract("catholique")
+    dropped = engine_with([entity(RELIGION, 0, 10, THRESHOLD - 0.01)]).extract("catholique")
+
+    assert [e["label"] for e in kept] == ["RELIGION"]
+    assert dropped == []
+
+
+def test_salary_has_no_special_minimum():
+    # 0.40 would drop two real salaries of the fictitious sets: see the README.
+    assert "SALARY" not in MIN_SCORE
+    assert len(engine_with([entity(SALARY, 0, 10, 0.37)]).extract("576,00 EUR")) == 1
+
+
+def test_an_unknown_description_is_ignored():
+    assert engine_with([entity("something else", 0, 3, 0.99)]).extract("abc") == []
+
+
+def test_every_description_maps_to_a_known_label():
+    from engines import LABELS
+
+    assert set(DESCRIPTIONS.values()) <= set(LABELS)
+    assert {"TRADE_UNION", "RELIGION", "BIOMETRIC"} <= set(DESCRIPTIONS.values())
+
+
+def test_the_model_is_asked_for_every_description_with_the_general_threshold():
+    engine = engine_with([])
+
+    engine.extract("texte")
+
+    assert engine._model.asked == [(list(DESCRIPTIONS), THRESHOLD)]
+
+
+def test_positions_of_a_later_window_are_shifted():
+    text = "x" * (WINDOW + 100)
+    found = engine_with([entity(RELIGION, 5, 9, 0.9)]).extract(text)
+
+    # The same answer in every window: one position per window, the second one shifted.
+    starts = sorted(e["start"] for e in found)
+    assert starts[0] == 5
+    assert starts[1] == WINDOW - gliner_engine.OVERLAP + 5
