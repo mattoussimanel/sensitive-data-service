@@ -30,7 +30,8 @@ import com.linagora.sensitivedata.domain.PageText;
 
 /**
  * Finds names, addresses, birth dates, salaries, health terms, identity numbers, trade union
- * membership, religion and biometric data by asking the NER container. The text is sent in overlapping chunks; the container answers positions only.
+ * membership, religion and biometric data by asking the NER container. The text is sent in
+ * overlapping chunks; the container answers positions only.
  * Nothing about the text or the entities is logged: on failure only the kind of failure is.
  */
 @Component
