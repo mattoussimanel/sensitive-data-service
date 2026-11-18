@@ -1,0 +1,9 @@
+{
+  "file": "access-log.txt",
+  "status": "analyzed",
+  "minimum_level": "MEDIUM",
+  "maximum_level": "MEDIUM",
+  "required_findings": ["LICENSE_PLATE", "IP_ADDRESS", "ONLINE_ID"],
+  "values_never_returned": ["AB-123-CD", "203.0.113.45", "invite-0042"],
+  "note": "A vehicle plate, an IP address and an account identifier: 15 + 10 + 10 = 35, MEDIUM, from the rules alone. The wording avoids two false detections of the NER (see TestSetGenerator)."
+}
