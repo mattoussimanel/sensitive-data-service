@@ -142,12 +142,14 @@ exclude one, and these are still fictitious templates.
 - **The new labels cost a little on the old types** (they compete with the other labels): 220 of 282
   found instead of 223 on `gold.json` (two addresses and a birth date), 192 of 254 instead of 193 on
   `gold_unseen.json`.
-- **A false detection weighs a lot**: each of the three types has a weight of 40 in the Java service,
-  so a harmless text with two of them (a union and a fingerprint) already scores `HIGH`.
+- **A false detection weighs a lot**: `TRADE_UNION` and `RELIGION` have a weight of 40 in the Java
+  service, so one false detection already scores `MEDIUM`. `BIOMETRIC` has 25 because it is the
+  least reliable (12 of 18, 6 of 15, and "empreinte carbone"): one detection alone stays `LOW`, which
+  also means a single true mention of a fingerprint, with no name beside it, is not flagged.
 - Sets of 45 to 48 entities are small and written by one person from templates: each figure moves by
   several points with one sentence.
 - The Java service maps these labels to the types `TRADE_UNION`, `RELIGION` and `BIOMETRIC`
-  (weight 40 each), so a document that states one of them scores at least `MEDIUM`.
+  (weight 40, 40 and 25): a document that states a union or a religion scores at least `MEDIUM`.
 
 **Choice: GLiNER**, because it covers all six types and the specification needs more than names.
 **Its limit is speed:** at about 1.7 s per 1,000 characters (CSV, 8 cores), a document of roughly
