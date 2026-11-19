@@ -19,6 +19,15 @@ before the first request is accepted (27 s measured on 8 cores). Until then the 
 what the health check of `docker-compose.yml` waits for before starting the service. A model that
 cannot be loaded stops the container (exit code 3) instead of failing request after request.
 
+**Logs** (`docker compose logs ner-service`): one line at the start, `model ready ms=25251` (the
+model took 25 s here), then one line per request, for example `entities=6 chars=292 ms=651`. They
+hold **numbers only**, never the text of a request nor of an entity: the tests fix the exact format
+(`entities=<n> chars=<n> ms=<n>`). Until this was fixed the logger had no level of its own, it
+inherited the root level (WARNING) and none of these lines was ever shown, although this README
+said so. Each request is also preceded by two uvicorn warnings ("Unsupported upgrade request", "No
+supported WebSocket library"): they come from the Java HTTP client asking for an HTTP/2 upgrade and
+are harmless, but they are noise.
+
 ## Dependencies and their security
 
 The CI scans the Python dependencies with Trivy (`requirements*.txt`) and fails on a HIGH or CRITICAL
