@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 
 import pytest
 
@@ -88,6 +89,34 @@ def test_empty_text_gives_no_entity():
 def test_a_body_without_text_is_refused():
     assert client.post("/entities", json={"text": 12}).status_code == 422
     assert client.post("/entities", json={}).status_code == 422
+
+
+def test_the_ner_logger_shows_its_counts_and_timings():
+    # The logger had no level and no handler of its own: it inherited the root level (WARNING), so every
+    # log.info was dropped and the container showed none of the counts and timings its README promises.
+    assert logging.getLogger("ner").isEnabledFor(logging.INFO)
+    assert ner.log.handlers, "a handler of its own: under uvicorn the root logger has none"
+
+
+def test_a_request_logs_only_numbers(caplog):
+    with caplog.at_level(logging.INFO, logger="ner"):
+        client.post("/entities", json={"text": TEXT})
+
+    lines = [record.getMessage() for record in caplog.records if record.name == "ner"]
+    assert len(lines) == 1
+    assert re.fullmatch(r"entities=\d+ chars=\d+ ms=\d+", lines[0]), lines[0]
+
+
+def test_the_start_logs_only_a_duration(monkeypatch, caplog):
+    monkeypatch.setattr(ner, "_engine", None)
+
+    with caplog.at_level(logging.INFO, logger="ner"):
+        with TestClient(app):
+            pass
+
+    lines = [record.getMessage() for record in caplog.records if record.name == "ner"]
+    assert len(lines) == 1
+    assert re.fullmatch(r"model ready ms=\d+", lines[0]), lines[0]
 
 
 def test_logs_never_contain_the_text_or_the_entities(caplog):

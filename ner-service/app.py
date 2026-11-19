@@ -13,6 +13,14 @@ from pydantic import BaseModel
 from engines import LABELS, load_engine
 
 log = logging.getLogger("ner")
+# Under uvicorn the root logger has no handler and keeps its WARNING level, and uvicorn only
+# configures its own loggers: without this, every log.info below was dropped and the container
+# showed none of the counts and timings this module promises. The lines hold numbers only.
+if not log.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+    log.addHandler(_handler)
+log.setLevel(logging.INFO)
 
 _engine = None
 
