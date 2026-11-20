@@ -13,4 +13,6 @@ WORKDIR /app
 COPY --from=build /build/target/sensitive-data-service-*.jar /app/app.jar
 USER sds
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+# The heap follows the memory given to the container (3/4 of it): uploads stay in memory, and measured with four
+# simultaneous uploads of 45 MB, 768 MB of heap was not enough and 1 GB was (see the README).
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

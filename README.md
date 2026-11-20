@@ -408,10 +408,14 @@ so (`complete`, `detectors`, `reason_code`).
   `ner-service/README.md`); a GPU or a smaller multilingual model is not done.
 - **Concurrent requests and memory.** At most **4** document requests are taken at the same time
   (`LOAD_MAX_CONCURRENT_REQUESTS`); the next one gets a 503 and a `Retry-After`. 4 is a starting value,
-  **not tuned**. Uploads stay in memory, and no memory limit is set in `docker-compose.yml`: measured with
-  a heap of 512 MB, **three of four simultaneous 45 MB uploads failed** (HTTP 500); with 2 GB all four
-  worked; the threshold in between is not measured. Give the service enough memory for four uploads of the
-  size you accept (roughly 1 GB per simultaneous upload of 50 MB is a safe start), or lower the limit.
+  **not tuned for your machine**. Uploads stay in memory, so the heap must hold the uploads in progress
+  several times over. Measured with four simultaneous uploads of 45 MB (the worst case of the defaults):
+  **512 MB of heap: three of four failed** (HTTP 500, "Unexpected error"); **768 MB: two of four failed**;
+  **1 GB: all four worked**; 2 GB: all four worked. So about **five times the size of the uploads in
+  flight**. The Docker image now takes 3/4 of the memory of the container as heap
+  (`-XX:MaxRAMPercentage=75`) and `docker-compose.yml` gives the service 2 GB (1.5 GB of heap, a margin over
+  the 1 GB measured). If you lower `mem_limit`, lower `LOAD_MAX_CONCURRENT_REQUESTS` or `LIMITS_MAX_FILE_MB`
+  with it. A request that runs out of memory is an HTTP 500, not a 503: the limit of 4 is what prevents it.
 - **English documents.** The specification promises French and English. Measured on **three** English
   documents (a small sample): the NER finds the names, addresses, birth date, salary, health, union,
   religion and fingerprint with its French labels, and the rules now know English birth dates ("date of

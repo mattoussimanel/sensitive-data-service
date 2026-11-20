@@ -8,8 +8,8 @@ info:
 
     Absolute rule: no detected value in any response, only type, category, count and position.
 
-    Items marked PROPOSAL are additions to the original brief, to be validated with the
-    architect.
+    Items marked PROPOSAL are additions to the original brief, decided by the project owner
+    (see decisions.md).
   license:
     name: AGPL-3.0-or-later
     url: https://www.gnu.org/licenses/agpl-3.0.html

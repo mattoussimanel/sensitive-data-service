@@ -258,7 +258,7 @@ real models.
 
 | # | Step | Verifiable output |
 |---|---|---|
-| 0 | Specification, design and OpenAPI validated | Contract approved by Walid |
+| 0 | Specification, design and OpenAPI validated | Contract approved by the project owner |
 | 1 | Spring Boot skeleton, `/health`, `/categories`, Docker | Service starts in a container |
 | 2 | Fictitious test set and expected JSON | 11 documents |
 | 3 | Text extraction with positions (TXT, CSV, PDF, DOCX) | Tests per format |
