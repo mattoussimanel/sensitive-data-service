@@ -7,8 +7,9 @@ import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.Match;
 
 /**
- * A detection engine. The rules, the NER and the LLM all implement this interface so they can be
- * added without changing the code that calls them.
+ * A detection engine that finds positions in the text: the rules and the NER implement this interface so they
+ * can be added without changing the code that calls them. The LLM does not: it gives one level and categories,
+ * no position, so {@code LlmDetector} is a separate class that {@code AnalysisService} calls on its own.
  */
 public interface Detector {
 
