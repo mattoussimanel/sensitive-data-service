@@ -122,7 +122,9 @@ class TestSetLlmAcceptanceTest {
         });
         final HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        return rest.postForEntity("/v1/analyze", new HttpEntity<>(body, headers), String.class).getBody();
+        // The NER is not configured in this test: ask only for the detectors it exercises (decision D1).
+        return rest.postForEntity("/v1/analyze?detectors=rules,llm", new HttpEntity<>(body, headers), String.class)
+                .getBody();
     }
 
     private static JsonNode expected(final String name) throws IOException {

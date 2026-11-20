@@ -121,14 +121,19 @@ class TestSetNerAcceptanceTest {
     }
 
     @Test
-    void whenTheNerIsDownTheResponseSaysSoAndTheRulesLevelRemains() throws Exception {
+    void whenTheNerIsDownTheResponseSaysSoAndHasNoLevelButKeepsTheFindingsOfTheRules() throws Exception {
         doReturn(true).when(ner).isAvailable();
         doThrow(DetectorUnavailableException.timeout()).when(ner).detect(any());
 
         final JsonNode result = analyze("customer-export.csv");
 
         assertEquals("timeout", result.get("detectors").get("ner").asText());
-        assertEquals("MEDIUM", result.get("level").asText());
+        // Decision D1: a requested detector that did not finish leaves no level and no score (the rules alone
+        // had given MEDIUM), the file is not complete, and what the rules found stays visible.
+        assertFalse(result.has("level"));
+        assertFalse(result.has("score"));
+        assertFalse(result.get("complete").asBoolean());
+        assertTrue(result.get("findings").toString().contains("EMAIL"));
     }
 
     /** One PERSON match on the first word of every line after the header, like a model would. */

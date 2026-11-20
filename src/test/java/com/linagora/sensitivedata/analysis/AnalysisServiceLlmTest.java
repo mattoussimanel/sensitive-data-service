@@ -147,6 +147,8 @@ class AnalysisServiceLlmTest {
 
         assertEquals(DetectorState.unavailable, result.detectors().get(DetectorName.llm));
         assertEquals(Level.MEDIUM, result.level());
+        // D1: an LLM failure keeps the level (it only raises it) but the file is not complete.
+        assertFalse(result.complete());
         assertEquals("Rules-only analysis", result.summary());
     }
 
@@ -171,8 +173,11 @@ class AnalysisServiceLlmTest {
     void notConfiguredIsUnavailableAndNotRequestedIsSkipped() {
         final AnalysisService service = service(StubLlm.notConfigured(), 1_000_000, 60);
 
-        assertEquals(DetectorState.unavailable,
-                analyze(service, IBAN_TEXT).detectors().get(DetectorName.llm));
+        final FileResult notConfigured = analyze(service, IBAN_TEXT);
+        assertEquals(DetectorState.unavailable, notConfigured.detectors().get(DetectorName.llm));
+        // O4: a gateway that is not configured is a deployment choice, not a failure: still complete.
+        assertTrue(notConfigured.complete());
+        assertEquals(Level.MEDIUM, notConfigured.level());
 
         final AnalysisOptions rulesOnly = new AnalysisOptions(Set.of(DetectorName.rules), null, true);
         final FileResult result = analyze(service, IBAN_TEXT, rulesOnly);
@@ -180,12 +185,20 @@ class AnalysisServiceLlmTest {
         assertTrue(result.detectorsNotRun().contains(DetectorName.llm));
     }
 
+    /**
+     * O5: the specification (5) and the design (4.3) say a truncated text is analysed by the rules only. The LLM
+     * is not run (it used to read excerpts and could raise the level), so fewer excerpts leave for the gateway.
+     */
     @Test
-    void truncatedTextWithoutFindingGetsHighFromTheLlm() {
+    void theLlmIsNotRunOnATruncatedText() {
         final FileResult result = analyze(service(StubLlm.answering(Level.HIGH), 20, 60), NO_PATTERN_TEXT);
 
         assertTrue(result.truncated());
-        assertEquals(Level.HIGH, result.level());
+        assertEquals(DetectorState.skipped, result.detectors().get(DetectorName.llm));
+        assertTrue(result.detectorsNotRun().contains(DetectorName.llm));
+        assertNull(result.level());
+        assertNull(result.score());
+        assertFalse(result.complete());
     }
 
     @Test

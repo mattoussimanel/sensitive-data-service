@@ -127,7 +127,9 @@ class TestSetAcceptanceTest {
         });
         final HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        return rest.postForEntity("/v1/analyze", new HttpEntity<>(body, headers), String.class);
+        // The expectations of this test set are those of the rules alone: the NER and the LLM are not configured
+        // here, and a requested detector that did not run leaves no level (decision D1).
+        return rest.postForEntity("/v1/analyze?detectors=rules", new HttpEntity<>(body, headers), String.class);
     }
 
     private static byte[] read(final String path) throws IOException {

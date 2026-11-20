@@ -146,8 +146,8 @@ public class AnalysisService {
         Optional<LlmAssessment> assessment = Optional.empty();
         for (final DetectorName detectorName : DetectorName.values()) {
             if (detectorName == DetectorName.llm) {
-                // The LLM reads short excerpts only, so it also runs on a truncated text.
-                assessment = runLlm(text, options, states, durations);
+                // A truncated text is analysed by the rules only (specification 5, design 4.3).
+                assessment = runLlm(text, options, truncated, states, durations);
                 continue;
             }
             final Detector detector = detectors.get(detectorName);
@@ -197,11 +197,15 @@ public class AnalysisService {
         final Optional<Level> floor = assessment
                 .filter(answer -> concerns(answer, options.categories()))
                 .map(LlmAssessment::level);
-        final boolean llmRaises = floor.map(level -> level != Level.LOW).orElse(false);
         final boolean anyOk = states.containsValue(DetectorState.ok);
-        // No reliable level when nothing ran to the end, or when a truncated text had no finding
-        // and the LLM did not raise the level (it read excerpts, "LOW" cannot vouch for the rest).
-        final boolean reliable = anyOk && !(truncated && all.isEmpty() && areas.isEmpty() && !llmRaises);
+        // A requested rules or NER detector that did not run to the end leaves no level: what it would have
+        // found is missing, so a low score could be a lack of data (specification 3.5 and 6.2). A truncated
+        // text without any finding has none either: "LOW" cannot vouch for the part nobody analysed.
+        final boolean coreFinished = !unfinished(DetectorName.rules, options, states)
+                && !unfinished(DetectorName.ner, options, states);
+        final boolean reliable = anyOk && coreFinished && !(truncated && all.isEmpty() && areas.isEmpty());
+        // The LLM only raises a level, so its failure keeps the level, but the file is then not complete.
+        final boolean complete = coreFinished && !unfinished(DetectorName.llm, options, states);
         final ScoreResult score = reliable ? calculator.compute(all, areas, floor) : null;
 
         final List<FindingDto> findings = findings(kept);
@@ -227,7 +231,24 @@ public class AnalysisService {
 
         return new FileResult(name, FileResult.Status.analyzed, null,
                 score == null ? null : score.score(), score == null ? null : score.level(),
-                List.copyOf(categories), summary(states), findings, locations, states, notRun, truncated, timings);
+                List.copyOf(categories), summary(states), findings, locations, states, notRun, truncated, complete,
+                timings);
+    }
+
+    /**
+     * True when the caller asked for this detector, the service has it, and it did not run to the end. A
+     * detector the service does not have cannot be asked for. An LLM that is not configured does not count: a
+     * missing gateway is a deployment choice (specification 6.1, "score without LLM"), not a failure.
+     */
+    private boolean unfinished(final DetectorName detectorName, final AnalysisOptions options,
+            final Map<DetectorName, DetectorState> states) {
+        if (!options.detectors().contains(detectorName)) {
+            return false;
+        }
+        if (detectorName == DetectorName.llm ? !llm.isConfigured() : !detectors.containsKey(detectorName)) {
+            return false;
+        }
+        return states.get(detectorName) != DetectorState.ok;
     }
 
     /** A detector can run if it exists, and for the LLM if its address and key are set. */
@@ -264,13 +285,19 @@ public class AnalysisService {
     }
 
     private Optional<LlmAssessment> runLlm(final DocumentText text, final AnalysisOptions options,
-            final Map<DetectorName, DetectorState> states, final Map<DetectorName, Long> durations) {
+            final boolean truncated, final Map<DetectorName, DetectorState> states,
+            final Map<DetectorName, Long> durations) {
         if (!options.detectors().contains(DetectorName.llm)) {
             states.put(DetectorName.llm, DetectorState.skipped);
             return Optional.empty();
         }
         if (!llm.isConfigured()) {
             states.put(DetectorName.llm, DetectorState.unavailable);
+            return Optional.empty();
+        }
+        if (truncated) {
+            // Configured and asked for, but not run: the specification analyses a truncated text with the rules only.
+            states.put(DetectorName.llm, DetectorState.skipped);
             return Optional.empty();
         }
         final long begin = System.nanoTime();
