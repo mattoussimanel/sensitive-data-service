@@ -55,7 +55,7 @@ class TestSetNerAcceptanceTest {
     @Test
     void theCustomerExportReachesHighWhenTheNerFindsTheNames() throws Exception {
         doReturn(true).when(ner).isAvailable();
-        doAnswer(invocation -> firstWordOfEachLine(invocation.getArgument(0))).when(ner).detect(any());
+        doAnswer(invocation -> firstWordOfEachLine(invocation.getArgument(0))).when(ner).detect(any(), any());
 
         final JsonNode result = analyze("customer-export.csv");
 
@@ -72,7 +72,7 @@ class TestSetNerAcceptanceTest {
             return List.of(span(EntityType.PERSON, text, "Camille Moreau"),
                     span(EntityType.ADDRESS, text, "12 rue des Lilas, 75011 Paris"),
                     span(EntityType.SALARY, text, "3 200,00 EUR"));
-        }).when(ner).detect(any());
+        }).when(ner).detect(any(), any());
 
         final String raw = upload("payslip.pdf");
         final JsonNode result = MAPPER.readTree(raw).get("results").get(0);
@@ -92,7 +92,7 @@ class TestSetNerAcceptanceTest {
                     span(EntityType.BIRTH_DATE, text, "02/09/1991"),
                     span(EntityType.ID_NUMBER, text, "22AB12345"),
                     span(EntityType.ADDRESS, text, "5 rue Victor Hugo, 44000 Nantes"));
-        }).when(ner).detect(any());
+        }).when(ner).detect(any(), any());
 
         final String raw = upload("id-copy.pdf");
         final JsonNode result = MAPPER.readTree(raw).get("results").get(0);
@@ -113,7 +113,7 @@ class TestSetNerAcceptanceTest {
             return List.of(span(EntityType.PERSON, text, "Sofia Laurent"),
                     span(EntityType.ADDRESS, text, "8 avenue des Tilleuls"),
                     span(EntityType.ADDRESS, text, "69003 Lyon"));
-        }).when(ner).detect(any());
+        }).when(ner).detect(any(), any());
 
         final JsonNode result = analyze("customer-letter.docx");
 
@@ -123,7 +123,7 @@ class TestSetNerAcceptanceTest {
     @Test
     void whenTheNerIsDownTheResponseSaysSoAndHasNoLevelButKeepsTheFindingsOfTheRules() throws Exception {
         doReturn(true).when(ner).isAvailable();
-        doThrow(DetectorUnavailableException.timeout()).when(ner).detect(any());
+        doThrow(DetectorUnavailableException.timeout()).when(ner).detect(any(), any());
 
         final JsonNode result = analyze("customer-export.csv");
 

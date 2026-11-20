@@ -41,6 +41,7 @@ class NerDetectorTest {
     private int status;
     private String fixedAnswer; // null = the fake container finds NAME itself
     private long delayMillis;
+    private int delayAfterCalls; // the first calls are answered at once, the next ones after delayMillis
     private ListAppender<ILoggingEvent> logs;
 
     @BeforeEach
@@ -48,12 +49,15 @@ class NerDetectorTest {
         status = 200;
         fixedAnswer = null;
         delayMillis = 0;
-        container = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        delayAfterCalls = 0;
+        container =HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         container.createContext("/entities", exchange -> {
             final String text = mapper.readTree(exchange.getRequestBody()).get("text").asText();
             receivedTexts.add(text);
             try {
-                Thread.sleep(delayMillis);
+                if (receivedTexts.size() > delayAfterCalls) {
+                    Thread.sleep(delayMillis);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -206,6 +210,47 @@ class NerDetectorTest {
                 () -> detector(1).detect(pages("text")));
 
         assertTrue(e.isTimeout());
+    }
+
+    /**
+     * D4, specification 5 ("partial response flagged"): the chunks that were answered before the container
+     * failed or timed out are not lost, they are in the list the caller gave.
+     */
+    @Test
+    void whatTheFirstChunksFoundIsKeptWhenALaterChunkTimesOut() {
+        delayAfterCalls = 1;
+        delayMillis = 3000;
+        final String text = "mot ".repeat(990) + NAME + " " + "mot ".repeat(2500);
+        final List<Match> found = new CopyOnWriteArrayList<>();
+
+        final DetectorUnavailableException e = assertThrows(DetectorUnavailableException.class,
+                () -> detector(1).detect(pages(text), found));
+
+        assertTrue(e.isTimeout());
+        assertFalse(found.isEmpty(), "the name of the first chunk is kept");
+        assertTrue(found.stream().allMatch(match -> match.type() == EntityType.PERSON));
+    }
+
+    @Test
+    void theListOfPartialMatchesIsMergedLikeTheFinalResult() {
+        final Match first = new Match(EntityType.PERSON, 1, 10, 20, 0.9);
+        final Match overlapping = new Match(EntityType.PERSON, 1, 15, 25, 0.8);
+        final Match other = new Match(EntityType.ADDRESS, 1, 10, 20, 0.9);
+
+        final List<Match> cleaned = detector(5).clean(List.of(first, overlapping, other));
+
+        assertEquals(2, cleaned.size(), "the two overlapping names are one match: " + cleaned);
+    }
+
+    @Test
+    void theFinalResultIsTheSameWithOrWithoutTheListOfPartialMatches() {
+        final String text = "Salarie " + NAME + " ici";
+        final List<Match> found = new CopyOnWriteArrayList<>();
+
+        final List<Match> withList = detector(5).detect(pages(text), found);
+
+        assertEquals(detector(5).detect(pages(text)), withList);
+        assertEquals(1, found.size());
     }
 
     @Test

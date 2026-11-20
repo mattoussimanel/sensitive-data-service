@@ -1,6 +1,7 @@
 package com.linagora.sensitivedata.analysis;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -8,12 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -144,11 +147,15 @@ public class AnalysisService {
         final Map<DetectorName, DetectorState> states = new EnumMap<>(DetectorName.class);
         final Map<DetectorName, List<Match>> found = new EnumMap<>(DetectorName.class);
         final Map<DetectorName, Long> durations = new EnumMap<>(DetectorName.class);
-        Optional<LlmAssessment> assessment = Optional.empty();
+        // Every detector that has to run is started now and they run at the same time, under ONE time budget
+        // for the document (design 4, step 4; specification 5: 60 s per document, not per detector).
+        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(limits.maxDocumentSeconds());
+        final Map<DetectorName, Run<List<Match>>> runs = new EnumMap<>(DetectorName.class);
+        Run<LlmAssessment> llmRun = null;
         for (final DetectorName detectorName : DetectorName.values()) {
             if (detectorName == DetectorName.llm) {
                 // A truncated text is analysed by the rules only (specification 5, design 4.3).
-                assessment = runLlm(text, options, truncated, states, durations);
+                llmRun = startLlm(text, options, truncated, states);
                 continue;
             }
             final Detector detector = detectors.get(detectorName);
@@ -165,8 +172,10 @@ public class AnalysisService {
                 states.put(detectorName, DetectorState.skipped);
                 continue;
             }
-            run(detector, text, states, found, durations);
+            runs.put(detectorName, new Run<>(executor, partial -> detector.detect(text, partial)));
         }
+        runs.forEach((detectorName, run) -> collect(detectorName, run, deadline, states, found, durations));
+        final Optional<LlmAssessment> assessment = collectLlm(llmRun, deadline, states, durations);
         if (states.values().stream().allMatch(state -> state == DetectorState.skipped)) {
             return FileResult.skipped(name, ReasonCode.NO_DETECTOR_AVAILABLE);
         }
@@ -285,27 +294,39 @@ public class AnalysisService {
         return requested.isEmpty() || answer.categories().stream().anyMatch(requested::contains);
     }
 
-    private Optional<LlmAssessment> runLlm(final DocumentText text, final AnalysisOptions options,
-            final boolean truncated, final Map<DetectorName, DetectorState> states,
-            final Map<DetectorName, Long> durations) {
+    /** Starts the LLM, or says why it does not run; null when it does not. */
+    private Run<LlmAssessment> startLlm(final DocumentText text, final AnalysisOptions options,
+            final boolean truncated, final Map<DetectorName, DetectorState> states) {
         if (!options.detectors().contains(DetectorName.llm)) {
             states.put(DetectorName.llm, DetectorState.skipped);
-            return Optional.empty();
+            return null;
         }
         if (!llm.isConfigured()) {
             states.put(DetectorName.llm, DetectorState.unavailable);
-            return Optional.empty();
+            return null;
         }
         if (truncated) {
             // Configured and asked for, but not run: the specification analyses a truncated text with the rules only.
             states.put(DetectorName.llm, DetectorState.skipped);
+            return null;
+        }
+        return new Run<>(executor, partial -> llm.assess(text));
+    }
+
+    /** The time left before the end of the budget of the document; zero when it is over. */
+    private static long remainingNanos(final long deadline) {
+        return Math.max(0, deadline - System.nanoTime());
+    }
+
+    private Optional<LlmAssessment> collectLlm(final Run<LlmAssessment> run, final long deadline,
+            final Map<DetectorName, DetectorState> states, final Map<DetectorName, Long> durations) {
+        if (run == null) {
             return Optional.empty();
         }
-        final long begin = System.nanoTime();
-        final Future<LlmAssessment> future = executor.submit(() -> llm.assess(text));
+        final Future<LlmAssessment> future = run.future;
         Optional<LlmAssessment> result = Optional.empty();
         try {
-            result = Optional.of(future.get(limits.maxDocumentSeconds(), TimeUnit.SECONDS));
+            result = Optional.of(future.get(remainingNanos(deadline), TimeUnit.NANOSECONDS));
             states.put(DetectorName.llm, DetectorState.ok);
         } catch (TimeoutException e) {
             future.cancel(true);
@@ -323,23 +344,27 @@ public class AnalysisService {
             Thread.currentThread().interrupt();
             states.put(DetectorName.llm, DetectorState.unavailable);
         }
-        durations.put(DetectorName.llm, (System.nanoTime() - begin) / 1_000_000);
+        durations.put(DetectorName.llm, run.elapsedMillis());
         return result;
     }
 
-    private void run(final Detector detector, final DocumentText text,
+    /**
+     * Waits for one detector until the end of the budget of the document. If it times out or fails, what it
+     * had already found is kept (cleaned by the detector), with the state that says it did not finish.
+     */
+    private void collect(final DetectorName detectorName, final Run<List<Match>> run, final long deadline,
             final Map<DetectorName, DetectorState> states, final Map<DetectorName, List<Match>> found,
             final Map<DetectorName, Long> durations) {
-        final DetectorName detectorName = detector.name();
-        final long begin = System.nanoTime();
-        final Future<List<Match>> future = executor.submit(() -> detector.detect(text));
+        final Future<List<Match>> future = run.future;
         try {
-            found.put(detectorName, future.get(limits.maxDocumentSeconds(), TimeUnit.SECONDS));
+            found.put(detectorName, future.get(remainingNanos(deadline), TimeUnit.NANOSECONDS));
             states.put(detectorName, DetectorState.ok);
         } catch (TimeoutException e) {
             future.cancel(true);
             states.put(detectorName, DetectorState.timeout);
+            keepPartial(detectorName, run, found);
         } catch (ExecutionException e) {
+            keepPartial(detectorName, run, found);
             if (e.getCause() instanceof DetectorUnavailableException unavailable) {
                 // The detector already logged the kind of failure.
                 states.put(detectorName, unavailable.isTimeout() ? DetectorState.timeout : DetectorState.unavailable);
@@ -352,7 +377,46 @@ public class AnalysisService {
             Thread.currentThread().interrupt();
             states.put(detectorName, DetectorState.unavailable);
         }
-        durations.put(detectorName, (System.nanoTime() - begin) / 1_000_000);
+        durations.put(detectorName, run.elapsedMillis());
+    }
+
+    /** Keeps the matches a detector handed over before it timed out or failed (specification 5). */
+    private void keepPartial(final DetectorName detectorName, final Run<List<Match>> run,
+            final Map<DetectorName, List<Match>> found) {
+        if (!run.partial.isEmpty()) {
+            found.put(detectorName, detectors.get(detectorName).clean(List.copyOf(run.partial)));
+        }
+    }
+
+    /** Work started on the executor: its future, its own duration, and the matches it has handed over so far. */
+    private static final class Run<T> {
+
+        /** The work, which may hand over matches into the collection before it ends. */
+        @FunctionalInterface
+        interface Work<T> {
+            T run(Collection<Match> partial) throws Exception;
+        }
+
+        final Future<T> future;
+        final List<Match> partial = new CopyOnWriteArrayList<>();
+        private final long startedAt = System.nanoTime();
+        private final AtomicLong endedAt = new AtomicLong();
+
+        Run(final ExecutorService executor, final Work<T> work) {
+            this.future = executor.submit(() -> {
+                try {
+                    return work.run(partial);
+                } finally {
+                    endedAt.set(System.nanoTime());
+                }
+            });
+        }
+
+        /** Its own duration: until it ended, or until now when it has not (a timeout). */
+        long elapsedMillis() {
+            final long end = endedAt.get();
+            return ((end == 0 ? System.nanoTime() : end) - startedAt) / 1_000_000;
+        }
     }
 
     /** One finding per area type, attributed to the rules; the areas have no text location. */
