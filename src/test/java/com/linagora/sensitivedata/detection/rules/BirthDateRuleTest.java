@@ -29,7 +29,17 @@ class BirthDateRuleTest {
             "Il est né le 5 janvier 2002 a Lille|5 janvier 2002",
             "NE LE 1er MARS 1975|1er MARS 1975",
             "Date de naissance : 12-03-1980|12-03-1980",
-            "date de naissance: 3 décembre 1999|3 décembre 1999"
+            "date de naissance: 3 décembre 1999|3 décembre 1999",
+            // D8, specification 2: English documents.
+            "Date of birth: 14 March 1984|14 March 1984",
+            "Date of Birth 14th March 1984|14th March 1984",
+            "He was born on March 14, 1984 in Leeds|March 14, 1984",
+            "Born on 3 July 1990.|3 July 1990",
+            "Birth date: 14 Mar 1984|14 Mar 1984",
+            "DOB: 14/03/1984|14/03/1984",
+            "DOB: 03/14/1985|03/14/1985",
+            "Birthdate: 1 Sept. 1975|1 Sept. 1975",
+            "Born 12-03-1980|12-03-1980"
     })
     void findsOnlyTheDateAfterABirthKeyword(final String text, final String date) {
         final List<Match> matches = find(text);
@@ -47,7 +57,16 @@ class BirthDateRuleTest {
             "Reunion le 3 mars 2027",
             "Nee le 32/13/1991",
             "ne le prochainement",
-            "Date de naissance : inconnue"
+            "Date de naissance : inconnue",
+            "Invoice date: 14 March 1984",
+            "Released on 3 July 1990",
+            "Meeting on March 14, 2027",
+            "Born in 1984",
+            "Date of birth: unknown",
+            "DOB: 32/13/1991",
+            "DOB: 13/14/1991",
+            "Reborn on 3 July 1990",
+            "He was born to be wild, 14 March 1984 was the day"
     })
     void aDateWithoutABirthKeywordOrAnImpossibleDateIsNotBirthData(final String text) {
         assertTrue(find(text).isEmpty());
@@ -63,6 +82,9 @@ class BirthDateRuleTest {
         assertTrue(matches.isEmpty());
         assertTimeoutPreemptively(Duration.ofSeconds(2),
                 () -> find("date de naissance" + " ".repeat(200_000) + "x"));
+        assertTimeoutPreemptively(Duration.ofSeconds(2),
+                () -> find("Date of birth" + " ".repeat(200_000) + "x"));
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> find("Born on " + "1 ".repeat(100_000) + "x"));
     }
 
     @Test

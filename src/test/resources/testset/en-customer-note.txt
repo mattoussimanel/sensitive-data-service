@@ -1,0 +1,12 @@
+Customer record
+
+Dear Ms Rebecca Holloway,
+
+Thank you for contacting us. We have updated your file as follows.
+Customer name: Rebecca Holloway, born on 3 July 1990.
+Delivery address: 14 Elm Street, Bristol BS1 4DJ.
+You can reach us at +44 117 496 0456 or at support@example.org.
+Your last connection came from IP address 203.0.113.42 and your username is rholloway90.
+
+Kind regards,
+Customer Service

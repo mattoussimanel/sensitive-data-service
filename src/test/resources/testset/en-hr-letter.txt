@@ -1,0 +1,16 @@
+Employment confirmation
+
+This letter confirms the employment of Jonathan Whitfield at Northgate Components Ltd.
+
+Employee: Jonathan Whitfield
+Date of birth: 14 March 1984
+Home address: 27 Maple Road, Leeds LS6 2AB, United Kingdom
+Phone: +44 113 496 0123
+Email: j.whitfield@example.org
+Annual salary: 48,500 GBP gross
+Bank account (IBAN): GB82 WEST 1234 5698 7654 32
+
+Mr Whitfield was diagnosed with type 2 diabetes in 2021 and receives insulin treatment.
+He is a member of the Unite trade union and a shop steward.
+He attends a Catholic church every Sunday.
+His fingerprint is used to open the staff entrance.
