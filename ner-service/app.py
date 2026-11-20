@@ -3,12 +3,15 @@
 The service stores nothing. It logs counts and timings only: never the request text and never
 the text of an entity.
 """
+import asyncio
 import logging
+import threading
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from engines import LABELS, load_engine
 
@@ -69,10 +72,33 @@ def health():
     return {"status": "ok", "engine": get_engine().name}
 
 
+WATCH_SECONDS = 0.25
+
+
+async def _watch_the_client(http, gone):
+    """Sets ``gone`` as soon as the client closes the connection (the Java service gave up on its time budget)."""
+    while not gone.is_set():
+        if await http.is_disconnected():
+            gone.set()
+            return
+        await asyncio.sleep(WATCH_SECONDS)
+
+
 @app.post("/entities")
-def entities(request: EntitiesRequest):
+async def entities(request: EntitiesRequest, http: Request):
     begin = time.perf_counter()
-    found = get_engine().extract(request.text) if request.text else []
+    gone = threading.Event()
+    watcher = asyncio.create_task(_watch_the_client(http, gone))
+    try:
+        # The engine works in a thread and looks at ``gone`` between two windows: a client that left no longer
+        # costs the processor.
+        found = (await run_in_threadpool(get_engine().extract, request.text, gone.is_set)
+                 if request.text else [])
+    finally:
+        watcher.cancel()
+    if gone.is_set():
+        log.info("abandoned chars=%d ms=%d", len(request.text), (time.perf_counter() - begin) * 1000)
+        return {"entities": []}
     cleaned = [e for e in (_clean(entity, len(request.text)) for entity in found) if e]
     log.info("entities=%d chars=%d ms=%d", len(cleaned), len(request.text),
              (time.perf_counter() - begin) * 1000)

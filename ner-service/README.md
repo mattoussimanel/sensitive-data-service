@@ -29,6 +29,31 @@ supported WebSocket library"): the Java HTTP client asked for an HTTP/2 upgrade.
 only (`NerDetector`, fixed by a test), so these warnings are no longer expected: if they come back,
 something calls the container with another client.
 
+## Speed, and what was tried
+
+On the development machine (8 cores, CPU only) one chunk of 4,000 characters (11 windows of 400) takes
+about **8 s**, so about 10 pages of text in the 60 s budget of a document. Measured on 20 November 2026 with
+the real model, on fictitious text; the machine is noisy (about 20 % between two identical runs):
+
+| Tried | Result |
+|---|---|
+| `batch_predict_entities` (batches of 1 to 32) | No gain (8.0 to 8.3 s against 9.1 s for the loop), same result. |
+| More torch threads | 1 thread 14.9 s, 2 threads 9.7 s, 4 threads 10.2 s, **8 threads 85 s** (oversubscription). Nothing above 2. |
+| Dynamic int8 quantisation (the whole model, or the encoder only) | 1.4 to 1.8 times faster, but the model **finds nothing** (0 entities out of 132). Rejected. |
+| Several windows at the same time, one torch thread each | 1.4 times faster in an isolated loop (34 windows), **5 % to 16 % in the service** (8.06 s against 8.47 s per chunk; 45 s against 54 s for two clients), same result: within the noise, kept because it is at least as fast and bounded. |
+
+What the container does now:
+- **The windows of all the requests go through one pool** of `NER_WORKERS` threads (4 by default), each
+  window with `NER_TORCH_THREADS` torch threads (1 by default). Several requests at once never use more
+  than `NER_WORKERS` cores. To go back to the old way: `NER_WORKERS=1 NER_TORCH_THREADS=4`.
+- **A request abandoned by its client stops.** When the Java service gives up (its time budget passed) it
+  closes the connection; the container notices within a quarter of a second, does not start the windows
+  that have not begun, answers nothing, and logs `abandoned chars=<n> ms=<n>` (numbers only). Before, it
+  went on computing for a client that was gone, which slowed the next requests down.
+
+What would really make it faster, and is not done: a GPU, a smaller multilingual model (none is published
+for GLiNER at this size), or an ONNX export with a calibrated quantisation.
+
 ## Dependencies and their security
 
 The CI scans the Python dependencies with Trivy (`requirements*.txt`) and fails on a HIGH or CRITICAL
