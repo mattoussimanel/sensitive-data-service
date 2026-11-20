@@ -45,7 +45,8 @@ only), and, when an LLM gateway is configured, short excerpts are sent to that g
 | GET | `/v1/categories` | Categories and entity types the service recognises. |
 
 Optional parameters of `/v1/analyze` and `/v1/redact`:
-- `detectors`: defaults to `rules,ner,llm`;
+- `detectors`: defaults to `rules,ner,llm` on `/v1/analyze`, and to `rules,ner` on `/v1/redact` (the LLM
+  never chooses what is erased, section 6.3; asking only for it on `/v1/redact` is a 400);
 - `categories`: search only part of the categories;
 - `redaction_style`: `black` (black rectangle) or `label` (a `[NAME]`-style label).
 
@@ -93,8 +94,8 @@ Optional parameters of `/v1/analyze` and `/v1/redact`:
    text. Optional `bbox` for PDFs.
 4. Traceability: `request_id` (taken from `X-Request-Id` if provided), `duration_ms`, per-detector
    durations, `schema_version`, `service_version`.
-5. Detector states: `ok`, `unavailable`, `timeout`, `skipped`; a `detectors_not_run` list when the
-   document is truncated.
+5. Detector states: `ok`, `unavailable`, `timeout`, `skipped`; a `detectors_not_run` list of the
+   detectors that did not run (not requested, or not run because the document is truncated).
 6. `/v1/health`: global status `UP` or `DEGRADED` (for example LLM missing), configured limits.
 7. Optional: `include_locations` (disable positions), detected `language`.
 
@@ -106,7 +107,7 @@ Optional parameters of `/v1/analyze` and `/v1/redact`:
 | Malformed request (missing `files` field, invalid parameter) | 400 |
 | File larger than the limit on `/v1/redact` | 413 |
 | Unsupported format on `/v1/redact` | 415 |
-| Redaction refused (truncated document, non-redactable format) | 422 |
+| Redaction refused (truncated document, non-redactable format, a requested detector that did not run to the end: `detector not completed`) | 422 |
 
 No authentication in v1. An API key header may be enabled by configuration.
 
@@ -135,7 +136,7 @@ target machine.
 | Detector | Reads | Used for | If unavailable |
 |---|---|---|---|
 | Rules | All the text | Score and redaction | Never unavailable |
-| Entity model | All the text, in chunks | Score and redaction | Rules only, reported in `detectors` |
+| Entity model | All the text, in chunks | Score and redaction | Rules only: no score and no level (`complete: false`), reported in `detectors`; the findings of the rules stay |
 | LLM | Excerpts | Global level and categories | Score without LLM, reported in `detectors` |
 
 ### 6.2 Score
