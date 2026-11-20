@@ -36,6 +36,7 @@ import com.linagora.sensitivedata.domain.EntityType;
 import com.linagora.sensitivedata.domain.Level;
 import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.Match;
+import com.linagora.sensitivedata.domain.ReasonCode;
 import com.linagora.sensitivedata.domain.PageText;
 import com.linagora.sensitivedata.extraction.ExtractorRegistry;
 import com.linagora.sensitivedata.extraction.TextExtractor;
@@ -109,7 +110,7 @@ public class AnalysisService {
         } catch (RuntimeException e) {
             // Only the exception class: its message could contain document content.
             LOG.warn("Analysis failed: {}", e.getClass().getSimpleName());
-            return new Outcome(FileResult.error(name, "internal error"), List.of());
+            return new Outcome(FileResult.error(name, ReasonCode.INTERNAL_ERROR), List.of());
         }
     }
 
@@ -117,28 +118,28 @@ public class AnalysisService {
             final List<Match> sink, final List<AreaMatch> areaSink) {
         final long start = System.nanoTime();
         if (content == null || content.length == 0) {
-            return FileResult.skipped(name, "empty file");
+            return FileResult.skipped(name, ReasonCode.EMPTY_FILE);
         }
         if (content.length > limits.maxFileMb() * 1024L * 1024L) {
-            return FileResult.skipped(name, "file too large");
+            return FileResult.skipped(name, ReasonCode.FILE_TOO_LARGE);
         }
         final Optional<TextExtractor> extractor = registry.find(name);
         if (extractor.isEmpty()) {
-            return FileResult.skipped(name, "unsupported format");
+            return FileResult.skipped(name, ReasonCode.UNSUPPORTED_FORMAT);
         }
         final DocumentText text;
         try {
             text = extractor.get().extract(content);
         } catch (UnreadableDocumentException e) {
-            return FileResult.skipped(name, e.getMessage());
+            return FileResult.skipped(name, e.code());
         }
         if (text.pages().stream().map(PageText::text).allMatch(Texts::isBlank)) {
-            return FileResult.skipped(name, "no readable text");
+            return FileResult.skipped(name, ReasonCode.NO_READABLE_TEXT);
         }
 
         final boolean truncated = text.totalChars() > limits.maxTextChars();
         if (options.detectors().stream().noneMatch(this::isAvailable)) {
-            return FileResult.skipped(name, "no requested detector available");
+            return FileResult.skipped(name, ReasonCode.NO_DETECTOR_AVAILABLE);
         }
         final Map<DetectorName, DetectorState> states = new EnumMap<>(DetectorName.class);
         final Map<DetectorName, List<Match>> found = new EnumMap<>(DetectorName.class);
@@ -167,7 +168,7 @@ public class AnalysisService {
             run(detector, text, states, found, durations);
         }
         if (states.values().stream().allMatch(state -> state == DetectorState.skipped)) {
-            return FileResult.skipped(name, "no requested detector available");
+            return FileResult.skipped(name, ReasonCode.NO_DETECTOR_AVAILABLE);
         }
 
         final List<Match> all = new ArrayList<>();
@@ -229,7 +230,7 @@ public class AnalysisService {
                 (System.nanoTime() - start) / 1_000_000, durations.get(DetectorName.rules),
                 durations.get(DetectorName.ner), durations.get(DetectorName.llm));
 
-        return new FileResult(name, FileResult.Status.analyzed, null,
+        return new FileResult(name, null, FileResult.Status.analyzed, null, null,
                 score == null ? null : score.score(), score == null ? null : score.level(),
                 List.copyOf(categories), summary(states), findings, locations, states, notRun, truncated, complete,
                 timings);

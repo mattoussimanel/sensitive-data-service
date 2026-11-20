@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.PageText;
+import com.linagora.sensitivedata.domain.ReasonCode;
 
 @Component
 public class CsvExtractor implements TextExtractor {
@@ -35,7 +36,7 @@ public class CsvExtractor implements TextExtractor {
                 rows.add(String.join(" ", record));
             }
         } catch (IOException | UncheckedIOException | IllegalArgumentException e) {
-            throw new UnreadableDocumentException("corrupted file");
+            throw new UnreadableDocumentException(ReasonCode.CORRUPTED_FILE);
         }
         return new DocumentText(List.of(new PageText(1, String.join("\n", rows))));
     }

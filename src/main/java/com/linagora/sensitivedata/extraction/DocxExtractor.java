@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import com.linagora.sensitivedata.config.LimitsProperties;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.PageText;
+import com.linagora.sensitivedata.domain.ReasonCode;
 
 @Component
 public class DocxExtractor implements TextExtractor {
@@ -51,7 +52,7 @@ public class DocxExtractor implements TextExtractor {
                 }
             }
         } catch (IOException | RuntimeException e) {
-            throw new UnreadableDocumentException("corrupted file");
+            throw new UnreadableDocumentException(ReasonCode.CORRUPTED_FILE);
         }
         return new DocumentText(List.of(new PageText(1, String.join("\n", lines))));
     }
@@ -70,14 +71,14 @@ public class DocxExtractor implements TextExtractor {
                 while (read != -1) {
                     total += read;
                     if (total > maxDecompressedBytes) {
-                        throw new UnreadableDocumentException("decompressed size exceeds limit");
+                        throw new UnreadableDocumentException(ReasonCode.DECOMPRESSED_SIZE_EXCEEDED);
                     }
                     read = zip.read(buffer);
                 }
                 entry = zip.getNextEntry();
             }
         } catch (IOException | RuntimeException e) {
-            throw new UnreadableDocumentException("corrupted file");
+            throw new UnreadableDocumentException(ReasonCode.CORRUPTED_FILE);
         }
     }
 }

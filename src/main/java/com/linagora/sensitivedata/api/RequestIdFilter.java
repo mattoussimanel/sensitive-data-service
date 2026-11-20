@@ -40,10 +40,18 @@ public class RequestIdFilter extends OncePerRequestFilter {
     }
 
     private static String fromHeaderOrNew(final String headerValue) {
-        if (headerValue != null && SAFE.matcher(headerValue).matches()) {
+        if (isSafe(headerValue)) {
             return headerValue;
         }
         return UUID.randomUUID().toString();
+    }
+
+    /**
+     * An identifier given by the caller: 1 to 128 characters among letters, digits and {@code . _ : -}. The
+     * request identifier and the document identifiers follow the same rule.
+     */
+    static boolean isSafe(final String value) {
+        return value != null && SAFE.matcher(value).matches();
     }
 
     @Override

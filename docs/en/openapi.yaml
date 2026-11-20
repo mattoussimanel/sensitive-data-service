@@ -34,6 +34,7 @@ paths:
         - $ref: '#/components/parameters/Categories'
         - $ref: '#/components/parameters/IncludeLocations'
         - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/DocumentIds'
       requestBody:
         required: true
         content:
@@ -190,6 +191,17 @@ components:
       description: PROPOSAL. Correlation identifier, returned in the response.
       schema:
         type: string
+    DocumentIds:
+      name: document_ids
+      in: query
+      description: |
+        Optional identifiers of your own for the files, comma-separated, in the order of the files (for
+        example the identifier of the document in LinShare or Twake). Each one has 1 to 128 characters among
+        letters, digits and `. _ : -`, like `X-Request-Id`. They come back as `document_id` in each result and
+        are never written to the logs. Another number of identifiers than files, or an invalid one, is a 400
+        that names the parameter and never repeats the value.
+      schema:
+        type: string
   responses:
     BadRequest:
       description: Malformed request (missing file field, invalid parameter)
@@ -255,12 +267,21 @@ components:
       properties:
         filename:
           type: string
+        document_id:
+          type: string
+          description: The identifier given in `document_ids` for this file, unchanged. Absent if none was sent.
         status:
           type: string
           enum: [analyzed, skipped, error]
         reason:
           type: string
-          description: Present when status is skipped or error.
+          description: Present when status is skipped or error. Human text, may be reworded; read `reason_code`.
+        reason_code:
+          type: string
+          description: Stable code of the reason, present when status is skipped or error.
+          enum: [EMPTY_FILE, FILE_TOO_LARGE, UNSUPPORTED_FORMAT, CORRUPTED_FILE, PASSWORD_PROTECTED,
+                 NO_READABLE_TEXT, DECOMPRESSED_SIZE_EXCEEDED, NO_DETECTOR_AVAILABLE, UPLOAD_UNREADABLE,
+                 INTERNAL_ERROR]
         score:
           type: integer
           minimum: 0
