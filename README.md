@@ -109,7 +109,10 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `limits.max-file-mb` | 50 | Maximum size of one file |
 | `limits.max-request-mb` | 500 | Maximum size of one request (several files) |
 | `limits.max-text-chars` | 1,000,000 | Extracted text above this is `truncated` |
-| `limits.max-document-seconds` | 60 | Time allowed to **each** detector for a document (not to the document as a whole, see the known limits) |
+| `limits.max-document-seconds` | 60 | Time budget of the **whole document**: the detectors run at the same time and share it; one that is late keeps what it found |
+| `load.max-concurrent-requests` | 4 | Document requests taken at once (0 = no limit); the next gets a 503 with `Retry-After` |
+| `load.retry-after-seconds` | 10 | The delay sent in `Retry-After` |
+| `security.require-api-key` | false | `true`: refuse to start without `API_KEY` |
 | `limits.max-decompressed-mb` | 200 | Maximum size of a DOCX once unzipped |
 | `scoring.weights.*` | see below | Points per entity type |
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
@@ -393,24 +396,35 @@ The NER container is never published (it receives the document text).
 What is not done, said plainly. None of these is hidden by the service: where it matters the answer says
 so (`complete`, `detectors`, `reason_code`).
 
-- **Time per document.** The 60 seconds apply to each detector, not to the whole document, and the
-  detectors run one after the other: one document can take about three times that, and a detector
-  that times out loses everything it had found (it should run in parallel under one budget and keep its
-  partial results, as the design says).
-- **Concurrent requests.** There is no limit on the number of requests in progress and no 503: several
-  large documents at once slow each other down, and uploads stay in memory (up to 500 MB per request, no
-  memory limit set in `docker-compose.yml`), so a burst can exhaust the memory of the service.
-- **Large documents and the NER.** The NER reads the text in series. Measured on the development
-  machine: 8.3 s for one 4,000-character chunk, so about 10 pages of text in 60 s; two clients at once
-  take 13.75 s per chunk. Beyond roughly that, the NER usually times out and the file has no level
-  (`complete: false`). Making it faster (batching, a lighter model, a GPU) is not done.
-- **English documents.** The specification promises French and English, but only French is tested: the
-  birth date rule knows only "né(e) le" and "date de naissance", the NER labels are in French, and the test
-  set has no English document. An English document can get too low a level, without a signal.
+- **A long document does not fit in 60 seconds.** The 60 seconds are the budget of the **whole document**:
+  the rules, the NER and the LLM run at the same time and a detector that is late is stopped and keeps
+  what it had found, with the state `timeout`. But the NER is slow: measured on the development machine
+  (CPU only, fictitious French text), **8 s for one 4,000-character chunk**, so it reads about **40,000
+  characters, some 18 dense pages, in 60 s** (100 and 300 page documents both answered in 60.0 s with the
+  same partial result). Beyond that the file has `ner: timeout`, `complete: false`, **no level**, and the
+  findings of the part that was read. The rules are faster (1.6 s per MB of text, linear): a text of more
+  than about 40 MB also exceeds the budget, and gets the findings of the windows already scanned.
+  No big speed-up was found on a CPU (batching, more threads and quantisation were tried, see
+  `ner-service/README.md`); a GPU or a smaller multilingual model is not done.
+- **Concurrent requests and memory.** At most **4** document requests are taken at the same time
+  (`LOAD_MAX_CONCURRENT_REQUESTS`); the next one gets a 503 and a `Retry-After`. 4 is a starting value,
+  **not tuned**. Uploads stay in memory, and no memory limit is set in `docker-compose.yml`: measured with
+  a heap of 512 MB, **three of four simultaneous 45 MB uploads failed** (HTTP 500); with 2 GB all four
+  worked; the threshold in between is not measured. Give the service enough memory for four uploads of the
+  size you accept (roughly 1 GB per simultaneous upload of 50 MB is a safe start), or lower the limit.
+- **English documents.** The specification promises French and English. Measured on **three** English
+  documents (a small sample): the NER finds the names, addresses, birth date, salary, health, union,
+  religion and fingerprint with its French labels, and the rules now know English birth dates ("date of
+  birth", "born on 3 July 1990", "DOB") and "your username is x". Not covered: national formats outside
+  France (a UK plate, a UK national insurance number), and no English labels were tried for the NER.
 - **Identity per client.** One optional API key for everybody: no identity per client, no quota, and no
   per-client policy (allow, redact, block, review).
-- **Rate limiting.** None. The service is meant to run behind the company's gateway, which should do it.
+- **Rate limiting.** The service limits the number of requests **in progress**, not the rate per client.
+  It is meant to run behind the company's gateway, which should limit the rate.
 - **Language of the interface.** The web page is in English only, with no language choice.
+- **An item cut by a window.** A text of more than 500,000 characters is scanned by windows; a keyword at
+  the end of one window and its value at the start of the next ("né le" then the date) is missed. It is
+  rare (windows are cut at a line break).
 
 ## Documentation
 
