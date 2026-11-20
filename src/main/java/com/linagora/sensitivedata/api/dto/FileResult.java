@@ -11,8 +11,11 @@ import com.linagora.sensitivedata.domain.Level;
 
 /**
  * Result for one file, as in the OpenAPI {@code FileResult}. {@code score} and {@code level}
- * are null when no reliable level exists (skipped, error, truncated without finding, detector
- * timeout): a document that was not analysed is never LOW.
+ * are null when no reliable level exists (skipped, error, a requested rules or NER detector that did not
+ * run to the end, a truncated text without finding): a document that was not analysed is never LOW.
+ * {@code complete} is true when every requested detector ran to the end. An LLM that failed does not
+ * remove the level (it only raises it) but makes {@code complete} false; an LLM that is not configured
+ * does not count.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record FileResult(
@@ -28,6 +31,7 @@ public record FileResult(
         Map<DetectorName, DetectorState> detectors,
         @JsonProperty("detectors_not_run") List<DetectorName> detectorsNotRun,
         Boolean truncated,
+        Boolean complete,
         Timings timings) {
 
     public enum Status { analyzed, skipped, error }
@@ -43,11 +47,11 @@ public record FileResult(
 
     public static FileResult skipped(final String filename, final String reason) {
         return new FileResult(filename, Status.skipped, reason, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 
     public static FileResult error(final String filename, final String reason) {
         return new FileResult(filename, Status.error, reason, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 }

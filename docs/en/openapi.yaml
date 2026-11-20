@@ -62,7 +62,8 @@ paths:
       summary: Redact a PDF file
       description: |
         The text found by the rules and the entity model is really removed from the PDF.
-        Refused (422) if the document is truncated or the format is not PDF.
+        Refused (422) if the document is truncated, or if a requested detector (rules, NER) did not run to
+        the end: a half-redacted document is more dangerous than a refusal. Not a PDF: 415.
         Multipart response (PROPOSAL): part `result` (JSON) and part `file` (PDF).
 
         Pages with at least one finding are replaced by an image of the page with the findings
@@ -119,7 +120,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Redaction refused (truncated document or format that cannot be redacted)
+          description: |
+            Redaction refused: truncated document, unreadable file or scan, a rotated page to redact, or a
+            requested detector that did not run to the end (`detector not completed`: names it would have
+            found would stay in clear).
           content:
             application/problem+json:
               schema:
@@ -266,8 +270,10 @@ components:
             - $ref: '#/components/schemas/Level'
           nullable: true
           description: |
-            PROPOSAL: absent or null when no reliable level exists (skipped file, or truncated
-            document with no finding). A document that was not analysed is never LOW.
+            Absent or null when no reliable level exists: skipped file, a requested rules or NER detector
+            that did not run to the end (`complete` is then false), or a truncated document with no finding.
+            A document that was not analysed is never LOW. An LLM that failed does not remove the level
+            (it only raises it) but makes `complete` false.
         categories:
           type: array
           items:
@@ -300,6 +306,13 @@ components:
             $ref: '#/components/schemas/DetectorName'
         truncated:
           type: boolean
+        complete:
+          type: boolean
+          description: |
+            True when every requested detector ran to the end (state `ok`). When false, read `detectors`:
+            `score` and `level` are absent if the rules or the NER did not finish, and the `findings` of
+            the detectors that did finish stay in the answer. A detector the caller did not ask for, and an
+            LLM that is not configured, do not count. Always present when `status` is `analyzed`.
         timings:
           type: object
           description: PROPOSAL. Durations in milliseconds.

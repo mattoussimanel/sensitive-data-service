@@ -1,7 +1,9 @@
 package com.linagora.sensitivedata.analysis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -85,6 +87,7 @@ class AnalysisServiceNerTest {
         assertTrue(result.findings().stream().anyMatch(f -> f.type() == EntityType.PERSON
                 && f.detector() == DetectorName.ner));
         assertEquals(13, result.score());
+        assertTrue(result.complete());
         assertNotNull(result.timings().nerMs());
         assertEquals("Rules and NER analysis", result.summary());
     }
@@ -95,7 +98,12 @@ class AnalysisServiceNerTest {
 
         assertEquals(DetectorState.unavailable, result.detectors().get(DetectorName.ner));
         assertEquals(DetectorState.ok, result.detectors().get(DetectorName.rules));
-        assertEquals(5, result.score());
+        // Decision D1: the NER was asked for and did not run, so there is no score and no level.
+        assertNull(result.score());
+        assertNull(result.level());
+        assertFalse(result.complete());
+        assertTrue(result.findings().stream().anyMatch(f -> f.type() == EntityType.EMAIL),
+                "the findings of the rules stay visible");
         assertEquals("Rules-only analysis", result.summary());
     }
 
@@ -107,6 +115,73 @@ class AnalysisServiceNerTest {
         assertEquals(DetectorState.unavailable, analyze(
                 service(new StubNer(true, new DetectorUnavailableException("container error")), 1_000_000),
                 AnalysisOptions.defaults()).detectors().get(DetectorName.ner));
+    }
+
+    /**
+     * Specification 6.2: a document "analysed insufficiently is never LOW". A requested detector that did not
+     * finish (here the NER, so no name and no address was looked for) must not leave a level that says "little
+     * personal data": the answer keeps the states, but no score and no level.
+     */
+    @Test
+    void aRequestedNerThatDidNotFinishNeverLeavesALowLevel() {
+        final FileResult timedOut = analyze(
+                service(new StubNer(true, DetectorUnavailableException.timeout()), 1_000_000),
+                AnalysisOptions.defaults());
+        final FileResult unavailable = analyze(service(new StubNer(false, null), 1_000_000),
+                AnalysisOptions.defaults());
+
+        assertEquals(DetectorState.timeout, timedOut.detectors().get(DetectorName.ner));
+        assertEquals(DetectorState.ok, timedOut.detectors().get(DetectorName.rules));
+        assertNull(timedOut.level(), "NER timeout, rules done: no level, but got " + timedOut.level());
+        assertNull(timedOut.score());
+        assertEquals(DetectorState.unavailable, unavailable.detectors().get(DetectorName.ner));
+        assertNull(unavailable.level(), "NER unavailable, rules done: no level, but got " + unavailable.level());
+        assertNull(unavailable.score());
+        assertFalse(timedOut.complete());
+        assertFalse(unavailable.complete());
+    }
+
+    /** O1: a truncated text only runs the rules, the NER is not run, so the file is not complete. */
+    @Test
+    void aTruncatedTextWithTheNerRequestedHasNoLevelButKeepsItsFindings() {
+        final FileResult result = analyze(service(new StubNer(true, null), 20), AnalysisOptions.defaults());
+
+        assertTrue(result.truncated());
+        assertFalse(result.complete());
+        assertNull(result.level());
+        assertNull(result.score());
+        assertTrue(result.findings().stream().anyMatch(f -> f.type() == EntityType.EMAIL));
+    }
+
+    /** Asking only for the rules reads the whole text: nothing is missing, the file is complete. */
+    @Test
+    void askingOnlyForTheRulesIsCompleteEvenWhenTheNerIsDown() {
+        final FileResult result = analyze(service(new StubNer(false, null), 1_000_000),
+                new AnalysisOptions(Set.of(DetectorName.rules), null, true));
+
+        assertTrue(result.complete());
+    }
+
+    /** The partial results are kept: the findings of a detector that did finish stay in the answer. */
+    @Test
+    void theFindingsOfTheDetectorsThatFinishedStayVisibleWhenAnotherOneTimesOut() {
+        final FileResult result = analyze(
+                service(new StubNer(true, DetectorUnavailableException.timeout()), 1_000_000),
+                AnalysisOptions.defaults());
+
+        assertFalse(result.findings().isEmpty());
+        assertEquals(DetectorState.timeout, result.detectors().get(DetectorName.ner));
+    }
+
+    /** The counterpart: a detector that was not requested is not a failure, the level stays (must keep passing). */
+    @Test
+    void aNerThatWasNotRequestedDoesNotRemoveTheLevel() {
+        final FileResult result = analyze(service(new StubNer(false, null), 1_000_000),
+                new AnalysisOptions(Set.of(DetectorName.rules), null, true));
+
+        assertEquals(DetectorState.skipped, result.detectors().get(DetectorName.ner));
+        assertEquals(5, result.score());
+        assertNotNull(result.level());
     }
 
     @Test
