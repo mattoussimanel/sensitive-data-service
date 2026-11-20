@@ -50,6 +50,8 @@ public class NerDetector implements Detector {
     public NerDetector(final NerProperties properties) {
         this.properties = properties;
         this.client = HttpClient.newBuilder()
+                // The container is plain HTTP/1.1 (uvicorn): without this the client asks for an upgrade to h2c.
+                .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(properties.timeoutSeconds()))
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();

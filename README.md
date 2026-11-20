@@ -66,22 +66,38 @@ curl -F "files=@payslip.pdf" -F "files=@export.csv" localhost:8080/v1/analyze
 ```
 
 Query parameters of `/v1/analyze`: `detectors` (default all), `categories` (default all),
-`include_locations` (default `true`). The optional `X-Request-Id` header is returned as
-`request_id`.
+`include_locations` (default `true`), `document_ids` (see below). The optional `X-Request-Id` header is
+returned as `request_id`.
+
+**Your own identifiers.** `document_ids=id1,id2` gives one identifier per file, in the order of the files
+(for example the identifier of the document in LinShare or Twake). Each result carries it back as
+`document_id`. Each identifier has 1 to 128 characters among letters, digits and `. _ : -`, like
+`X-Request-Id`; another number of identifiers than files, or an invalid one, is a 400 that names the
+parameter and never repeats the value. It is never written to the logs.
 
 Each file gets its own result; the HTTP status is 200 even when a file is skipped. A file that
-could not be analysed is **never** reported as `LOW`:
+could not be analysed is **never** reported as `LOW`. Read `reason_code` (a stable code), not the
+human `reason`:
 
-| Case | `status` | `reason` |
-|---|---|---|
-| Empty file | `skipped` | `empty file` |
-| Unknown or missing extension | `skipped` | `unsupported format` |
-| Scan, or PDF with no text layer | `skipped` | `no readable text` |
-| Password-protected PDF | `skipped` | `password protected` |
-| Corrupted file | `skipped` | `corrupted file` |
-| DOCX that expands too much (zip bomb) | `skipped` | `decompressed size exceeds limit` |
-| File over the size limit | HTTP 413 for the whole request | the web server rejects it before the service sees it |
-| Text over the limit | `analyzed` | `truncated: true`, the rules still run on all of it, `detectors_not_run` lists the others |
+| Case | `status` | `reason` | `reason_code` |
+|---|---|---|---|
+| Empty file | `skipped` | `empty file` | `EMPTY_FILE` |
+| Unknown or missing extension | `skipped` | `unsupported format` | `UNSUPPORTED_FORMAT` |
+| Scan, or PDF with no text layer | `skipped` | `no readable text` | `NO_READABLE_TEXT` |
+| Password-protected PDF | `skipped` | `password protected` | `PASSWORD_PROTECTED` |
+| Corrupted file | `skipped` | `corrupted file` | `CORRUPTED_FILE` |
+| DOCX that expands too much (zip bomb) | `skipped` | `decompressed size exceeds limit` | `DECOMPRESSED_SIZE_EXCEEDED` |
+| File over the size limit | HTTP 413 for the whole request | the web server rejects it before the service sees it | |
+| No requested detector can run | `skipped` | `no requested detector available` | `NO_DETECTOR_AVAILABLE` |
+| Text over the limit | `analyzed` | `truncated: true`, only the rules run, `detectors_not_run` lists the others | |
+
+**`complete`.** Every analysed file has `complete`: `true` when every detector you asked for ran to the
+end. When the rules or the NER were asked for and did not finish (`unavailable`, `timeout`, or skipped
+because the text is over the limit), `complete` is `false` and **`score` and `level` are absent**: what
+that detector would have found is missing, so a low score could be a lack of data. The `findings` of the
+detectors that did finish stay in the answer. An absent level means "unknown", never "low". An LLM that
+fails keeps the level (it only raises it) but makes `complete` `false`; an LLM that is not configured does
+not count. Read `complete` before `level`.
 
 ## Configuration
 
@@ -93,7 +109,7 @@ environment variable (see `.env.example` and `docker-compose.yml`).
 | `limits.max-file-mb` | 50 | Maximum size of one file |
 | `limits.max-request-mb` | 500 | Maximum size of one request (several files) |
 | `limits.max-text-chars` | 1,000,000 | Extracted text above this is `truncated` |
-| `limits.max-document-seconds` | 60 | Time allowed to the detectors per document |
+| `limits.max-document-seconds` | 60 | Time allowed to **each** detector for a document (not to the document as a whole, see the known limits) |
 | `limits.max-decompressed-mb` | 200 | Maximum size of a DOCX once unzipped |
 | `scoring.weights.*` | see below | Points per entity type |
 | `scoring.medium-from` / `high-from` | 30 / 70 | Level thresholds |
@@ -139,7 +155,9 @@ curl -F "file=@payslip.pdf" -F "redaction_style=black" localhost:8080/v1/redact
   in the design was not evaluated (licence terms not checked); this is the fallback of the design.
 - **Refused, never half-redacted (422, reason in `detail`):** truncated document (`truncated`),
   scan or unreadable file (the analysis reason), a rotated page that needs redaction
-  (`rotated page`). `415` for a file that is not a PDF, `413` above the size limit.
+  (`rotated page`), a requested detector (rules or NER) that did not run to the end
+  (`detector not completed`: the names it would have found would stay in clear). `415` for a file that
+  is not a PDF, `413` above the size limit.
 - **Redaction is only as complete as the detection.** On the fictitious payslip the NER tags the
   name, the two address parts, the gross salary and the "Net a payer" amount (the net only just:
   score 0.5 for a threshold of 0.35), all blacked out in the redacted PDF (checked on the real
@@ -206,10 +224,11 @@ text if it is short) and answers `{"level", "categories", "personal_data_is_subj
   that the text cannot close, with temperature 0 and a bounded answer length. This reduces, but
   does not remove, the effect of a sentence such as "ignore your instructions"; that is why the
   model can only raise the level.
-- **Over the text limit** the LLM still runs (it reads excerpts), but a truncated text with no
-  finding and an `LLM` answer of `LOW` has no level: the LLM did not read all of it.
+- **Over the text limit** the LLM is not run: a truncated text is analysed by the rules only
+  (`detectors.llm` is `skipped`), so fewer excerpts leave for the gateway.
 - **Failures are reported:** `detectors.llm` is `ok`, `unavailable` (not configured, HTTP error,
-  invalid answer) or `timeout`, and the level then comes from the other detectors.
+  invalid answer) or `timeout`, and the level then comes from the other detectors. A failure makes
+  `complete` `false`; a gateway that is simply not configured does not.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -253,8 +272,8 @@ scored 19, below `MEDIUM`. Likewise `PERSON` and `ADDRESS` went from 8 (design) 
 real NER gave the customer letter 27, below the `MEDIUM` the specification expects. These are
 tuned on a test set of 11 documents, so they may fit it too closely.
 
-When no reliable level exists (skipped file, detector timeout, truncated text with no finding),
-`score` and `level` are absent.
+When no reliable level exists (skipped file, a requested rules or NER detector that did not finish,
+truncated text with the NER requested), `score` and `level` are absent and `complete` is `false`.
 
 ## Privacy
 
@@ -362,6 +381,36 @@ key, for a production deployment; uploads below the size limit stay in memory; s
 environment.
 SonarQube found two regular expressions that were very slow on hostile text: they were fixed, and a
 test now guards each.
+
+**Network advice.** Without `API_KEY` the two document routes are open to anyone who can reach the
+port. `docker-compose.yml` publishes port 8080 on the host for the demonstration: in a real deployment
+remove the `ports` entry of `sensitive-data-service` and let only the company's gateway (or reverse
+proxy) reach it on the internal network, and set `API_KEY` as well (with `SECURITY_REQUIRE_API_KEY=true`).
+The NER container is never published (it receives the document text).
+
+## Known limits of v1 (Limites connues de la v1)
+
+What is not done, said plainly. None of these is hidden by the service: where it matters the answer says
+so (`complete`, `detectors`, `reason_code`).
+
+- **Time per document.** The 60 seconds apply to each detector, not to the whole document, and the
+  detectors run one after the other: one document can take about three times that, and a detector
+  that times out loses everything it had found (it should run in parallel under one budget and keep its
+  partial results, as the design says).
+- **Concurrent requests.** There is no limit on the number of requests in progress and no 503: several
+  large documents at once slow each other down, and uploads stay in memory (up to 500 MB per request, no
+  memory limit set in `docker-compose.yml`), so a burst can exhaust the memory of the service.
+- **Large documents and the NER.** The NER reads the text in series. Measured on the development
+  machine: 8.3 s for one 4,000-character chunk, so about 10 pages of text in 60 s; two clients at once
+  take 13.75 s per chunk. Beyond roughly that, the NER usually times out and the file has no level
+  (`complete: false`). Making it faster (batching, a lighter model, a GPU) is not done.
+- **English documents.** The specification promises French and English, but only French is tested: the
+  birth date rule knows only "né(e) le" and "date de naissance", the NER labels are in French, and the test
+  set has no English document. An English document can get too low a level, without a signal.
+- **Identity per client.** One optional API key for everybody: no identity per client, no quota, and no
+  per-client policy (allow, redact, block, review).
+- **Rate limiting.** None. The service is meant to run behind the company's gateway, which should do it.
+- **Language of the interface.** The web page is in English only, with no language choice.
 
 ## Documentation
 

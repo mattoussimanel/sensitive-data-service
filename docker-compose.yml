@@ -38,7 +38,8 @@ services:
       - /tmp
 
   # Entity recognition (names, addresses, ...). It receives the document text, so it is not
-  # published on the host: only sensitive-data-service can reach it. It stores and logs nothing.
+  # published on the host: only sensitive-data-service can reach it. It stores nothing and logs only
+  # counts and timings, never a text.
   ner-service:
     build:
       context: ner-service

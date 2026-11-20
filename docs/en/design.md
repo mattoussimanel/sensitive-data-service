@@ -37,14 +37,14 @@ Principles:
 
 | Need | Choice | Reason |
 |---|---|---|
-| Language, framework | Java 21, Spring Boot 3, Maven | Spring Boot required by the brief |
+| Language, framework | Java 21, Spring Boot 4.1, Maven | Spring Boot required by the brief (the first plan said Boot 3; the service was moved to 4) |
 | PDF text | Apache PDFBox | Character-level positions |
 | DOCX text | Apache POI | Reads paragraphs and tables |
 | TXT, CSV | Direct reading, `commons-csv` | Simple, positions under control |
 | IBAN, card | Apache Commons Validator | Checksum and Luhn |
 | Social security, SIRET | Own code | No obvious library |
 | NER | Separate HTTP container | Quick to start; model chosen by comparison |
-| LLM | Spring AI, OpenAI-compatible client | URL, model, key in configuration |
+| LLM | Own client on the Java HTTP client, OpenAI-compatible (`/chat/completions`) | URL, model, key in configuration; no Spring AI dependency (the first plan named it, it was not used) |
 | API documentation | springdoc-openapi | Published contract |
 | Tests | JUnit 5, Mockito, Spring Boot Test | Standard |
 
@@ -164,10 +164,22 @@ therefore gives MEDIUM, as the brief requires.
 **LLM floor:** if it answers `HIGH`, the level is at least HIGH; if it answers `MEDIUM`, at least
 MEDIUM. An LLM answering `LOW` never lowers a level found by the rules or the NER.
 
-**Cases with no reliable level:**
+**Cases with no reliable level.** One rule: a file is `complete` when every requested detector ran to
+the end (state `ok`). When `complete` is `false`, `score` and `level` are `null` (absent in the JSON),
+for every caller, and the `findings` found so far stay visible. A level computed from part of the
+analysis could be `LOW` by lack of data, which the specification forbids (spec 3.5 and 6.2).
 - `skipped`: no score, no level.
-- `truncated` and no rule finding: `level` absent rather than `LOW`, with `truncated: true`. If the
-  contract requires a level, return at least MEDIUM.
+- A requested NER or rules detector in state `unavailable` or `timeout`: `complete: false`, no score, no
+  level.
+- `truncated` (only the rules run, the NER and the LLM are not run) with the NER requested: `complete:
+  false`, no score, no level, whatever the rules found; `truncated: true` and the findings of the rules
+  tell the caller what was seen. This replaces the earlier rule "level absent only without a rule
+  finding, otherwise at least MEDIUM". A caller that asked for the rules only has a complete answer
+  (the rules read the whole text); with no finding at all it still has no level, because "LOW" cannot
+  vouch for a text this long that the other detectors did not read.
+- The LLM only raises the level (floor, above): when it fails, the level is kept if everything else is
+  `ok`, but `complete` is `false`. Whether a gateway that is simply not configured counts as a failure is
+  decided in `decisions.md` (O4).
 
 Weights and thresholds live in versioned configuration and are tuned on the 11 documents.
 
@@ -213,9 +225,12 @@ Environment variables (starting values, all adjustable):
 | `LLM_MODEL` | Model | `mistral-large-3` (to confirm) |
 | `LLM_TIMEOUT_SECONDS` | Call timeout | 30 |
 | `NER_BASE_URL` | NER container address | empty |
-| `LIMIT_FILE_MB` | File size | 50 |
-| `LIMIT_TEXT_CHARS` | Extracted text | 1,000,000 |
-| `LIMIT_DOCUMENT_SECONDS` | Time per document | 60 |
+| `LIMITS_MAX_FILE_MB` | File size | 50 |
+| `LIMITS_MAX_TEXT_CHARS` | Extracted text | 1,000,000 |
+| `LIMITS_MAX_DOCUMENT_SECONDS` | Time per document | 60 |
+| `LIMITS_MAX_DECOMPRESSED_MB` | Unzipped size of a DOCX | 200 |
+| `NER_TIMEOUT_SECONDS` | Timeout of one call to the NER container | 30 |
+| `API_KEY` | Optional: when set, `/v1/analyze` and `/v1/redact` require the `X-API-Key` header | empty |
 
 ## 10. Deployment
 
