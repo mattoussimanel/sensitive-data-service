@@ -28,6 +28,8 @@ logging:
 # Optional: when API_KEY is set, POST /v1/analyze and /v1/redact require the X-API-Key header.
 security:
   api-key: ${API_KEY:}
+  # true: refuse to start without API_KEY (for a production deployment). false: only a warning in the log.
+  require-api-key: ${SECURITY_REQUIRE_API_KEY:false}
 
 springdoc:
   api-docs:
