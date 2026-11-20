@@ -53,6 +53,9 @@ public class AnalyzeController {
             @ApiResponse(responseCode = "400", description = "Missing file or invalid parameter",
                     content = @Content(mediaType = "application/problem+json")),
             @ApiResponse(responseCode = "413", description = "The upload is larger than the limit (50 MB per file)",
+                    content = @Content(mediaType = "application/problem+json")),
+            @ApiResponse(responseCode = "503", description = "Too many documents are being analysed: nothing was "
+                    + "analysed, retry after the delay of the Retry-After header",
                     content = @Content(mediaType = "application/problem+json"))})
     public AnalyzeResponse analyze(
             @Parameter(description = "One or more files: TXT, CSV, PDF or DOCX")

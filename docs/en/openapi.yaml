@@ -57,6 +57,8 @@ paths:
                 $ref: '#/components/schemas/AnalyzeResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/Busy'
   /v1/redact:
     post:
       tags: [redaction]
@@ -129,6 +131,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/Busy'
   /v1/health:
     get:
       tags: [service]
@@ -205,6 +209,19 @@ components:
   responses:
     BadRequest:
       description: Malformed request (missing file field, invalid parameter)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Busy:
+      description: |
+        Too many documents are being analysed (`load.max-concurrent-requests`, 4 by default). The request was
+        refused at once and nothing was analysed: retry after the delay in `Retry-After`. There is no queue.
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again (`load.retry-after-seconds`, 10 by default).
+          schema:
+            type: integer
       content:
         application/problem+json:
           schema:
