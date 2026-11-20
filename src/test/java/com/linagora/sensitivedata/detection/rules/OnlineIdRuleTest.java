@@ -1,6 +1,7 @@
 package com.linagora.sensitivedata.detection.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -64,6 +65,37 @@ class OnlineIdRuleTest {
     @Test
     void anEmailUsedAsLoginIsLeftToTheEmailRule() {
         assertTrue(rule.find(new PageText(1, "login : jean.test@example.org")).isEmpty());
+    }
+
+    /** D8: "your username is rholloway90" has no colon. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Your username is rholloway90.", "your login is jdupont42", "The user name is marie.test",
+            "Account ID is C-2025-0042", "Her customer id is 884213"})
+    void findsAnIdentifierIntroducedByIs(final String text) {
+        final List<Match> matches = rule.find(new PageText(1, text));
+
+        assertEquals(1, matches.size(), text);
+        final String value = text.substring(matches.get(0).start(), matches.get(0).end());
+        assertTrue(value.matches(".*[0-9._-].*"), "only the identifier, not the sentence: " + value);
+        assertFalse(value.endsWith("."), "not the full stop of the sentence: " + value);
+    }
+
+    @Test
+    void theFullStopThatEndsASentenceIsNotPartOfTheValue() {
+        final String text = "Identifiant : jdupont42.";
+
+        final List<Match> matches = rule.find(new PageText(1, text));
+
+        assertEquals(1, matches.size());
+        assertEquals("jdupont42", text.substring(matches.get(0).start(), matches.get(0).end()));
+    }
+
+    /** "is" is common English: only a value that looks like an identifier (a digit or . _ -) counts. */
+    @ParameterizedTest
+    @ValueSource(strings = {"The login is required", "Your username is invalid", "The username is case-insensitive",
+            "The user id is optional here", "Your account id is shown below", "login is"})
+    void aWordAfterIsIsNotAnIdentifier(final String text) {
+        assertTrue(rule.find(new PageText(1, text)).isEmpty(), text);
     }
 
     @Test

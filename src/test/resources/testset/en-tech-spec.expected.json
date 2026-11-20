@@ -1,0 +1,7 @@
+{
+  "file": "en-tech-spec.txt",
+  "status": "analyzed",
+  "maximum_level": "LOW",
+  "max_findings": 0,
+  "note": "English technical text: version numbers, a build number, 'the login is required', 'the username is case-insensitive'. Nothing is personal data, so the English wording rules must not fire."
+}

@@ -34,6 +34,14 @@ public class OnlineIdRule implements Rule {
                     + "|device\\s?id|id\\s+(?:utilisateur|client|compte|appareil))\\s*[:=]\\s*"
                     + "(?<value>" + VALUE + ")(?![A-Za-z0-9@._-])");
 
+    /**
+     * English without a colon: "your username is rholloway90". "is" is common, so the value must look like an
+     * identifier (see {@link #looksLikeAnIdentifier}), otherwise "the login is required" would match.
+     */
+    private static final Pattern ACCOUNT_IS = Pattern.compile(
+            "(?i)\\b(?:user\\s?id|user\\s?name|username|login|account\\s?id|customer\\s?id|device\\s?id)"
+                    + "\\s{1,5}is\\s{1,5}(?<value>" + VALUE + ")(?![A-Za-z0-9@._-])");
+
     private static final Pattern HANDLE = Pattern.compile(
             "(?i)\\b(?:pseudo|handle|compte|account|twitter|instagram|tiktok|snapchat|facebook|linkedin|discord"
                     + "|telegram|github)\\b[^\\n@]{0,15}?(?<value>(?<![\\w.%+-])@[A-Za-z0-9_]{3,30})(?![\\w@])");
@@ -50,18 +58,30 @@ public class OnlineIdRule implements Rule {
     @Override
     public List<Match> find(final PageText page) {
         final List<Match> matches = new ArrayList<>();
-        collect(ACCOUNT.matcher(page.text()), page, matches);
-        collect(HANDLE.matcher(page.text()), page, matches);
+        collect(ACCOUNT.matcher(page.text()), page, matches, false);
+        collect(ACCOUNT_IS.matcher(page.text()), page, matches, true);
+        collect(HANDLE.matcher(page.text()), page, matches, false);
         return matches;
     }
 
-    private void collect(final Matcher matcher, final PageText page, final List<Match> matches) {
+    private void collect(final Matcher matcher, final PageText page, final List<Match> matches,
+            final boolean identifierOnly) {
         while (matcher.find()) {
-            final String value = matcher.group("value");
-            if (!EMPTY.contains(value.toLowerCase(Locale.ROOT))) {
-                matches.add(new Match(EntityType.ONLINE_ID, page.number(), matcher.start("value"),
-                        matcher.end("value"), 1.0));
+            final int start = matcher.start("value");
+            int end = matcher.end("value");
+            // The full stop that ends the sentence is not part of the identifier.
+            while (end - start > 3 && page.text().charAt(end - 1) == '.') {
+                end--;
+            }
+            final String value = page.text().substring(start, end);
+            if (!EMPTY.contains(value.toLowerCase(Locale.ROOT)) && (!identifierOnly || looksLikeAnIdentifier(value))) {
+                matches.add(new Match(EntityType.ONLINE_ID, page.number(), start, end, 1.0));
             }
         }
+    }
+
+    /** A digit, a dot or an underscore: "rholloway90", "marie.test", not "required" or "case-insensitive". */
+    private static boolean looksLikeAnIdentifier(final String value) {
+        return value.chars().anyMatch(c -> Character.isDigit(c) || c == '.' || c == '_');
     }
 }

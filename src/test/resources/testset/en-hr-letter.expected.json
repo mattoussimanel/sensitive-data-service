@@ -1,0 +1,9 @@
+{
+  "file": "en-hr-letter.txt",
+  "status": "analyzed",
+  "minimum_level": "MEDIUM",
+  "maximum_level": "MEDIUM",
+  "required_findings": ["IBAN", "PHONE", "EMAIL", "BIRTH_DATE"],
+  "values_never_returned": ["GB82 WEST 1234 5698 7654 32", "+44 113 496 0123", "j.whitfield@example.org", "14 March 1984"],
+  "note": "English document, rules alone (specification 2: French and English). The IBAN, the phone and the e-mail are international, and the birth date follows 'Date of birth'. 35 + 5 + 5 + 20 = 65, MEDIUM. The name, the address, the salary, the diagnosis, the union, the religion and the fingerprint are the NER's: measured with the real NER on 20 November 2026, all found with the French labels."
+}

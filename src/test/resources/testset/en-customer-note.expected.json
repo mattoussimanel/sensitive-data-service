@@ -1,0 +1,9 @@
+{
+  "file": "en-customer-note.txt",
+  "status": "analyzed",
+  "minimum_level": "MEDIUM",
+  "maximum_level": "MEDIUM",
+  "required_findings": ["PHONE", "EMAIL", "IP_ADDRESS", "BIRTH_DATE", "ONLINE_ID"],
+  "values_never_returned": ["+44 117 496 0456", "support@example.org", "203.0.113.42", "3 July 1990", "rholloway90"],
+  "note": "English document, rules alone: 'born on 3 July 1990', an IP address after 'IP address', and 'your username is rholloway90' (no colon). 5 + 5 + 10 + 20 + 10 = 50, MEDIUM."
+}

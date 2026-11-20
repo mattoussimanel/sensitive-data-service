@@ -1,0 +1,8 @@
+Technical specification, version 2.3.1
+
+The service exposes a REST interface on port 8080. Version 2.3.1 replaces 2.2.9.
+The cache holds up to 512 entries and expires them after 300 seconds.
+Release notes: the build number is 4471 and the library identifier is com.example.cache.
+The login is required for every call, the username is case-insensitive and the user id is optional here.
+The product catalogue is published by Northgate Components Ltd at the company website.
+Contact the platform team through the usual support channel for any question.
