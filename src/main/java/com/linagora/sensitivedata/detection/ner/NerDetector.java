@@ -8,6 +8,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -66,16 +67,33 @@ public class NerDetector implements Detector {
 
     @Override
     public List<Match> detect(final DocumentText text) {
+        return detect(text, new ArrayList<>());
+    }
+
+    /**
+     * The chunks are sent one after the other; the matches of each chunk go into {@code found} as soon as it is
+     * answered, so a chunk that fails or a deadline that passes does not lose the ones before it.
+     */
+    @Override
+    public List<Match> detect(final DocumentText text, final Collection<Match> found) {
         if (!properties.isConfigured()) {
             throw new DetectorUnavailableException("not configured");
         }
         final List<Match> all = new ArrayList<>();
         for (final PageText page : text.pages()) {
             for (final NerChunker.Chunk chunk : NerChunker.chunks(page.text(), CHUNK_CHARS, OVERLAP_CHARS)) {
-                all.addAll(entities(page.number(), chunk));
+                final List<Match> matches = entities(page.number(), chunk);
+                all.addAll(matches);
+                found.addAll(matches);
             }
         }
         return merge(all);
+    }
+
+    /** The matches of the chunks answered so far, merged like a final result (overlaps counted once). */
+    @Override
+    public List<Match> clean(final List<Match> partial) {
+        return merge(partial);
     }
 
     private List<Match> entities(final int page, final NerChunker.Chunk chunk) {
