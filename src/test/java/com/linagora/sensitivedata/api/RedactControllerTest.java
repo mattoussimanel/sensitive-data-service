@@ -40,6 +40,9 @@ class RedactControllerTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    /** The NER is not configured in these tests: a redaction that asks for it is refused (decision D2). */
+    private static final String RULES = "rules";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -79,7 +82,8 @@ class RedactControllerTest {
 
     @Test
     void thePayslipIsRedactedAndTheResultIsReturned() throws Exception {
-        final MvcResult result = mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf")))
+        final MvcResult result = mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf"))
+                .param("detectors", RULES))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("multipart/mixed"))
                 .andReturn();
@@ -98,7 +102,7 @@ class RedactControllerTest {
     @Test
     void theLabelStyleIsAccepted() throws Exception {
         mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf"))
-                .param("redaction_style", "label"))
+                .param("detectors", RULES).param("redaction_style", "label"))
                 .andExpect(status().isOk());
     }
 
@@ -117,7 +121,8 @@ class RedactControllerTest {
         final byte[] signed = SignedPdf.withSignatureField(new PDRectangle(100, 100, 200, 60), true);
 
         final MvcResult result = mockMvc.perform(multipart("/v1/redact")
-                .file(new MockMultipartFile("file", "contract.pdf", "application/pdf", signed)))
+                .file(new MockMultipartFile("file", "contract.pdf", "application/pdf", signed))
+                .param("detectors", RULES))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -132,11 +137,27 @@ class RedactControllerTest {
     @Test
     void aPdfWithNothingToRedactIsReturnedWithItsText() throws Exception {
         final MvcResult result = mockMvc.perform(multipart("/v1/redact")
-                .file(file("sales-brochure.pdf", "application/pdf")))
+                .file(file("sales-brochure.pdf", "application/pdf")).param("detectors", RULES))
                 .andExpect(status().isOk())
                 .andReturn();
 
         assertTrue(text(parts(result).get("file")).contains("Catalogue"));
+    }
+
+    /**
+     * D2: the rules and the NER choose what is erased (specification 6.3). A requested detector that did not run
+     * (here the NER, not configured) would leave names in clear: the redaction is refused, never half done.
+     */
+    @Test
+    void aRequestedDetectorThatDidNotRunRefusesTheRedactionWith422() throws Exception {
+        mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.detail").value("detector not completed"));
+        mockMvc.perform(multipart("/v1/redact").file(file("payslip.pdf", "application/pdf"))
+                .param("detectors", "rules,ner"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("detector not completed"));
     }
 
     @Test

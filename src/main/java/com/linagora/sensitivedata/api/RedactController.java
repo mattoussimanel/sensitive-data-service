@@ -76,7 +76,8 @@ public class RedactController {
             @ApiResponse(responseCode = "415", description = "The file is not a PDF",
                     content = @Content(mediaType = "application/problem+json")),
             @ApiResponse(responseCode = "422", description = "Redaction refused: truncated document, scan or "
-                    + "unreadable file, or a rotated page to redact",
+                    + "unreadable file, a rotated page to redact, or a requested detector that did not run to "
+                    + "the end",
                     content = @Content(mediaType = "application/problem+json"))})
     public ResponseEntity<byte[]> redact(
             @Parameter(description = "The PDF file to redact")
@@ -115,6 +116,12 @@ public class RedactController {
         if (Boolean.TRUE.equals(result.truncated())) {
             // A half-redacted document is more dangerous than a refusal.
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "truncated");
+        }
+        for (final DetectorName detector : requested) {
+            if (result.detectors().get(detector) != FileResult.DetectorState.ok) {
+                // The same reason: names a detector did not find stay in clear in a half-redacted file.
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "detector not completed");
+            }
         }
         final byte[] redacted;
         try {
