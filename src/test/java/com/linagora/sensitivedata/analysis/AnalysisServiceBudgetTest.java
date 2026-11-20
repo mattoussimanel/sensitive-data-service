@@ -27,6 +27,9 @@ import com.linagora.sensitivedata.config.ScoringProperties;
 import com.linagora.sensitivedata.detection.Detector;
 import com.linagora.sensitivedata.detection.DetectorUnavailableException;
 import com.linagora.sensitivedata.detection.llm.LlmDetector;
+import com.linagora.sensitivedata.detection.rules.Rule;
+import com.linagora.sensitivedata.detection.rules.RulesDetector;
+import com.linagora.sensitivedata.domain.PageText;
 import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.EntityType;
@@ -193,6 +196,44 @@ class AnalysisServiceBudgetTest {
 
         assertEquals(DetectorState.timeout, result.detectors().get(DetectorName.rules));
         assertTrue(result.findings().isEmpty());
+    }
+
+    /**
+     * O7: a huge text used to make the rules themselves time out with nothing to show, and the regular expression
+     * could not be interrupted. The rules now work window by window: at the deadline they stop, and the windows
+     * already scanned are kept.
+     */
+    @Test
+    void theRulesOnAHugeTextStopAtTheDeadlineAndKeepTheWindowsAlreadyScanned() {
+        final Rule slowRule = new Rule() {
+            @Override
+            public EntityType type() {
+                return EntityType.EMAIL;
+            }
+
+            @Override
+            public List<Match> find(final PageText page) {
+                try {
+                    Thread.sleep(800);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return List.of(new Match(EntityType.EMAIL, page.number(), 0, 3, 1.0));
+            }
+        };
+        final String huge = ("word ".repeat(40) + "\n").repeat(6_500); // about 1.3 million characters
+        final long begin = System.nanoTime();
+
+        final FileResult result = service(1, new RulesDetector(List.of(slowRule))).analyze("big.txt",
+                huge.getBytes(StandardCharsets.UTF_8), AnalysisOptions.defaults());
+
+        final long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - begin);
+        assertEquals(DetectorState.timeout, result.detectors().get(DetectorName.rules));
+        assertTrue(millis < 3000, "stopped at the deadline, not after every window: " + millis + " ms");
+        assertFalse(result.locations().isEmpty(), "the first window is kept");
+        assertTrue(result.locations().size() < 3, "the last window was not scanned: " + result.locations());
+        assertFalse(result.complete());
+        assertNull(result.level());
     }
 
     @Test
