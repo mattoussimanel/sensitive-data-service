@@ -406,16 +406,29 @@ so (`complete`, `detectors`, `reason_code`).
   than about 40 MB also exceeds the budget, and gets the findings of the windows already scanned.
   No big speed-up was found on a CPU (batching, more threads and quantisation were tried, see
   `ner-service/README.md`); a GPU or a smaller multilingual model is not done.
-- **Concurrent requests and memory.** At most **4** document requests are taken at the same time
-  (`LOAD_MAX_CONCURRENT_REQUESTS`); the next one gets a 503 and a `Retry-After`. 4 is a starting value,
-  **not tuned for your machine**. Uploads stay in memory, so the heap must hold the uploads in progress
-  several times over. Measured with four simultaneous uploads of 45 MB (the worst case of the defaults):
-  **512 MB of heap: three of four failed** (HTTP 500, "Unexpected error"); **768 MB: two of four failed**;
-  **1 GB: all four worked**; 2 GB: all four worked. So about **five times the size of the uploads in
-  flight**. The Docker image now takes 3/4 of the memory of the container as heap
-  (`-XX:MaxRAMPercentage=75`) and `docker-compose.yml` gives the service 2 GB (1.5 GB of heap, a margin over
-  the 1 GB measured). If you lower `mem_limit`, lower `LOAD_MAX_CONCURRENT_REQUESTS` or `LIMITS_MAX_FILE_MB`
-  with it. A request that runs out of memory is an HTTP 500, not a 503: the limit of 4 is what prevents it.
+- **Concurrent requests and memory.** The limit exists: `ConcurrencyLimitFilter` (package `api`) lets at
+  most **4** requests to `POST /v1/analyze` and `POST /v1/redact` run at the same time, and the setting is
+  `load.max-concurrent-requests` (environment variable `LOAD_MAX_CONCURRENT_REQUESTS`, default 4,
+  `LoadProperties`). Measured: with four big uploads running, a fifth request is refused in 10 ms with a
+  **503 and `Retry-After: 10`**, and nothing is analysed. 4 is a starting value, **not tuned for your
+  machine**, and it protects the memory only **within these bounds**:
+  - **It counts requests, not bytes.** The measures below used **one 45 MB file per request**. A request
+    may carry several files up to `limits.max-request-mb` (**500 MB**): four such requests are 2 GB of
+    uploads, about 10 GB of heap by the rule below, and nothing in the service stops them. To bound the
+    memory, lower `LIMITS_MAX_REQUEST_MB` (to the size of one file, 50, if callers send one file at a time)
+    or the limit of 4.
+  - **A refused big upload may not read the 503.** The service answers before it has received the body, so
+    a client that is still sending 45 MB can get a broken connection instead of the 503 (seen with six
+    simultaneous uploads: two got a reset). A caller must treat a connection reset during an upload like a
+    503: wait and try again.
+  Uploads stay in memory, so the heap must hold the uploads in progress several times over. Measured with
+  four simultaneous uploads of 45 MB: **512 MB of heap: three of four failed** (HTTP 500, "Unexpected
+  error"); **768 MB: two of four failed**; **1 GB: all four worked in one run and one of four failed in
+  another** (so it is the edge); 2 GB: all four worked. So about **five times the size of the uploads in
+  flight**, with a margin. The Docker image now takes 3/4 of the memory of the container as heap
+  (`-XX:MaxRAMPercentage=75`) and `docker-compose.yml` gives the service 2 GB (1.5 GB of heap). If you lower
+  `mem_limit`, lower `LOAD_MAX_CONCURRENT_REQUESTS`, `LIMITS_MAX_FILE_MB` or `LIMITS_MAX_REQUEST_MB` with
+  it. A request that runs out of memory is an HTTP 500, not a 503.
 - **English documents.** The specification promises French and English. Measured on **three** English
   documents (a small sample): the NER finds the names, addresses, birth date, salary, health, union,
   religion and fingerprint with its French labels, and the rules now know English birth dates ("date of

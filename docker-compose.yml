@@ -38,8 +38,9 @@ services:
       - /tmp
     # Memory of the service: the JVM takes 3/4 of it as heap (see the Dockerfile). Uploads stay in memory:
     # measured with four simultaneous uploads of 45 MB (the default limit is 4 requests), 768 MB of heap was
-    # not enough (two failed with HTTP 500) and 1 GB was, so 2g leaves a margin (1.5 GB of heap). Lower it only
-    # together with LOAD_MAX_CONCURRENT_REQUESTS or LIMITS_MAX_FILE_MB.
+    # not enough (two failed with HTTP 500) and 1 GB was at the edge, so 2g leaves a margin (1.5 GB of heap).
+    # The limit counts requests, not bytes: a request may carry up to LIMITS_MAX_REQUEST_MB (500). Lower it
+    # together with LOAD_MAX_CONCURRENT_REQUESTS, LIMITS_MAX_FILE_MB or LIMITS_MAX_REQUEST_MB.
     mem_limit: 2g
 
   # Entity recognition (names, addresses, ...). It receives the document text, so it is not
