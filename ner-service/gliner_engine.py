@@ -1,5 +1,8 @@
 """GLiNER (zero-shot, multilingual): the labels are plain-language descriptions."""
+import os
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 from engines import Engine
 
@@ -19,6 +22,10 @@ NOT_A_UNION = re.compile(
 # lost most of its names (25 of 200 found), with 400 characters 189 of 200 (measured, same time).
 WINDOW = 400
 OVERLAP = 40
+# How many windows are answered at the same time, for ALL the requests together, and the torch threads each one
+# uses. Measured: 4 x 1 is the best on 4 cores; more torch threads per window do not help (see the README).
+WORKERS = int(os.environ.get("NER_WORKERS", "4"))
+TORCH_THREADS = int(os.environ.get("NER_TORCH_THREADS", "1"))
 
 DESCRIPTIONS = {
     "nom et prénom d'une personne": "PERSON",
@@ -48,17 +55,31 @@ class GlinerEngine(Engine):
     name = "gliner"
 
     def __init__(self):
+        import torch
         from gliner import GLiNER
 
+        # Measured on the real model (a 4000-character chunk, 4 cores): one torch thread per window, several
+        # windows at the same time, is 1.4 times faster than the default torch threads on one window after the
+        # other, with the same result; torch itself gains nothing above 2 threads, and 8 threads were 8 times
+        # slower (85 s for 10 s). The windows go through ONE pool shared by every request, so several requests
+        # at once never use more than WORKERS cores.
+        torch.set_num_threads(TORCH_THREADS)
         self._model = GLiNER.from_pretrained(MODEL)
 
-    def extract(self, text):
+    def extract(self, text, should_stop=None):
+        labels = list(DESCRIPTIONS)
+        pool = _shared_pool()
+        jobs = [(start, text[start:end], pool.submit(self._model.predict_entities, text[start:end], labels,
+                                                     threshold=THRESHOLD))
+                for start, end in _windows(text)]
         found = {}
-        start = 0
-        while start < len(text):
-            end = min(len(text), start + WINDOW)
-            window = text[start:end]
-            for e in self._model.predict_entities(window, list(DESCRIPTIONS), threshold=THRESHOLD):
+        for start, window, future in jobs:
+            if should_stop is not None and should_stop():
+                # Nobody waits for the answer: do not start the windows that have not begun.
+                for _, _, pending in jobs:
+                    pending.cancel()
+                break
+            for e in future.result():
                 label = DESCRIPTIONS.get(e["label"])
                 if label is None or float(e["score"]) < MIN_SCORE.get(label, THRESHOLD):
                     continue
@@ -66,8 +87,28 @@ class GlinerEngine(Engine):
                     continue
                 key = (label, start + e["start"], start + e["end"])
                 found[key] = max(found.get(key, 0.0), float(e["score"]))
-            if end == len(text):
-                break
-            start = end - OVERLAP
         return [{"label": k[0], "start": k[1], "end": k[2], "score": s} for k, s in sorted(found.items(),
                 key=lambda item: item[0][1])]
+
+
+def _windows(text):
+    """The (start, end) of each window: WINDOW characters, each one starting OVERLAP before the previous one ends."""
+    start = 0
+    while start < len(text):
+        end = min(len(text), start + WINDOW)
+        yield start, end
+        if end == len(text):
+            return
+        start = end - OVERLAP
+
+
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _shared_pool():
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is None:
+            _POOL = ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix="ner")
+        return _POOL

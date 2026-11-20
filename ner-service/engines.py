@@ -13,7 +13,10 @@ LABELS = ("PERSON", "ADDRESS", "BIRTH_DATE", "SALARY", "HEALTH", "ID_NUMBER",
 class Engine:
     name = "base"
 
-    def extract(self, text):
+    def extract(self, text, should_stop=None):
+        """Entities of ``text``. ``should_stop`` (a function without argument, or None) says that nobody waits
+        for the answer any more: an engine that works window by window may then stop early and return what it
+        has, the caller discards it."""
         raise NotImplementedError
 
 
@@ -23,7 +26,7 @@ class FakeEngine(Engine):
     name = "fake"
     _NAME = "Camille Moreau"
 
-    def extract(self, text):
+    def extract(self, text, should_stop=None):
         entities = []
         start = text.find(self._NAME)
         while start != -1:

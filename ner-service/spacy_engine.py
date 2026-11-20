@@ -15,7 +15,7 @@ class SpacyEngine(Engine):
         self._nlp = spacy.load(MODEL, disable=["lemmatizer"])
         self._nlp.max_length = 2_000_000
 
-    def extract(self, text):
+    def extract(self, text, should_stop=None):
         doc = self._nlp(text)
         return [{"label": MAPPING[e.label_], "start": e.start_char, "end": e.end_char, "score": 1.0}
                 for e in doc.ents if e.label_ in MAPPING]

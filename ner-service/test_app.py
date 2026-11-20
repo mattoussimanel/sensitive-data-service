@@ -1,6 +1,8 @@
+import asyncio
 import logging
 import os
 import re
+import time
 
 import pytest
 
@@ -117,6 +119,63 @@ def test_the_start_logs_only_a_duration(monkeypatch, caplog):
     lines = [record.getMessage() for record in caplog.records if record.name == "ner"]
     assert len(lines) == 1
     assert re.fullmatch(r"model ready ms=\d+", lines[0]), lines[0]
+
+
+class GoneClient:
+    """The HTTP request of a client that closed the connection (the Java service gave up)."""
+
+    async def is_disconnected(self):
+        return True
+
+
+def test_a_request_abandoned_by_its_client_stops_the_work_and_logs_only_numbers(monkeypatch, caplog):
+    # D5: after a timeout the Java service closes the connection; the container used to go on computing.
+    seen = {}
+
+    class Waiting(Engine):
+        name = "waiting"
+
+        def extract(self, text, should_stop=None):
+            for _ in range(500):  # up to 5 s
+                if should_stop():
+                    break
+                time.sleep(0.01)
+            seen["stopped"] = should_stop()
+            return [{"label": "PERSON", "start": 0, "end": 3, "score": 0.9}]
+
+    monkeypatch.setattr(ner, "_engine", Waiting())
+
+    with caplog.at_level(logging.INFO, logger="ner"):
+        answer = asyncio.run(ner.entities(ner.EntitiesRequest(text="Camille Moreau " * 100), GoneClient()))
+
+    assert seen["stopped"] is True, "the engine was told to stop"
+    assert answer == {"entities": []}, "nothing is sent to a client that is gone"
+    lines = [record.getMessage() for record in caplog.records if record.name == "ner"]
+    assert len(lines) == 1
+    assert re.fullmatch(r"abandoned chars=\d+ ms=\d+", lines[0]), lines[0]
+    assert "Camille" not in caplog.text
+
+
+def test_a_client_that_stays_is_never_told_to_stop(monkeypatch):
+    seen = {}
+
+    class Quick(Engine):
+        name = "quick"
+
+        def extract(self, text, should_stop=None):
+            seen["stop"] = should_stop()
+            return []
+
+    class Present:
+        async def is_disconnected(self):
+            return False
+
+    monkeypatch.setattr(ner, "_engine", Quick())
+
+    answer = asyncio.run(ner.entities(ner.EntitiesRequest(text="texte"), Present()))
+
+    assert seen["stop"] is False
+    assert answer == {"entities": []}
 
 
 def test_logs_never_contain_the_text_or_the_entities(caplog):
