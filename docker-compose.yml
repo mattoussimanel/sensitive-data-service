@@ -10,6 +10,9 @@ services:
       LIMITS_MAX_TEXT_CHARS: "1000000"
       LIMITS_MAX_DOCUMENT_SECONDS: "60"
       LIMITS_MAX_DECOMPRESSED_MB: "200"
+      # Document requests taken at the same time (the next one gets a 503 and a Retry-After); 0 = no limit.
+      LOAD_MAX_CONCURRENT_REQUESTS: ${LOAD_MAX_CONCURRENT_REQUESTS:-4}
+      LOAD_RETRY_AFTER_SECONDS: ${LOAD_RETRY_AFTER_SECONDS:-10}
       # LLM detector: taken from your shell, empty means "not configured".
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}

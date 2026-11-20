@@ -78,6 +78,9 @@ public class RedactController {
             @ApiResponse(responseCode = "422", description = "Redaction refused: truncated document, scan or "
                     + "unreadable file, a rotated page to redact, or a requested detector that did not run to "
                     + "the end",
+                    content = @Content(mediaType = "application/problem+json")),
+            @ApiResponse(responseCode = "503", description = "Too many documents are being analysed: nothing was "
+                    + "analysed, retry after the delay of the Retry-After header",
                     content = @Content(mediaType = "application/problem+json"))})
     public ResponseEntity<byte[]> redact(
             @Parameter(description = "The PDF file to redact")

@@ -43,6 +43,13 @@ limits:
   max-document-seconds: 60
   max-decompressed-mb: 200
 
+# How many document requests are taken at the same time. The next one is refused at once with a 503 and a
+# Retry-After (no queue). 4 is a starting value, tune it on the target machine: the NER is the bottleneck and an
+# upload stays in memory. 0 = no limit.
+load:
+  max-concurrent-requests: ${LOAD_MAX_CONCURRENT_REQUESTS:4}
+  retry-after-seconds: ${LOAD_RETRY_AFTER_SECONDS:10}
+
 scoring:
   medium-from: 30
   high-from: 70

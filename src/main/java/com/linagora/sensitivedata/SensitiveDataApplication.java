@@ -6,13 +6,14 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 import com.linagora.sensitivedata.config.LimitsProperties;
 import com.linagora.sensitivedata.config.LlmProperties;
+import com.linagora.sensitivedata.config.LoadProperties;
 import com.linagora.sensitivedata.config.NerProperties;
 import com.linagora.sensitivedata.config.ScoringProperties;
 import com.linagora.sensitivedata.config.SecurityProperties;
 
 @SpringBootApplication
 @EnableConfigurationProperties({ LimitsProperties.class, ScoringProperties.class,
-        LlmProperties.class, NerProperties.class, SecurityProperties.class })
+        LlmProperties.class, NerProperties.class, SecurityProperties.class, LoadProperties.class })
 public class SensitiveDataApplication {
 
     public static void main(String[] args) {
