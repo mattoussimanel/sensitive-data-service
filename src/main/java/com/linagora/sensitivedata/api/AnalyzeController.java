@@ -28,6 +28,7 @@ import com.linagora.sensitivedata.api.dto.AnalyzeResponse;
 import com.linagora.sensitivedata.api.dto.FileResult;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.DetectorName;
+import com.linagora.sensitivedata.domain.ReasonCode;
 
 @RestController
 @Tag(name = "analysis")
@@ -64,15 +65,22 @@ public class AnalyzeController {
             @Parameter(description = "Return the position (page, start, end) of each finding. Default: true")
             @RequestParam(name = "include_locations", defaultValue = "true") final boolean includeLocations,
             @Parameter(description = "Optional identifier echoed in the answer, to follow a request in the logs")
-            @RequestHeader(name = "X-Request-Id", required = false) final String requestId) {
+            @RequestHeader(name = "X-Request-Id", required = false) final String requestId,
+            @Parameter(description = "Optional identifiers of your own for the files, comma-separated, in the order "
+                    + "of the files (1 to 128 characters among letters, digits and . _ : -). Echoed as "
+                    + "`document_id` in each result, never written to the logs. Another number of identifiers "
+                    + "than files, or an invalid one, is a 400")
+            @RequestParam(name = "document_ids", required = false) final String documentIds) {
         final AnalysisOptions options = new AnalysisOptions(
                 parse(detectors, "detectors", DetectorName.class),
                 parse(categories, "categories", Category.class),
                 includeLocations);
+        final List<String> ids = parseDocumentIds(documentIds, files.size());
 
         final List<FileResult> results = new ArrayList<>();
-        for (final MultipartFile file : files) {
-            results.add(analyzeOne(file, options));
+        for (int i = 0; i < files.size(); i++) {
+            final FileResult result = analyzeOne(files.get(i), options);
+            results.add(ids.isEmpty() ? result : result.withDocumentId(ids.get(i)));
         }
         return new AnalyzeResponse(requestIdOrNew(requestId), SCHEMA_VERSION, results);
     }
@@ -82,8 +90,31 @@ public class AnalyzeController {
         try {
             return analysisService.analyze(name, file.getBytes(), options);
         } catch (IOException e) {
-            return FileResult.error(name, "could not read the uploaded file");
+            return FileResult.error(name, ReasonCode.UPLOAD_UNREADABLE);
         }
+    }
+
+    /**
+     * The identifiers of the caller, one per file and in the same order; empty when none was sent. The value is
+     * never put in a message: an invalid list is refused naming only the parameter.
+     */
+    static List<String> parseDocumentIds(final String value, final int fileCount) {
+        if (value == null || value.isBlank()) {
+            return List.of();
+        }
+        final String[] tokens = value.split(",", -1);
+        if (tokens.length != fileCount) {
+            throw new InvalidParameterException("document_ids");
+        }
+        final List<String> ids = new ArrayList<>();
+        for (final String token : tokens) {
+            final String id = token.trim();
+            if (!RequestIdFilter.isSafe(id)) {
+                throw new InvalidParameterException("document_ids");
+            }
+            ids.add(id);
+        }
+        return ids;
     }
 
     /** Keeps only the file name: no directory part, whatever the separator. */

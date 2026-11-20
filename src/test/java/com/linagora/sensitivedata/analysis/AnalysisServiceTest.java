@@ -40,6 +40,7 @@ import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.EntityType;
 import com.linagora.sensitivedata.domain.Level;
 import com.linagora.sensitivedata.domain.Match;
+import com.linagora.sensitivedata.domain.ReasonCode;
 import com.linagora.sensitivedata.extraction.CsvExtractor;
 import com.linagora.sensitivedata.extraction.DocxExtractor;
 import com.linagora.sensitivedata.extraction.ExtractorRegistry;
@@ -103,6 +104,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("unsupported format", result.reason());
+        assertEquals(ReasonCode.UNSUPPORTED_FORMAT, result.reasonCode());
         assertNull(result.level());
         assertNull(result.score());
     }
@@ -121,6 +123,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("empty file", result.reason());
+        assertEquals(ReasonCode.EMPTY_FILE, result.reasonCode());
         assertNull(result.level());
     }
 
@@ -130,6 +133,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("no readable text", result.reason());
+        assertEquals(ReasonCode.NO_READABLE_TEXT, result.reasonCode());
         assertNull(result.level());
     }
 
@@ -142,6 +146,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("file too large", result.reason());
+        assertEquals(ReasonCode.FILE_TOO_LARGE, result.reasonCode());
     }
 
     @Test
@@ -156,6 +161,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("no readable text", result.reason());
+        assertEquals(ReasonCode.NO_READABLE_TEXT, result.reasonCode());
         assertNull(result.level());
     }
 
@@ -165,6 +171,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("corrupted file", result.reason());
+        assertEquals(ReasonCode.CORRUPTED_FILE, result.reasonCode());
     }
 
     @Test
@@ -181,6 +188,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("decompressed size exceeds limit", result.reason());
+        assertEquals(ReasonCode.DECOMPRESSED_SIZE_EXCEEDED, result.reasonCode());
     }
 
     @Test
@@ -295,6 +303,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.skipped, result.status());
         assertEquals("no requested detector available", result.reason());
+        assertEquals(ReasonCode.NO_DETECTOR_AVAILABLE, result.reasonCode());
         assertNull(result.level());
     }
 
@@ -367,6 +376,7 @@ class AnalysisServiceTest {
 
         assertEquals(FileResult.Status.error, result.status());
         assertEquals("internal error", result.reason());
+        assertEquals(ReasonCode.INTERNAL_ERROR, result.reasonCode());
         assertNull(result.level());
         assertFalse(new ObjectMapper().writeValueAsString(result).contains("285057512345623"));
     }

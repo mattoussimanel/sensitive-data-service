@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -66,6 +68,8 @@ class AnalyzeControllerTest {
                 .andExpect(jsonPath("$.results[1].filename").value("bad.pdf"))
                 .andExpect(jsonPath("$.results[1].status").value("skipped"))
                 .andExpect(jsonPath("$.results[1].reason").value("corrupted file"))
+                .andExpect(jsonPath("$.results[1].reason_code").value("CORRUPTED_FILE"))
+                .andExpect(jsonPath("$.results[0].reason_code").doesNotExist())
                 .andExpect(jsonPath("$.results[1].level").doesNotExist());
     }
 
@@ -83,6 +87,52 @@ class AnalyzeControllerTest {
                 .andExpect(jsonPath("$.results[0].level").doesNotExist())
                 .andExpect(jsonPath("$.results[0].score").doesNotExist())
                 .andExpect(jsonPath("$.results[0].findings", hasSize(2)));
+    }
+
+    /** D6: the caller's own identifiers come back in the order of the files, for analysed and skipped files. */
+    @Test
+    void documentIdsComeBackInTheOrderOfTheFiles() throws Exception {
+        mockMvc.perform(post(file("a.txt", PAYSLIP), file("bad.pdf", "not a pdf"))
+                .param("detectors", "rules").param("document_ids", "doc-1,Drive:node_2.v3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[0].document_id").value("doc-1"))
+                .andExpect(jsonPath("$.results[1].document_id").value("Drive:node_2.v3"))
+                .andExpect(jsonPath("$.results[1].status").value("skipped"));
+    }
+
+    @Test
+    void withoutDocumentIdsNoResultHasOne() throws Exception {
+        mockMvc.perform(post(file("a.txt", PAYSLIP)).param("detectors", "rules"))
+                .andExpect(jsonPath("$.results[0].document_id").doesNotExist());
+    }
+
+    @Test
+    void spacesAroundADocumentIdAreIgnored() throws Exception {
+        mockMvc.perform(post(file("a.txt", PAYSLIP), file("b.txt", PAYSLIP)).param("detectors", "rules")
+                .param("document_ids", " one , two "))
+                .andExpect(jsonPath("$.results[0].document_id").value("one"))
+                .andExpect(jsonPath("$.results[1].document_id").value("two"));
+    }
+
+    /** Same characters and length as X-Request-Id; anything else, or a wrong count, is a 400 naming the parameter. */
+    @ParameterizedTest
+    @ValueSource(strings = {"doc 1,doc2", "doc<1>,doc2", "doc1,", ",doc2", "doc1,,doc2", "doc1",
+            "doc1,doc2,doc3", "déjà,doc2"})
+    void anInvalidListOfDocumentIdsIsABadRequestThatNeverEchoesTheValue(final String documentIds) throws Exception {
+        mockMvc.perform(post(file("a.txt", PAYSLIP), file("b.txt", PAYSLIP)).param("document_ids", documentIds))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'document_ids'"));
+    }
+
+    @Test
+    void aDocumentIdOf129CharactersIsRefusedAndOneOf128IsKept() throws Exception {
+        mockMvc.perform(post(file("a.txt", PAYSLIP)).param("document_ids", "x".repeat(129)))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(file("a.txt", PAYSLIP)).param("detectors", "rules")
+                .param("document_ids", "x".repeat(128)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[0].document_id").value("x".repeat(128)));
     }
 
     @Test
@@ -211,5 +261,43 @@ class AnalyzeControllerTest {
                     || line.contains("285057512345623") || line.contains("2 85 05 75"), line);
         }
         assertTrue(appender.list.size() > 0);
+    }
+
+    /**
+     * D6, specification 3.1 and 3.2: the identifier the caller gives is data of the caller, never written to the
+     * logs: not in a message, not in an exception message, not in the context of a log line. Valid and invalid.
+     */
+    @Test
+    void documentIdsAreNeverWrittenToTheLogs() throws Exception {
+        final String valid = "SECRETDOC-98765";
+        final String invalid = "SECRET DOC 98765<x>";
+        final Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        final Level previous = root.getLevel();
+        final ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        root.addAppender(appender);
+        root.setLevel(Level.DEBUG);
+        try {
+            mockMvc.perform(post(file("a.txt", PAYSLIP)).param("document_ids", valid))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post(file("bad.pdf", "not a pdf")).param("document_ids", valid))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post(file("a.txt", PAYSLIP)).param("document_ids", invalid))
+                    .andExpect(status().isBadRequest());
+        } finally {
+            root.detachAppender(appender);
+            root.setLevel(previous);
+        }
+
+        assertFalse(appender.list.isEmpty(), "the test must capture some logs to mean anything");
+        for (final ILoggingEvent event : appender.list) {
+            final StringBuilder text = new StringBuilder(event.getFormattedMessage());
+            text.append(event.getMDCPropertyMap());
+            for (IThrowableProxy proxy = event.getThrowableProxy(); proxy != null; proxy = proxy.getCause()) {
+                text.append(proxy.getMessage());
+            }
+            final String line = text.toString();
+            assertFalse(line.contains("SECRET") || line.contains("98765"), line);
+        }
     }
 }

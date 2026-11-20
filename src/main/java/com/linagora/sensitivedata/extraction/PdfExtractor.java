@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import com.linagora.sensitivedata.domain.AreaMatch;
 import com.linagora.sensitivedata.domain.DocumentText;
 import com.linagora.sensitivedata.domain.PageText;
+import com.linagora.sensitivedata.domain.ReasonCode;
 
 @Component
 public class PdfExtractor implements TextExtractor {
@@ -44,13 +45,13 @@ public class PdfExtractor implements TextExtractor {
             areas = new ArrayList<>(fields);
             areas.addAll(PdfSignatureImages.read(document, fields));
         } catch (InvalidPasswordException e) {
-            throw new UnreadableDocumentException("password protected");
+            throw new UnreadableDocumentException(ReasonCode.PASSWORD_PROTECTED);
         } catch (IOException | RuntimeException e) {
-            throw new UnreadableDocumentException("corrupted file");
+            throw new UnreadableDocumentException(ReasonCode.CORRUPTED_FILE);
         }
         if (!hasText) {
             // Scan or empty PDF: never reported as "no sensitive data".
-            throw new UnreadableDocumentException("no readable text");
+            throw new UnreadableDocumentException(ReasonCode.NO_READABLE_TEXT);
         }
         return new DocumentText(pages, areas);
     }
