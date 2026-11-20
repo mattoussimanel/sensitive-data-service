@@ -32,7 +32,7 @@ only), and, when an LLM gateway is configured, short excerpts are sent to that g
 5. Whatever could not be analysed is reported (`skipped`, `truncated`, `detectors`), never
    returned as LOW.
 6. The API contract defined at the start of the project is kept as is; it can only change by
-   explicit agreement of the architect.
+   decision of the project owner, recorded in `decisions.md` with its reason.
 7. Java with Spring Boot; delivered as a Docker image; code hosted in a repository; AGPL licence.
 
 ## 4. API contract
@@ -84,7 +84,7 @@ Optional parameters of `/v1/analyze` and `/v1/redact`:
 - `detectors` says which detectors actually ran; if the LLM is unavailable the response shows it
   instead of hiding it.
 
-### 4.2 Proposed additions (compatible with the brief, to be validated with Walid)
+### 4.2 Proposed additions (compatible with the brief, decided by the project owner in `decisions.md`)
 
 1. `/v1/analyze` answers 200 with a status per file; 4xx only for a malformed request. Global
    errors use `application/problem+json`.
