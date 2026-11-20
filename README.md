@@ -356,7 +356,10 @@ file has not run**: the repository is on GitHub. Dependabot proposes dependency 
 **Security.** Besides the privacy rules above: each request is logged as one line (method, path,
 status, duration) with its identifier, never content; limits on size, text, time and unzipped size;
 optional protection of the two document routes with an API key (`API_KEY`, header `X-API-Key`, answer
-401 otherwise); uploads below the size limit stay in memory; secrets only in the environment.
+401 otherwise); without `API_KEY` the service writes a warning at start (the routes are then open to
+anyone who can reach the port), and `SECURITY_REQUIRE_API_KEY=true` makes it refuse to start without a
+key, for a production deployment; uploads below the size limit stay in memory; secrets only in the
+environment.
 SonarQube found two regular expressions that were very slow on hostile text: they were fixed, and a
 test now guards each.
 

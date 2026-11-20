@@ -24,6 +24,8 @@ services:
       NER_TIMEOUT_SECONDS: ${NER_TIMEOUT_SECONDS:-30}
       # Optional protection: when set, /v1/analyze and /v1/redact require the X-API-Key header.
       API_KEY: ${API_KEY:-}
+      # true: refuse to start without API_KEY. false (default): only a warning in the log.
+      SECURITY_REQUIRE_API_KEY: ${SECURITY_REQUIRE_API_KEY:-false}
     # Starts once the NER model is loaded (see the healthcheck below): the first document no longer
     # waits for the model, and `docker compose up -d` returns when everything is usable.
     depends_on:
