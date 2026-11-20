@@ -24,9 +24,10 @@ model took 25 s here), then one line per request, for example `entities=6 chars=
 hold **numbers only**, never the text of a request nor of an entity: the tests fix the exact format
 (`entities=<n> chars=<n> ms=<n>`). Until this was fixed the logger had no level of its own, it
 inherited the root level (WARNING) and none of these lines was ever shown, although this README
-said so. Each request is also preceded by two uvicorn warnings ("Unsupported upgrade request", "No
-supported WebSocket library"): they come from the Java HTTP client asking for an HTTP/2 upgrade and
-are harmless, but they are noise.
+said so. Each request used to be preceded by two uvicorn warnings ("Unsupported upgrade request", "No
+supported WebSocket library"): the Java HTTP client asked for an HTTP/2 upgrade. It now speaks HTTP/1.1
+only (`NerDetector`, fixed by a test), so these warnings are no longer expected: if they come back,
+something calls the container with another client.
 
 ## Dependencies and their security
 

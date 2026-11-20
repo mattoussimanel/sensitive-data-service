@@ -36,6 +36,7 @@ class NerDetectorTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final List<String> receivedTexts = new CopyOnWriteArrayList<>();
+    private final List<String> receivedUpgrades = new CopyOnWriteArrayList<>();
 
     private HttpServer container;
     private int status;
@@ -52,6 +53,7 @@ class NerDetectorTest {
         container.createContext("/entities", exchange -> {
             final String text = mapper.readTree(exchange.getRequestBody()).get("text").asText();
             receivedTexts.add(text);
+            receivedUpgrades.add(String.valueOf(exchange.getRequestHeaders().getFirst("Upgrade")));
             try {
                 Thread.sleep(delayMillis);
             } catch (InterruptedException e) {
@@ -102,6 +104,17 @@ class NerDetectorTest {
     private NerDetector detector(final int timeoutSeconds) {
         return new NerDetector(new NerProperties("http://127.0.0.1:" + container.getAddress().getPort(),
                 timeoutSeconds));
+    }
+
+    /**
+     * The container (uvicorn) is plain HTTP/1.1: the Java client's default is to ask for an upgrade to HTTP/2
+     * ("Upgrade: h2c"), which uvicorn answered with a warning before every request.
+     */
+    @Test
+    void theRequestsAreHttp11WithoutAnUpgradeRequest() {
+        detector(5).detect(pages("Bonjour " + NAME));
+
+        assertEquals(List.of("null"), receivedUpgrades, "no Upgrade header, got " + receivedUpgrades);
     }
 
     private static DocumentText pages(final String... texts) {
