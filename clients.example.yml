@@ -1,0 +1,22 @@
+# One entry per client (LinShare, Twake Drive, Twake Mail...). Copy this file to clients.yml (next to the jar, or
+# /config/clients.yml in a container). clients.yml is ignored by git: never commit a real key.
+#
+# Each client sends its own key in the X-API-Key header. The key says who is calling and which policy applies.
+# The score and the level are the same for everybody; only the recommended `decision` differs.
+#
+# `policy` is optional. What is not written keeps the default: LOW allow, MEDIUM review, HIGH block.
+#   levels            what to recommend at each level: allow, redact, block or review
+#   block-types       types that block whatever the level (for example an IBAN)
+#   review-categories categories that ask for a person even when the level is low
+# An analysis that is not complete is always `review` (or `block` if a blocked type was found): never `allow`.
+security:
+  clients:
+    - name: linshare
+      api-key: ${CLIENT_LINSHARE_KEY}
+      policy:
+        levels:
+          MEDIUM: redact
+        block-types: [FR_NIR, IBAN]
+        review-categories: [HEALTH]
+    - name: twake-drive
+      api-key: ${CLIENT_TWAKE_DRIVE_KEY}

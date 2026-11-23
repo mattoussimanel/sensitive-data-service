@@ -141,6 +141,26 @@ class AnalyzeControllerTest {
                 .andExpect(jsonPath("$.results[0].complete").value(true));
     }
 
+    /** D10: an open service has one client, "default", whose policy is: low allow, medium review, high block. */
+    @Test
+    void theDefaultClientGetsTheDefaultDecision() throws Exception {
+        mockMvc.perform(post(file("payslip.txt", PAYSLIP)).param("detectors", "rules"))
+                .andExpect(jsonPath("$.results[0].level").value("HIGH"))
+                .andExpect(jsonPath("$.results[0].decision").value("block"))
+                .andExpect(jsonPath("$.results[0].decision_reasons[0]").value("LEVEL_HIGH"));
+        mockMvc.perform(post(file("note.txt", "Rien de personnel ici, seulement un texte banal.")).param("detectors", "rules"))
+                .andExpect(jsonPath("$.results[0].level").value("LOW"))
+                .andExpect(jsonPath("$.results[0].decision").value("allow"));
+    }
+
+    @Test
+    void anIncompleteAnalysisIsAReviewNeverAnAllow() throws Exception {
+        mockMvc.perform(post(file("note.txt", "Rien de personnel ici, seulement un texte banal.")))
+                .andExpect(jsonPath("$.results[0].complete").value(false))
+                .andExpect(jsonPath("$.results[0].decision").value("review"))
+                .andExpect(jsonPath("$.results[0].decision_reasons[0]").value("INCOMPLETE_ANALYSIS"));
+    }
+
     @Test
     void responseNeverContainsTheValues() throws Exception {
         mockMvc.perform(post(file("payslip.txt", PAYSLIP)))

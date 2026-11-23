@@ -99,6 +99,30 @@ detectors that did finish stay in the answer. An absent level means "unknown", n
 fails keeps the level (it only raises it) but makes `complete` `false`; an LLM that is not configured does
 not count. Read `complete` before `level`.
 
+## Clients and decisions
+
+Each product that calls the service (LinShare, Twake Drive, Twake Mail...) can have **its own API key**, which
+says who it is and which policy applies. The score and the level are the same for everybody; only the
+**recommended decision** differs, in `decision` (`allow`, `redact`, `block` or `review`) with `decision_reasons`
+(stable codes: `LEVEL_HIGH`, `TYPE_IBAN`, `CATEGORY_HEALTH`, `INCOMPLETE_ANALYSIS`...). **The service recommends,
+the caller applies**: the service blocks nothing itself. A file that was not analysed has no decision.
+
+- **Default table** (for the single key `API_KEY`, for an open service, and for a client that writes no policy):
+  `LOW` allow, `MEDIUM` review, `HIGH` block.
+- **An analysis that is not complete is never `allow`**: it is `review`, or `block` if a type the client blocks was
+  found (what was found is enough). A level that is absent is `review` as well.
+- **A policy** can change the action at each level (`levels`), name types that block whatever the level
+  (`block-types`, for example `IBAN`) and categories that ask for a person even when the level is low
+  (`review-categories`, for example `HEALTH`).
+- **Where the clients are written:** `security.clients` in a file that is **not in the repository**: copy
+  `clients.example.yml` to `clients.yml` (next to the jar, or `/config/clients.yml` in a container). The keys come
+  from environment variables (`${CLIENT_LINSHARE_KEY}`), never from the file itself. `clients.yml` is ignored by git.
+- **Rules:** a client name is short (letters, digits, `. _ -`) and is not `default`; two clients with the same name or
+  the same key refuse the start; a client whose key is not set can never be authenticated (an empty key opens nothing).
+  Keys are compared in constant time and are never written to a log or an answer.
+- **Not done:** a quota of requests per client (the limit of 4 requests in progress is shared by everybody), and a
+  decision made by the service itself (it recommends only).
+
 ## Configuration
 
 Settings are in `src/main/resources/application.yml`. Any of them can be overridden with an
@@ -434,8 +458,10 @@ so (`complete`, `detectors`, `reason_code`).
   religion and fingerprint with its French labels, and the rules now know English birth dates ("date of
   birth", "born on 3 July 1990", "DOB") and "your username is x". Not covered: national formats outside
   France (a UK plate, a UK national insurance number), and no English labels were tried for the NER.
-- **Identity per client.** One optional API key for everybody: no identity per client, no quota, and no
-  per-client policy (allow, redact, block, review).
+- **Identity per client.** Each client can have its own key and policy (see Clients and decisions), but there is no
+  quota per client: the limit of 4 requests in progress is shared, so one client can take every place. The
+  default table (low allow, medium review, high block) is a starting proposal, not validated by the teams of the
+  clients.
 - **Rate limiting.** The service limits the number of requests **in progress**, not the rate per client.
   It is meant to run behind the company's gateway, which should limit the rate.
 - **Language of the interface.** The web page is in English only, with no language choice.

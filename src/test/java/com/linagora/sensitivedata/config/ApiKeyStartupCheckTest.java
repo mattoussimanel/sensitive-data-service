@@ -68,6 +68,30 @@ class ApiKeyStartupCheckTest {
         assertTrue(logs.list.isEmpty(), "no log line when a key is set");
     }
 
+    /** D10: the key of a client is a key: a service with clients is not open, so nothing to warn about. */
+    @Test
+    void theKeyOfAClientCountsAsAKey() {
+        final ClientsProperties clients = new ClientsProperties(
+                java.util.List.of(new ClientsProperties.Client("linshare", "k-linshare", null)));
+
+        new ApiKeyStartupCheck(new SecurityProperties("", false), clients).check();
+        new ApiKeyStartupCheck(new SecurityProperties("", true), clients).check();
+
+        assertTrue(logs.list.isEmpty());
+    }
+
+    @Test
+    void aClientWhoseKeyIsNotSetDoesNotMakeTheServiceProtected() {
+        final ClientsProperties clients = new ClientsProperties(
+                java.util.List.of(new ClientsProperties.Client("linshare", "", null)));
+
+        new ApiKeyStartupCheck(new SecurityProperties("", false), clients).check();
+
+        assertEquals(1, logs.list.size(), "still open: one warning");
+        assertThrows(IllegalStateException.class,
+                () -> new ApiKeyStartupCheck(new SecurityProperties("", true), clients).check());
+    }
+
     @Test
     void withoutAKeyAndTheOptionTheServiceRefusesToStart() {
         final IllegalStateException refused = assertThrows(IllegalStateException.class,

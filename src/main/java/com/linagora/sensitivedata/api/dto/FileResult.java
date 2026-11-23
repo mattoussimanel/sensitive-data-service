@@ -6,6 +6,7 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.linagora.sensitivedata.domain.Category;
+import com.linagora.sensitivedata.domain.Decision;
 import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.domain.Level;
 import com.linagora.sensitivedata.domain.ReasonCode;
@@ -36,6 +37,8 @@ public record FileResult(
         @JsonProperty("detectors_not_run") List<DetectorName> detectorsNotRun,
         Boolean truncated,
         Boolean complete,
+        Decision decision,
+        @JsonProperty("decision_reasons") List<String> decisionReasons,
         Timings timings) {
 
     public enum Status { analyzed, skipped, error }
@@ -59,12 +62,18 @@ public record FileResult(
 
     private static FileResult refused(final String filename, final Status status, final ReasonCode code) {
         return new FileResult(filename, null, status, code.text(), code, null, null, null, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null, null, null, null);
     }
 
     /** The same result with the identifier the caller gave for this file. */
     public FileResult withDocumentId(final String id) {
         return new FileResult(filename, id, status, reason, reasonCode, score, level, categories, summary, findings,
-                locations, detectors, detectorsNotRun, truncated, complete, timings);
+                locations, detectors, detectorsNotRun, truncated, complete, decision, decisionReasons, timings);
+    }
+
+    /** The same result with what the service recommends for the client that asked (null: no decision). */
+    public FileResult withDecision(final Decision recommended, final List<String> why) {
+        return new FileResult(filename, documentId, status, reason, reasonCode, score, level, categories, summary,
+                findings, locations, detectors, detectorsNotRun, truncated, complete, recommended, why, timings);
     }
 }

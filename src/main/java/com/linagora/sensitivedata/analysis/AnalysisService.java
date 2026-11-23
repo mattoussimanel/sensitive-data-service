@@ -242,7 +242,7 @@ public class AnalysisService {
         return new FileResult(name, null, FileResult.Status.analyzed, null, null,
                 score == null ? null : score.score(), score == null ? null : score.level(),
                 List.copyOf(categories), summary(states), findings, locations, states, notRun, truncated, complete,
-                timings);
+                null, null, timings);
     }
 
     /**
