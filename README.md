@@ -161,7 +161,13 @@ Open `http://localhost:8080/` once the service runs. One page, in plain HTML, CS
 read one card per file (level with its word and score, categories, findings with counts and
 detector, state and timing of each detector, skipped or truncated reasons), and for a PDF choose
 a style and **Redact and download**. It shows only what the API returns, so never a detected
-value. Files stay in the browser's memory; nothing is stored. The NER model is loaded when its
+value. Files stay in the browser's memory; nothing is stored. **The page is in French and in English**: the
+buttons **FR** and **EN** in the header switch it, and what was already shown (results, messages, state) is shown
+again in the chosen language. Without a choice, the language of the browser is used (French for a French browser,
+English otherwise), and `?lang=fr` or `?lang=en` in the address forces one. The choice is not stored (the page keeps
+nothing in the browser). The messages are in `i18n.js`, one line per message in each language; a test checks that
+both languages have exactly the same messages and that every level, category, reason code and detector state of the
+API has a translation. The NER model is loaded when its
 container starts and the service starts after it (a health check in `docker-compose.yml`), so the
 first analysis is no slower than the next ones apart from a second or two for the JVM (1.6 s for
 the demo payslip, measured; it used to take 22 to 31 s and the NER timed out).
@@ -438,8 +444,7 @@ so (`complete`, `detectors`, `reason_code`).
   else (a DOCX, a CSV or a TXT gets a 415; they can be analysed, not redacted). A scanned document, or a PDF with no
   text layer, is not read: there is **no OCR**, the file is `skipped` with `NO_READABLE_TEXT` and has no level.
 - **Left as they are on purpose** (decision of the project owner, 23 November 2026): the policies of the clients are
-  read at start-up only, the web page is in English only, and there is no quota per client. Each one is described in
-  its own bullet below.
+  read at start-up only, and there is no quota per client. Each one is described in its own bullet below.
 - **A long document does not fit in 60 seconds.** The 60 seconds are the budget of the **whole document**:
   the rules, the NER and the LLM run at the same time and a detector that is late is stopped and keeps
   what it had found, with the state `timeout`. But the NER is slow: measured on the development machine
@@ -489,8 +494,10 @@ so (`complete`, `detectors`, `reason_code`).
   clients (LinShare, Twake).
 - **Rate limiting.** The service limits the number of requests **in progress**, not the rate per client.
   It is meant to run behind the company's gateway, which should limit the rate.
-- **Language of the interface.** The web page is in English only, with no language choice. Deliberately left as
-  it is for v1 (decision of the project owner, 23 November 2026).
+- **Language of the interface.** The web page is in French and English (see Web page). Only the text of the page is
+  translated: the types (`IBAN`, `FR_NIR`), the detector names and the figures are values of the API and are shown
+  as they are, and a refusal text that the page does not know is shown as the service wrote it, in English. The
+  choice is not remembered between visits.
 - **Policies are read at start-up only.** Changing `clients.yml` (a key, a level, a blocked type) needs a restart
   of the service: there is no reload without restart. Deliberately left as it is for v1 (same decision): for a
   security setting, a restart is the safer way to be sure which policy is running.
