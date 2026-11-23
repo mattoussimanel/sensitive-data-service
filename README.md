@@ -435,24 +435,28 @@ so (`complete`, `detectors`, `reason_code`).
   `load.max-concurrent-requests` (environment variable `LOAD_MAX_CONCURRENT_REQUESTS`, default 4,
   `LoadProperties`). Measured: with four big uploads running, a fifth request is refused in 10 ms with a
   **503 and `Retry-After: 10`**, and nothing is analysed. 4 is a starting value, **not tuned for your
-  machine**, and it protects the memory only **within these bounds**:
-  - **It counts requests, not bytes.** The measures below used **one 45 MB file per request**. A request
-    may carry several files up to `limits.max-request-mb` (**500 MB**): four such requests are 2 GB of
-    uploads, about 10 GB of heap by the rule below, and nothing in the service stops them. To bound the
-    memory, lower `LIMITS_MAX_REQUEST_MB` (to the size of one file, 50, if callers send one file at a time)
-    or the limit of 4.
+  machine**. The places alone do not protect the memory, so a **second limit counts bytes**:
+  - **A budget of bytes.** The uploads of the requests in progress, counted by their `Content-Length`, never
+    exceed `load.max-inflight-mb` (`LOAD_MAX_INFLIGHT_MB`; `0`, the default, means **a sixth of the heap**; a
+    negative value means no limit). A request that does not fit **now** gets a 503 with `Retry-After`; one that is
+    **larger than the whole budget** could never fit and gets a **413**. A request without a length counts as one
+    file (`limits.max-file-mb`). With the 1.5 GB of heap of `docker-compose.yml` the budget is 256 MB. This
+    replaces the need to lower `LIMITS_MAX_REQUEST_MB`: a 500 MB request is refused on its own (413) unless
+    the budget is raised.
+  - **Why a sixth.** Uploads stay in memory, and the memory needed was measured at about **five times the size of
+    the uploads in flight**: with four simultaneous uploads of 45 MB, **512 MB of heap: three of four failed**
+    (HTTP 500); **768 MB: two of four failed**; **1 GB: one run worked, another lost one of four** (the edge);
+    2 GB: all four worked. With the byte budget, six simultaneous uploads of 45 MB on 1 GB of heap gave three
+    answers and three refusals, and **no 500**. The Docker image takes 3/4 of the memory of the container as heap
+    (`-XX:MaxRAMPercentage=75`) and `docker-compose.yml` gives the service 2 GB. If you lower `mem_limit`, the
+    budget follows the heap by itself.
   - **A refused big upload may not read the 503.** The service answers before it has received the body, so
     a client that is still sending 45 MB can get a broken connection instead of the 503 (seen with six
-    simultaneous uploads: two got a reset). A caller must treat a connection reset during an upload like a
+    simultaneous uploads: three got a reset). A caller must treat a connection reset during an upload like a
     503: wait and try again.
-  Uploads stay in memory, so the heap must hold the uploads in progress several times over. Measured with
-  four simultaneous uploads of 45 MB: **512 MB of heap: three of four failed** (HTTP 500, "Unexpected
-  error"); **768 MB: two of four failed**; **1 GB: all four worked in one run and one of four failed in
-  another** (so it is the edge); 2 GB: all four worked. So about **five times the size of the uploads in
-  flight**, with a margin. The Docker image now takes 3/4 of the memory of the container as heap
-  (`-XX:MaxRAMPercentage=75`) and `docker-compose.yml` gives the service 2 GB (1.5 GB of heap). If you lower
-  `mem_limit`, lower `LOAD_MAX_CONCURRENT_REQUESTS`, `LIMITS_MAX_FILE_MB` or `LIMITS_MAX_REQUEST_MB` with
-  it. A request that runs out of memory is an HTTP 500, not a 503.
+  - **Not covered:** the memory used while analysing is not only the upload (copies, the text, the findings), so
+    the factor of five is a measure on the files tested, not a guarantee. A request that still runs out of
+    memory is an HTTP 500, not a 503.
 - **English documents.** The specification promises French and English. Measured on **three** English
   documents (a small sample): the NER finds the names, addresses, birth date, salary, health, union,
   religion and fingerprint with its French labels, and the rules now know English birth dates ("date of

@@ -13,6 +13,8 @@ services:
       # Document requests taken at the same time (the next one gets a 503 and a Retry-After); 0 = no limit.
       LOAD_MAX_CONCURRENT_REQUESTS: ${LOAD_MAX_CONCURRENT_REQUESTS:-4}
       LOAD_RETRY_AFTER_SECONDS: ${LOAD_RETRY_AFTER_SECONDS:-10}
+      # Megabytes of uploads in memory at once (0 = a sixth of the heap, 256 MB with the 2g below).
+      LOAD_MAX_INFLIGHT_MB: ${LOAD_MAX_INFLIGHT_MB:-0}
       # LLM detector: taken from your shell, empty means "not configured".
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
@@ -39,8 +41,8 @@ services:
     # Memory of the service: the JVM takes 3/4 of it as heap (see the Dockerfile). Uploads stay in memory:
     # measured with four simultaneous uploads of 45 MB (the default limit is 4 requests), 768 MB of heap was
     # not enough (two failed with HTTP 500) and 1 GB was at the edge, so 2g leaves a margin (1.5 GB of heap).
-    # The limit counts requests, not bytes: a request may carry up to LIMITS_MAX_REQUEST_MB (500). Lower it
-    # together with LOAD_MAX_CONCURRENT_REQUESTS, LIMITS_MAX_FILE_MB or LIMITS_MAX_REQUEST_MB.
+    # The uploads in flight are also limited in bytes (LOAD_MAX_INFLIGHT_MB, a sixth of the heap by default), so a
+    # request larger than that gets a 413 and one that does not fit now gets a 503, instead of a 500 out of memory.
     mem_limit: 2g
 
   # Entity recognition (names, addresses, ...). It receives the document text, so it is not

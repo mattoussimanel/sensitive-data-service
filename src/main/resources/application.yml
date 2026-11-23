@@ -55,6 +55,10 @@ limits:
 load:
   max-concurrent-requests: ${LOAD_MAX_CONCURRENT_REQUESTS:4}
   retry-after-seconds: ${LOAD_RETRY_AFTER_SECONDS:10}
+  # Megabytes of uploads held in memory at once, all requests together (a request counts for its Content-Length;
+  # one larger than the budget gets a 413, one that does not fit now gets a 503). 0 = a sixth of the heap
+  # (the memory needed was measured at about five times the uploads in flight). Negative = no limit.
+  max-inflight-mb: ${LOAD_MAX_INFLIGHT_MB:0}
 
 scoring:
   medium-from: 30
