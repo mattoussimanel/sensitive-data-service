@@ -17,68 +17,73 @@
           <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <h1>Sensitive data detection</h1>
+        <h1 data-i18n="title">Sensitive data detection</h1>
       </div>
+        <div class="lang" role="group" aria-label="Language" data-i18n-label="lang.label">
+          <button type="button" class="lang-button" data-lang="fr" lang="fr">FR</button>
+          <button type="button" class="lang-button" data-lang="en" lang="en">EN</button>
+        </div>
       </div>
-      <p class="lead">See how sensitive a document is: a level, a score, the categories found and where.
+      <p class="lead" data-i18n="lead">See how sensitive a document is: a level, a score, the categories found and where.
         Nothing is stored, and the detected values are never shown.</p>
-      <ul id="health" class="pills" aria-label="Service state"></ul>
+      <ul id="health" class="pills" aria-label="Service state" data-i18n-label="health.label"></ul>
     </div>
   </header>
 
   <main class="wrap">
     <section class="panel" aria-labelledby="upload-title">
-      <h2 id="upload-title"><span class="step">1</span>Choose files</h2>
+      <h2 id="upload-title"><span class="step">1</span><span data-i18n="step.files">Choose files</span></h2>
 
       <label id="drop" class="drop" for="files">
         <svg class="drop-icon" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <strong>Drop files here</strong>
-        <span>or <span class="link">browse</span> &middot; TXT, CSV, PDF, DOCX</span>
+        <strong data-i18n="drop.title">Drop files here</strong>
+        <span><span data-i18n="drop.or">or</span> <span class="link" data-i18n="drop.browse">browse</span> &middot; TXT, CSV, PDF, DOCX</span>
         <input id="files" type="file" multiple accept=".txt,.csv,.pdf,.docx">
       </label>
       <ul id="chosen" class="chosen"></ul>
 
       <fieldset class="detectors">
-        <legend>Detectors</legend>
+        <legend data-i18n="detectors.legend">Detectors</legend>
         <label class="option">
           <input type="checkbox" name="detector" value="rules" checked>
           <span class="option-body"><strong>Rules</strong>
-            <small>IBAN, card, social security number, SIRET, phone, e-mail, birth date, vehicle plate, IP address, online identifier, signature</small></span>
+            <small data-i18n="detector.rules.help">IBAN, card, social security number, SIRET, phone, e-mail, birth date, vehicle plate, IP address, online identifier, signature</small></span>
         </label>
         <label class="option">
           <input type="checkbox" name="detector" value="ner" checked>
           <span class="option-body"><strong>NER</strong>
-            <small>Names, addresses, salaries, health terms, identity numbers, trade union, religion, biometric data</small></span>
+            <small data-i18n="detector.ner.help">Names, addresses, salaries, health terms, identity numbers, trade union, religion, biometric data</small></span>
         </label>
         <label class="option">
           <input type="checkbox" name="detector" value="llm" checked>
           <span class="option-body"><strong>LLM</strong>
-            <small>Overall level from short excerpts. Sends them to the gateway.</small></span>
+            <small data-i18n="detector.llm.help">Overall level from short excerpts. Sends them to the gateway.</small></span>
         </label>
       </fieldset>
 
-      <label class="apikey" for="apikey">API key <small>(only if the service requires one; kept in memory, never stored)</small>
+      <label class="apikey" for="apikey"><span data-i18n="apikey.label">API key</span> <small data-i18n="apikey.hint">(only if the service requires one; kept in memory, never stored)</small>
         <input id="apikey" type="password" autocomplete="off" spellcheck="false">
       </label>
 
       <div class="row">
-        <button id="analyze" type="button" disabled>Analyze</button>
+        <button id="analyze" type="button" disabled data-i18n="analyze">Analyze</button>
         <p id="message" class="message" role="status"></p>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="result-title">
-      <h2 id="result-title"><span class="step">2</span>Results</h2>
-      <div id="results"><p class="empty">No analysis yet. Choose files above and press Analyze.</p></div>
+      <h2 id="result-title"><span class="step">2</span><span data-i18n="step.results">Results</span></h2>
+      <div id="results"><p class="empty" data-i18n="results.empty">No analysis yet. Choose files above and press Analyze.</p></div>
     </section>
   </main>
 
   <footer class="wrap">
-    <p>Redaction (PDF only) uses the rules and the NER, never the LLM. A redacted page becomes an image
+    <p data-i18n="footer">Redaction (PDF only) uses the rules and the NER, never the LLM. A redacted page becomes an image
       and loses its text layer.</p>
   </footer>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -74,6 +74,17 @@ body {
 .partner-logo + .brand { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.35); }
 @media (max-width: 560px) { .partner-logo + .brand { padding-left: 0; border-left: 0; } }
 .partner-logo { display: block; height: 30px; width: auto; flex: none; }
+/* the language choice, on the right of the header (below the title on a narrow screen) */
+.lang { margin-left: auto; display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 8px; overflow: hidden; }
+.lang-button {
+  background: transparent; color: inherit; border: 0; border-radius: 0; padding: 6px 12px;
+  font: inherit; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; cursor: pointer;
+}
+.lang-button + .lang-button { border-left: 1px solid rgba(255, 255, 255, 0.55); }
+.lang-button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.55); }
+.lang-button.active, .lang-button[aria-pressed="true"] { background: #fff; color: #1d2433; }
+.lang-button.active:hover:not(:disabled) { background: #fff; }
+@media (max-width: 560px) { .lang { margin-left: 0; } }
 .logo { width: 34px; height: 34px; flex: none; }
 h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
 .lead { margin: 10px 0 0; max-width: 40rem; opacity: 0.92; }
