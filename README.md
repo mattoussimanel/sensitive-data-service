@@ -115,10 +115,22 @@ the caller applies**: the service blocks nothing itself. A file that was not ana
   (`block-types`, for example `IBAN`) and categories that ask for a person even when the level is low
   (`review-categories`, for example `HEALTH`).
 - **Where the clients are written:** `security.clients` in a file that is **not in the repository**: copy
-  `clients.example.yml` to `clients.yml` (next to the jar, or `/config/clients.yml` in a container). The keys come
-  from environment variables (`${CLIENT_LINSHARE_KEY}`), never from the file itself. `clients.yml` is ignored by git.
+  `clients.example.yml` to `clients.yml` (next to the jar, or `/config/clients.yml` in a container). `clients.yml` is
+  ignored by git.
+- **Where the keys come from: environment variables.** In `clients.example.yml` each `api-key` is a reference
+  (`${CLIENT_LINSHARE_KEY}`), never a value: export the variables in your shell before starting, for example
+  `export CLIENT_LINSHARE_KEY=fake-linshare-key-change-me` (the values in the examples are **fake**; make a real one
+  with `openssl rand -hex 32` and give it only to its client). In Docker Compose, uncomment the `CLIENT_…_KEY` lines
+  and the `clients.yml` volume of `docker-compose.yml`. This is a rule of use, **not enforced**: nothing stops someone
+  from typing a key straight into `clients.yml` (ignored by git, but kept on the disk).
+- **A variable that is not exported, or empty, refuses the start.** Spring leaves an unset `${VARIABLE}` as the text
+  itself, which would make `${CLIENT_LINSHARE_KEY}` a valid key that anybody could send: the service refuses a key that
+  looks like a variable (test `anUnsetVariableInTheConfigurationStopsTheApplicationForReal`). It also refuses a client
+  whose key is empty or blank: a variable set to nothing (`export X=`), `${X:}` with an empty default, or no key
+  written (test `anEmptyKeyFromTheRealConfigurationStopsTheApplication`). Such a client used to be accepted and
+  unable to log in, which hid the mistake.
 - **Rules:** a client name is short (letters, digits, `. _ -`) and is not `default`; two clients with the same name or
-  the same key refuse the start; a client whose key is not set can never be authenticated (an empty key opens nothing).
+  the same key refuse the start; an empty key is refused too, and an empty request key never authenticates anybody.
   Keys are compared in constant time and are never written to a log or an answer.
 - **Not done:** a quota of requests per client (the limit of 4 requests in progress is shared by everybody), and a
   decision made by the service itself (it recommends only).
@@ -462,10 +474,11 @@ so (`complete`, `detectors`, `reason_code`).
   religion and fingerprint with its French labels, and the rules now know English birth dates ("date of
   birth", "born on 3 July 1990", "DOB") and "your username is x". Not covered: national formats outside
   France (a UK plate, a UK national insurance number), and no English labels were tried for the NER.
-- **Identity per client.** Each client can have its own key and policy (see Clients and decisions), but there is no
-  quota per client: the limit of 4 requests in progress is shared, so one client can take every place. The
-  default table (low allow, medium review, high block) is a starting proposal, not validated by the teams of the
-  clients.
+- **Identity per client.** Each client has its own key and policy (see Clients and decisions). Confirmed by the
+  project owner for v1 on 23 November 2026: one key per client, the default table (low allow, medium review, high
+  block), and **no quota per client**. The limit of 4 requests in progress is therefore shared, and **one client can
+  take every place** and make the others get a 503. The default table has not been validated with the teams of the
+  clients (LinShare, Twake).
 - **Rate limiting.** The service limits the number of requests **in progress**, not the rate per client.
   It is meant to run behind the company's gateway, which should limit the rate.
 - **Language of the interface.** The web page is in English only, with no language choice.
