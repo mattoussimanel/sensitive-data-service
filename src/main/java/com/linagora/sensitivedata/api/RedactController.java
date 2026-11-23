@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -31,6 +32,7 @@ import com.linagora.sensitivedata.analysis.AnalysisOptions;
 import com.linagora.sensitivedata.analysis.AnalysisService;
 import com.linagora.sensitivedata.api.dto.FileResult;
 import com.linagora.sensitivedata.config.LimitsProperties;
+import com.linagora.sensitivedata.decision.ClientRegistry;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.redaction.PdfRedactor;
@@ -51,12 +53,14 @@ public class RedactController {
     private final AnalysisService analysisService;
     private final LimitsProperties limits;
     private final ObjectMapper mapper;
+    private final ClientRegistry clients;
 
     public RedactController(final AnalysisService analysisService, final LimitsProperties limits,
-            final ObjectMapper mapper) {
+            final ObjectMapper mapper, final ClientRegistry clients) {
         this.analysisService = analysisService;
         this.limits = limits;
         this.mapper = mapper;
+        this.clients = clients;
     }
 
     @PostMapping(value = "/v1/redact", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -93,7 +97,9 @@ public class RedactController {
             @Parameter(description = "black (default): solid black boxes. label: grey boxes with the type name")
             @RequestParam(name = "redaction_style", required = false) final String redactionStyle,
             @Parameter(description = "Optional identifier echoed in the answer, to follow a request in the logs")
-            @RequestHeader(name = "X-Request-Id", required = false) final String requestId) throws IOException {
+            @RequestHeader(name = "X-Request-Id", required = false) final String requestId,
+            @RequestAttribute(name = ApiKeyFilter.CLIENT_ATTRIBUTE, required = false) final String client)
+            throws IOException {
         final RedactionStyle style = style(redactionStyle);
         final Set<DetectorName> requested = detectorsToUse(detectors);
         final Set<Category> requestedCategories = AnalyzeController.parse(categories, "categories", Category.class);
@@ -137,7 +143,8 @@ public class RedactController {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("multipart/mixed; boundary=" + boundary))
                 .header("X-Request-Id", AnalyzeController.requestIdOrNew(requestId))
-                .body(body(boundary, mapper.writeValueAsBytes(result), redacted, name));
+                .body(body(boundary, mapper.writeValueAsBytes(AnalyzeController.withDecision(result,
+                        clients.policyOf(client))), redacted, name));
     }
 
     private static RedactionStyle style(final String value) {

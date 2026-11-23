@@ -351,6 +351,22 @@ components:
             `score` and `level` are absent if the rules or the NER did not finish, and the `findings` of
             the detectors that did finish stay in the answer. A detector the caller did not ask for, and an
             LLM that is not configured, do not count. Always present when `status` is `analyzed`.
+        decision:
+          type: string
+          enum: [allow, redact, block, review]
+          description: |
+            What the service recommends for the client that called (its API key says which policy applies).
+            The caller applies it: the service blocks nothing itself. Present when `status` is `analyzed`.
+            An analysis that is not `complete` is never `allow`: it is `review`, or `block` if a type the client
+            blocks was found. The score and the level are the same for every client; only the decision differs.
+        decision_reasons:
+          type: array
+          description: |
+            Stable codes that say why: `LEVEL_LOW`, `LEVEL_MEDIUM`, `LEVEL_HIGH`, `TYPE_<type>` (a type the client
+            blocks was found), `CATEGORY_<category>` (a category the client wants reviewed was found),
+            `INCOMPLETE_ANALYSIS`, `NO_LEVEL`.
+          items:
+            type: string
         timings:
           type: object
           description: PROPOSAL. Durations in milliseconds.

@@ -3,6 +3,10 @@ app:
   version: "@project.version@"
 
 spring:
+  config:
+    # The clients (name, API key, policy) may come from a file that is not in the repository: see
+    # clients.example.yml. Both places are optional: ./clients.yml, or /config/clients.yml in a container.
+    import: "optional:file:./clients.yml,optional:file:/config/clients.yml"
   servlet:
     multipart:
       # One file never exceeds limits.max-file-mb; a request may carry several files.

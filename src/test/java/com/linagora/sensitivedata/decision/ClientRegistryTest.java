@@ -1,0 +1,110 @@
+package com.linagora.sensitivedata.decision;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import com.linagora.sensitivedata.config.ClientsProperties;
+import com.linagora.sensitivedata.config.SecurityProperties;
+import com.linagora.sensitivedata.domain.Decision;
+import com.linagora.sensitivedata.domain.Level;
+
+/** D10, option A: one API key per client, which also says who the client is and which policy applies. */
+class ClientRegistryTest {
+
+    private static ClientsProperties.Client client(final String name, final String key) {
+        return new ClientsProperties.Client(name, key, null);
+    }
+
+    private static ClientRegistry registry(final String legacyKey, final ClientsProperties.Client... clients) {
+        return new ClientRegistry(new SecurityProperties(legacyKey, false), new ClientsProperties(List.of(clients)));
+    }
+
+    @Test
+    void withoutAnyKeyTheServiceIsOpenAndEveryoneIsTheDefaultClient() {
+        final ClientRegistry registry = registry("");
+
+        assertFalse(registry.isEnforced());
+        assertEquals("default", ClientRegistry.DEFAULT);
+        assertEquals(Decision.block, registry.policyOf("default").forLevel(Level.HIGH));
+    }
+
+    @Test
+    void theLegacySingleKeyIsTheDefaultClient() {
+        final ClientRegistry registry = registry("old-key");
+
+        assertTrue(registry.isEnforced());
+        assertEquals(Optional.of("default"), registry.authenticate("old-key"));
+        assertEquals(Optional.empty(), registry.authenticate("other"));
+    }
+
+    @Test
+    void eachClientKeyGivesItsName() {
+        final ClientRegistry registry = registry("", client("linshare", "key-ls"), client("twake", "key-tw"));
+
+        assertTrue(registry.isEnforced());
+        assertEquals(Optional.of("linshare"), registry.authenticate("key-ls"));
+        assertEquals(Optional.of("twake"), registry.authenticate("key-tw"));
+    }
+
+    @Test
+    void aWrongOrMissingKeyIsNobody() {
+        final ClientRegistry registry = registry("", client("linshare", "key-ls"));
+
+        assertEquals(Optional.empty(), registry.authenticate("nope"));
+        assertEquals(Optional.empty(), registry.authenticate(""));
+        assertEquals(Optional.empty(), registry.authenticate(null));
+        assertEquals(Optional.empty(), registry.authenticate("key-l"), "a prefix of a key is not the key");
+        assertEquals(Optional.empty(), registry.authenticate("key-lsx"));
+    }
+
+    @Test
+    void aClientWithoutAKeyCanNeverBeAuthenticated() {
+        // A variable that is not set must not open a door with an empty key.
+        final ClientRegistry registry = registry("", client("linshare", ""), client("twake", "key-tw"));
+
+        assertEquals(Optional.empty(), registry.authenticate(""));
+        assertEquals(Optional.empty(), registry.authenticate(null));
+        assertEquals(Optional.of("twake"), registry.authenticate("key-tw"));
+    }
+
+    @Test
+    void twoClientsWithTheSameKeyOrTheSameNameRefuseTheStart() {
+        assertThrows(IllegalStateException.class,
+                () -> registry("", client("a", "same"), client("b", "same")));
+        assertThrows(IllegalStateException.class,
+                () -> registry("", client("a", "k1"), client("a", "k2")));
+        assertThrows(IllegalStateException.class,
+                () -> registry("same", client("a", "same")), "the legacy key is a client too");
+    }
+
+    @Test
+    void aClientNamedDefaultIsRefusedBecauseItWouldHideTheOpenService() {
+        assertThrows(IllegalStateException.class, () -> registry("", client("default", "k")));
+    }
+
+    @Test
+    void aClientNameIsAShortSafeWord() {
+        assertThrows(IllegalStateException.class, () -> registry("", client("bad name!", "k")));
+        assertThrows(IllegalStateException.class, () -> registry("", client("", "k")));
+    }
+
+    @Test
+    void anUnknownClientHasTheDefaultPolicy() {
+        assertEquals(Decision.review, registry("").policyOf("unknown").forLevel(Level.MEDIUM));
+    }
+
+    @Test
+    void theKeysNeverAppearInTheTextOfTheConfiguration() {
+        final String text = new ClientsProperties(List.of(client("linshare", "super-secret-key"))).toString();
+
+        assertFalse(text.contains("super-secret-key"), text);
+        assertTrue(text.contains("linshare"));
+    }
+}

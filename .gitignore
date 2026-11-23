@@ -1,6 +1,8 @@
 .env
 *.key
 target/
+# The clients of the service (names, API keys, policies): see clients.example.yml
+/clients.yml
 .idea/
 docs/specification.md
 docs/conception.md

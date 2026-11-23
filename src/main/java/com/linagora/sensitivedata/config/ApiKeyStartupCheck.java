@@ -2,6 +2,7 @@ package com.linagora.sensitivedata.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -18,14 +19,26 @@ public class ApiKeyStartupCheck {
     private static final Logger LOG = LoggerFactory.getLogger(ApiKeyStartupCheck.class);
 
     private final SecurityProperties properties;
+    private final ClientsProperties clients;
 
     public ApiKeyStartupCheck(final SecurityProperties properties) {
+        this(properties, new ClientsProperties(null));
+    }
+
+    @Autowired
+    public ApiKeyStartupCheck(final SecurityProperties properties, final ClientsProperties clients) {
         this.properties = properties;
+        this.clients = clients;
+    }
+
+    /** The service is protected when the single key or the key of at least one client is set. */
+    private boolean hasAKey() {
+        return properties.isApiKeyRequired() || clients.clients().stream().anyMatch(ClientsProperties.Client::hasKey);
     }
 
     @PostConstruct
     void check() {
-        if (properties.isApiKeyRequired()) {
+        if (hasAKey()) {
             return;
         }
         if (properties.requireApiKey()) {

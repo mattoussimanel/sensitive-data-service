@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -26,6 +27,10 @@ import com.linagora.sensitivedata.analysis.AnalysisOptions;
 import com.linagora.sensitivedata.analysis.AnalysisService;
 import com.linagora.sensitivedata.api.dto.AnalyzeResponse;
 import com.linagora.sensitivedata.api.dto.FileResult;
+import com.linagora.sensitivedata.decision.ClientPolicy;
+import com.linagora.sensitivedata.decision.ClientRegistry;
+import com.linagora.sensitivedata.decision.DecisionEngine;
+import com.linagora.sensitivedata.decision.DecisionResult;
 import com.linagora.sensitivedata.domain.Category;
 import com.linagora.sensitivedata.domain.DetectorName;
 import com.linagora.sensitivedata.domain.ReasonCode;
@@ -37,9 +42,11 @@ public class AnalyzeController {
     private static final String SCHEMA_VERSION = "1";
 
     private final AnalysisService analysisService;
+    private final ClientRegistry clients;
 
-    public AnalyzeController(final AnalysisService analysisService) {
+    public AnalyzeController(final AnalysisService analysisService, final ClientRegistry clients) {
         this.analysisService = analysisService;
+        this.clients = clients;
     }
 
     @PostMapping(value = "/v1/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -73,19 +80,30 @@ public class AnalyzeController {
                     + "of the files (1 to 128 characters among letters, digits and . _ : -). Echoed as "
                     + "`document_id` in each result, never written to the logs. Another number of identifiers "
                     + "than files, or an invalid one, is a 400")
-            @RequestParam(name = "document_ids", required = false) final String documentIds) {
+            @RequestParam(name = "document_ids", required = false) final String documentIds,
+            @RequestAttribute(name = ApiKeyFilter.CLIENT_ATTRIBUTE, required = false) final String client) {
         final AnalysisOptions options = new AnalysisOptions(
                 parse(detectors, "detectors", DetectorName.class),
                 parse(categories, "categories", Category.class),
                 includeLocations);
         final List<String> ids = parseDocumentIds(documentIds, files.size());
+        final ClientPolicy policy = clients.policyOf(client);
 
         final List<FileResult> results = new ArrayList<>();
         for (int i = 0; i < files.size(); i++) {
-            final FileResult result = analyzeOne(files.get(i), options);
+            final FileResult result = withDecision(analyzeOne(files.get(i), options), policy);
             results.add(ids.isEmpty() ? result : result.withDocumentId(ids.get(i)));
         }
         return new AnalyzeResponse(requestIdOrNew(requestId), SCHEMA_VERSION, results);
+    }
+
+    /**
+     * Adds what the service recommends for this client (D10). A file that was not analysed has no decision. The
+     * decision never depends on the client's identity beyond its policy, and never on the document's content.
+     */
+    static FileResult withDecision(final FileResult result, final ClientPolicy policy) {
+        final DecisionResult decision = DecisionEngine.decide(result, policy);
+        return decision == null ? result : result.withDecision(decision.decision(), decision.reasons());
     }
 
     private FileResult analyzeOne(final MultipartFile file, final AnalysisOptions options) {
