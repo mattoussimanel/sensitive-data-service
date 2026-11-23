@@ -66,7 +66,7 @@ class AnalysisServiceLlmTest {
 
         static StubLlm answering(final Level level, final Category... categories) {
             return new StubLlm(true, new LlmAssessment(level,
-                    categories.length == 0 ? Set.of() : EnumSet.copyOf(List.of(categories)), true), null, 0);
+                    categories.length == 0 ? Set.of() : EnumSet.copyOf(List.of(categories))), null, 0);
         }
 
         static StubLlm failing(final LlmUnavailableException failure) {
@@ -74,7 +74,7 @@ class AnalysisServiceLlmTest {
         }
 
         static StubLlm slow(final long delayMillis) {
-            return new StubLlm(true, new LlmAssessment(Level.HIGH, Set.of(), true), null, delayMillis);
+            return new StubLlm(true, new LlmAssessment(Level.HIGH, Set.of()), null, delayMillis);
         }
 
         static StubLlm notConfigured() {

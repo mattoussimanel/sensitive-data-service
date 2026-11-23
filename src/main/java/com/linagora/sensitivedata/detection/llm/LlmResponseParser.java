@@ -23,7 +23,13 @@ final class LlmResponseParser {
 
     private static final String INVALID = "invalid answer";
 
-    private static final Set<String> FIELDS = Set.of("level", "categories", "personal_data_is_subject");
+    private static final Set<String> REQUIRED = Set.of("level", "categories");
+
+    /**
+     * Asked in v1, never used, no longer asked. A model or a gateway may still send it: it is tolerated whatever its
+     * value, and ignored. Any other field is refused.
+     */
+    private static final String FORMER_FIELD = "personal_data_is_subject";
 
     /** A Markdown code fence, which models often put around the JSON (with or without the "json" tag). */
     private static final String FENCE = "```";
@@ -47,11 +53,10 @@ final class LlmResponseParser {
             // The parser message quotes the input: never pass it on.
             throw new LlmUnavailableException(INVALID);
         }
-        if (root == null || !root.isObject() || !hasExactlyTheRequiredFields(root)) {
+        if (root == null || !root.isObject() || !hasTheRequiredFieldsAndNoOther(root)) {
             throw new LlmUnavailableException(INVALID);
         }
-        return new LlmAssessment(level(root.get("level")), categories(root.get("categories")),
-                subject(root.get("personal_data_is_subject")));
+        return new LlmAssessment(level(root.get("level")), categories(root.get("categories")));
     }
 
     /** Removes one code fence around the whole answer. No regular expression: it was quadratic on hostile input. */
@@ -66,15 +71,16 @@ final class LlmResponseParser {
         return inner;
     }
 
-    private static boolean hasExactlyTheRequiredFields(final JsonNode object) {
-        int count = 0;
+    private static boolean hasTheRequiredFieldsAndNoOther(final JsonNode object) {
+        int required = 0;
         for (final String name : object.propertyNames()) {
-            if (!FIELDS.contains(name)) {
+            if (REQUIRED.contains(name)) {
+                required++;
+            } else if (!FORMER_FIELD.equals(name)) {
                 return false;
             }
-            count++;
         }
-        return count == FIELDS.size();
+        return required == REQUIRED.size();
     }
 
     private static Level level(final JsonNode node) throws LlmUnavailableException {
@@ -104,12 +110,5 @@ final class LlmResponseParser {
             }
         }
         return categories;
-    }
-
-    private static boolean subject(final JsonNode node) throws LlmUnavailableException {
-        if (!node.isBoolean()) {
-            throw new LlmUnavailableException(INVALID);
-        }
-        return node.booleanValue();
     }
 }

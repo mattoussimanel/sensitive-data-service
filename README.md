@@ -252,7 +252,8 @@ so the words around it stay readable after redaction (see `ner-service/README.md
 
 The rules cannot see data with no fixed pattern (a medical report, an HR review). The LLM reads
 **at most three excerpts** of the document (start, middle, end, 2,000 characters each; the whole
-text if it is short) and answers `{"level", "categories", "personal_data_is_subject"}`.
+text if it is short) and answers `{"level", "categories"}`. (v1 also asked for `personal_data_is_subject`, which
+nothing used: it is no longer asked, and a model that still sends it is tolerated and ignored.)
 
 - **It only sets a floor.** If it answers `HIGH` the level is at least `HIGH`; `MEDIUM`, at least
   `MEDIUM`; `LOW` never lowers a level found by the rules. It never decides what is redacted.
@@ -481,7 +482,11 @@ so (`complete`, `detectors`, `reason_code`).
   clients (LinShare, Twake).
 - **Rate limiting.** The service limits the number of requests **in progress**, not the rate per client.
   It is meant to run behind the company's gateway, which should limit the rate.
-- **Language of the interface.** The web page is in English only, with no language choice.
+- **Language of the interface.** The web page is in English only, with no language choice. Deliberately left as
+  it is for v1 (decision of the project owner, 23 November 2026).
+- **Policies are read at start-up only.** Changing `clients.yml` (a key, a level, a blocked type) needs a restart
+  of the service: there is no reload without restart. Deliberately left as it is for v1 (same decision): for a
+  security setting, a restart is the safer way to be sure which policy is running.
 - **An item cut by a window.** A text of more than 500,000 characters is scanned by windows; a keyword at
   the end of one window and its value at the start of the next ("né le" then the date) is missed. It is
   rare (windows are cut at a line break).
