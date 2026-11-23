@@ -2,7 +2,6 @@ package com.linagora.sensitivedata.api;
 
 import java.io.IOException;
 import java.util.Optional;
-import java.util.Set;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -36,8 +35,6 @@ public class ApiKeyFilter extends OncePerRequestFilter {
     /** The request attribute that holds the name of the client, set when a key was recognised. */
     public static final String CLIENT_ATTRIBUTE = "sensitivedata.client";
 
-    private static final Set<String> PROTECTED = Set.of("/v1/analyze", "/v1/redact");
-
     private final ClientRegistry clients;
 
     /**
@@ -50,8 +47,7 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(final HttpServletRequest request) {
-        return !clients.isEnforced() || !"POST".equals(request.getMethod())
-                || !PROTECTED.contains(request.getRequestURI());
+        return !clients.isEnforced() || !DocumentRoutes.isDocumentRequest(request);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package com.linagora.sensitivedata.api;
 
 import java.io.IOException;
-import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -43,8 +42,6 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ConcurrencyLimitFilter extends OncePerRequestFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(ConcurrencyLimitFilter.class);
-
-    private static final Set<String> LIMITED = Set.of("/v1/analyze", "/v1/redact");
 
     private static final long MB = 1024L * 1024L;
 
@@ -93,8 +90,7 @@ public class ConcurrencyLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(final HttpServletRequest request) {
         final boolean limitedBytes = budget != Long.MAX_VALUE;
-        return !(limitedPlaces || limitedBytes) || !"POST".equals(request.getMethod())
-                || !LIMITED.contains(request.getRequestURI());
+        return !(limitedPlaces || limitedBytes) || !DocumentRoutes.isDocumentRequest(request);
     }
 
     @Override

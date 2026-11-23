@@ -33,7 +33,11 @@ class ConcurrencyLimitFilterTest {
     }
 
     private static MockHttpServletRequest post(final String path) {
-        return new MockHttpServletRequest("POST", path);
+        // A real container always sets the servlet path (decoded, without path parameters): the filter reads that one,
+        // not the raw URI (see DocumentRoutes).
+        final MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
+        request.setServletPath(path);
+        return request;
     }
 
     @Test
