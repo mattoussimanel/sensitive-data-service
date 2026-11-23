@@ -69,12 +69,53 @@ class ClientRegistryTest {
         assertEquals(Optional.empty(), registry.authenticate("key-lsx"));
     }
 
+    /**
+     * A client with an empty key is a mistake, never a door: a variable that is set but empty ({@code export X=}), or
+     * {@code ${X:}} with an empty default, gives an empty key. The service must refuse to start (it used to start and
+     * leave the client unable to log in, which hides the mistake), exactly as for the text {@code ${X}} of a variable
+     * that is not set.
+     */
     @Test
-    void aClientWithoutAKeyCanNeverBeAuthenticated() {
-        // A variable that is not set must not open a door with an empty key.
-        final ClientRegistry registry = registry("", client("linshare", ""), client("twake", "key-tw"));
+    void aClientWithAnEmptyOrBlankKeyRefusesTheStart() {
+        for (final String key : new String[] { "", "   ", "\t" }) {
+            final IllegalStateException refused = assertThrows(IllegalStateException.class,
+                    () -> registry("", client("linshare", key), client("twake", "key-tw")));
+
+            assertTrue(refused.getMessage().contains("linshare"), refused.getMessage());
+        }
+    }
+
+    @Test
+    void aClientWithoutAnyKeyAtAllRefusesTheStart() {
+        assertThrows(IllegalStateException.class, () -> registry("", client("linshare", null)));
+    }
+
+    /** The three ways to get an empty key from the real configuration, each one stops the application. */
+    @Test
+    void anEmptyKeyFromTheRealConfigurationStopsTheApplication() {
+        // ${VAR:} with an empty default, the variable not being set.
+        new ApplicationContextRunner().withUserConfiguration(Wiring.class)
+                .withPropertyValues("security.clients[0].name=linshare",
+                        "security.clients[0].api-key=${A_VARIABLE_THAT_IS_NOT_SET_ANYWHERE:}")
+                .run(context -> assertNotNull(context.getStartupFailure(), "${VAR:} gave an empty key"));
+        // The variable is set, but empty (export VAR=).
+        new ApplicationContextRunner().withUserConfiguration(Wiring.class)
+                .withSystemProperties("AN_EMPTY_KEY_FOR_THE_TEST=")
+                .withPropertyValues("security.clients[0].name=linshare",
+                        "security.clients[0].api-key=${AN_EMPTY_KEY_FOR_THE_TEST}")
+                .run(context -> assertNotNull(context.getStartupFailure(), "a variable set to nothing"));
+        // The key is not written at all.
+        new ApplicationContextRunner().withUserConfiguration(Wiring.class)
+                .withPropertyValues("security.clients[0].name=linshare")
+                .run(context -> assertNotNull(context.getStartupFailure(), "a client without a key"));
+    }
+
+    @Test
+    void noEmptyOrBlankKeyEverAuthenticatesAClientThatHasARealKey() {
+        final ClientRegistry registry = registry("", client("twake", "key-tw"));
 
         assertEquals(Optional.empty(), registry.authenticate(""));
+        assertEquals(Optional.empty(), registry.authenticate("   "));
         assertEquals(Optional.empty(), registry.authenticate(null));
         assertEquals(Optional.of("twake"), registry.authenticate("key-tw"));
     }

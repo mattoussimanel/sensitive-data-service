@@ -53,14 +53,18 @@ public final class ClientRegistry {
                 throw new IllegalStateException("Client name used twice or reserved: " + client.name());
             }
             policies.put(client.name(), client.policy());
-            if (client.hasKey()) {
-                refuseAVariableThatIsNotSet(client.name(), client.apiKey());
-                if (!seenKeys.add(client.apiKey())) {
-                    // Only the names of the clients are named: never a key.
-                    throw new IllegalStateException("The same API key is given to two clients (one is " + client.name() + ")");
-                }
-                keys.add(new Entry(client.name(), client.apiKey().getBytes(StandardCharsets.UTF_8)));
+            // A client without a usable key is a mistake (variable set but empty, ${X:} with an empty default, key not
+            // written): refuse the start instead of leaving a client that silently cannot log in.
+            if (client.apiKey() == null || client.apiKey().isBlank()) {
+                throw new IllegalStateException("The API key of the client " + client.name()
+                        + " is empty: export its variable before starting the service");
             }
+            refuseAVariableThatIsNotSet(client.name(), client.apiKey());
+            if (!seenKeys.add(client.apiKey())) {
+                // Only the names of the clients are named: never a key.
+                throw new IllegalStateException("The same API key is given to two clients (one is " + client.name() + ")");
+            }
+            keys.add(new Entry(client.name(), client.apiKey().getBytes(StandardCharsets.UTF_8)));
         }
     }
 

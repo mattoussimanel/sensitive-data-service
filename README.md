@@ -123,11 +123,14 @@ the caller applies**: the service blocks nothing itself. A file that was not ana
   with `openssl rand -hex 32` and give it only to its client). In Docker Compose, uncomment the `CLIENT_…_KEY` lines
   and the `clients.yml` volume of `docker-compose.yml`. This is a rule of use, **not enforced**: nothing stops someone
   from typing a key straight into `clients.yml` (ignored by git, but kept on the disk).
-- **A variable that is not exported refuses the start.** Spring leaves an unset `${VARIABLE}` as the text itself, which
-  would make `${CLIENT_LINSHARE_KEY}` a valid key that anybody could send: the service refuses a key that looks like a
-  variable (test `anUnsetVariableInTheConfigurationStopsTheApplicationForReal`).
+- **A variable that is not exported, or empty, refuses the start.** Spring leaves an unset `${VARIABLE}` as the text
+  itself, which would make `${CLIENT_LINSHARE_KEY}` a valid key that anybody could send: the service refuses a key that
+  looks like a variable (test `anUnsetVariableInTheConfigurationStopsTheApplicationForReal`). It also refuses a client
+  whose key is empty or blank: a variable set to nothing (`export X=`), `${X:}` with an empty default, or no key
+  written (test `anEmptyKeyFromTheRealConfigurationStopsTheApplication`). Such a client used to be accepted and
+  unable to log in, which hid the mistake.
 - **Rules:** a client name is short (letters, digits, `. _ -`) and is not `default`; two clients with the same name or
-  the same key refuse the start; a client whose key is not set can never be authenticated (an empty key opens nothing).
+  the same key refuse the start; an empty key is refused too, and an empty request key never authenticates anybody.
   Keys are compared in constant time and are never written to a log or an answer.
 - **Not done:** a quota of requests per client (the limit of 4 requests in progress is shared by everybody), and a
   decision made by the service itself (it recommends only).
