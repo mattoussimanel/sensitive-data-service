@@ -2,6 +2,7 @@ package com.linagora.sensitivedata.decision;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,6 +10,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import com.linagora.sensitivedata.config.ClientsProperties;
 import com.linagora.sensitivedata.config.SecurityProperties;
@@ -93,6 +98,49 @@ class ClientRegistryTest {
     void aClientNameIsAShortSafeWord() {
         assertThrows(IllegalStateException.class, () -> registry("", client("bad name!", "k")));
         assertThrows(IllegalStateException.class, () -> registry("", client("", "k")));
+    }
+
+    /**
+     * Spring leaves a placeholder that has no value as it is: with {@code api-key: ${CLIENT_LINSHARE_KEY}} and the
+     * variable not exported, the key would be the text "${CLIENT_LINSHARE_KEY}" itself, which anybody could send.
+     * The service must refuse to start instead.
+     */
+    @Test
+    void aKeyThatIsAVariableNotSetRefusesTheStart() {
+        final IllegalStateException refused = assertThrows(IllegalStateException.class,
+                () -> registry("", client("linshare", "${CLIENT_LINSHARE_KEY}")));
+
+        assertTrue(refused.getMessage().contains("linshare"), refused.getMessage());
+        assertFalse(refused.getMessage().contains("CLIENT_LINSHARE_KEY"), "the message names the client only");
+    }
+
+    @Configuration
+    @EnableConfigurationProperties({ SecurityProperties.class, ClientsProperties.class })
+    static class Wiring {
+
+        @Bean
+        ClientRegistry clientRegistry(final SecurityProperties security, final ClientsProperties clients) {
+            return new ClientRegistry(security, clients);
+        }
+    }
+
+    @Test
+    void anUnsetVariableInTheConfigurationStopsTheApplicationForReal() {
+        new ApplicationContextRunner().withUserConfiguration(Wiring.class)
+                .withPropertyValues("security.clients[0].name=linshare",
+                        "security.clients[0].api-key=${A_VARIABLE_THAT_IS_NOT_SET_ANYWHERE}")
+                .run(context -> assertNotNull(context.getStartupFailure(),
+                        "the key would have been the placeholder text"));
+    }
+
+    @Test
+    void aVariableThatIsSetGivesTheKey() {
+        new ApplicationContextRunner().withUserConfiguration(Wiring.class)
+                .withSystemProperties("A_FAKE_KEY_FOR_THE_TEST=fake-key-of-the-test")
+                .withPropertyValues("security.clients[0].name=linshare",
+                        "security.clients[0].api-key=${A_FAKE_KEY_FOR_THE_TEST}")
+                .run(context -> assertEquals(Optional.of("linshare"),
+                        context.getBean(ClientRegistry.class).authenticate("fake-key-of-the-test")));
     }
 
     @Test

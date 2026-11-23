@@ -30,7 +30,7 @@ class DecisionEngineTest {
         return new FindingDto(type, type.category(), 1, DetectorName.rules);
     }
 
-    private static FileResult analyzed(final Level level, final boolean complete, final FindingDto... findings) {
+    private static FileResult analyzed(final Level level, final Boolean complete, final FindingDto... findings) {
         return new FileResult("a.txt", null, FileResult.Status.analyzed, null, null, level == null ? null : 10, level,
                 List.of(), "s", List.of(findings), null, Map.of(), List.of(), false, complete, null, null, null);
     }
@@ -60,6 +60,29 @@ class DecisionEngineTest {
         assertEquals(Decision.review, noLevel);
         assertEquals(Decision.review, llmFailed);
         assertEquals(List.of("INCOMPLETE_ANALYSIS"), DecisionEngine.decide(analyzed(null, false), DEFAULT).reasons());
+    }
+
+    /**
+     * The proof that matters for LinShare and Twake: whatever the policy of a client, even one that allows every level
+     * and blocks nothing, a result that is not complete is NEVER {@code allow}. Every level (including no level), and
+     * {@code complete} false or missing, give {@code review}.
+     */
+    @Test
+    void anIncompleteAnalysisIsNeverAllowedWhateverThePolicyAndTheLevel() {
+        final ClientPolicy allowsEverything = new ClientPolicy(
+                Map.of(Level.LOW, Decision.allow, Level.MEDIUM, Decision.allow, Level.HIGH, Decision.allow),
+                Set.of(), Set.of());
+
+        for (final ClientPolicy policy : new ClientPolicy[] { allowsEverything, DEFAULT }) {
+            for (final Level level : new Level[] { null, Level.LOW, Level.MEDIUM, Level.HIGH }) {
+                for (final Boolean complete : new Boolean[] { false, null }) {
+                    final DecisionResult result = DecisionEngine.decide(analyzed(level, complete), policy);
+
+                    assertEquals(Decision.review, result.decision(), "level " + level + ", complete " + complete);
+                    assertEquals(List.of("INCOMPLETE_ANALYSIS"), result.reasons());
+                }
+            }
+        }
     }
 
     @Test

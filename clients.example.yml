@@ -1,6 +1,14 @@
 # One entry per client (LinShare, Twake Drive, Twake Mail...). Copy this file to clients.yml (next to the jar, or
 # /config/clients.yml in a container). clients.yml is ignored by git: never commit a real key.
 #
+# THE KEYS ARE NOT IN THIS FILE. Each `api-key` below is a reference to an environment variable, so a key is never
+# written in the repository. Export them before starting the service (the values here are FAKE: make real ones with
+# `openssl rand -hex 32`, and give each one only to its client):
+#   export CLIENT_LINSHARE_KEY=fake-linshare-key-change-me
+#   export CLIENT_TWAKE_DRIVE_KEY=fake-twake-drive-key-change-me
+# A variable that is not set stops the start with an error (there is no default): it never opens a door.
+# Nothing prevents writing a key straight into clients.yml; do not: that file is ignored by git, but it stays on a disk.
+#
 # Each client sends its own key in the X-API-Key header. The key says who is calling and which policy applies.
 # The score and the level are the same for everybody; only the recommended `decision` differs.
 #

@@ -41,6 +41,7 @@ public final class ClientRegistry {
         policies.put(DEFAULT, ClientPolicy.defaults());
         final Set<String> seenKeys = new HashSet<>();
         if (security.isApiKeyRequired()) {
+            refuseAVariableThatIsNotSet(DEFAULT, security.apiKey());
             seenKeys.add(security.apiKey());
             keys.add(new Entry(DEFAULT, security.apiKey().getBytes(StandardCharsets.UTF_8)));
         }
@@ -53,12 +54,25 @@ public final class ClientRegistry {
             }
             policies.put(client.name(), client.policy());
             if (client.hasKey()) {
+                refuseAVariableThatIsNotSet(client.name(), client.apiKey());
                 if (!seenKeys.add(client.apiKey())) {
                     // Only the names of the clients are named: never a key.
                     throw new IllegalStateException("The same API key is given to two clients (one is " + client.name() + ")");
                 }
                 keys.add(new Entry(client.name(), client.apiKey().getBytes(StandardCharsets.UTF_8)));
             }
+        }
+    }
+
+    /**
+     * Spring leaves a placeholder that has no value as it is: with {@code api-key: ${CLIENT_X_KEY}} and the variable
+     * not exported, the key would be the text "${CLIENT_X_KEY}", which anybody could send. A key that looks like a
+     * variable is therefore refused. The message names the client, never the key.
+     */
+    private static void refuseAVariableThatIsNotSet(final String client, final String key) {
+        if (key.startsWith("${") && key.contains("}")) {
+            throw new IllegalStateException("The API key of the client " + client
+                    + " is a variable that is not set: export it before starting the service");
         }
     }
 

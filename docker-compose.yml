@@ -28,6 +28,12 @@ services:
       API_KEY: ${API_KEY:-}
       # true: refuse to start without API_KEY. false (default): only a warning in the log.
       SECURITY_REQUIRE_API_KEY: ${SECURITY_REQUIRE_API_KEY:-false}
+      # One API key per client (see clients.example.yml): uncomment, export the keys in your shell (never write
+      # them here) and mount your clients.yml below. A variable that is not set stops `docker compose up`.
+      # CLIENT_LINSHARE_KEY: ${CLIENT_LINSHARE_KEY:?export it in your shell}
+      # CLIENT_TWAKE_DRIVE_KEY: ${CLIENT_TWAKE_DRIVE_KEY:?export it in your shell}
+    # volumes:
+    #   - ./clients.yml:/config/clients.yml:ro
     # Starts once the NER model is loaded (see the healthcheck below): the first document no longer
     # waits for the model, and `docker compose up -d` returns when everything is usable.
     depends_on:
