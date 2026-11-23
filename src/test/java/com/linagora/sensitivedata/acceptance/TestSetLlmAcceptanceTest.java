@@ -51,7 +51,7 @@ class TestSetLlmAcceptanceTest {
 
     private void llmAnswers(final Level level, final Category... categories) throws Exception {
         when(llm.isConfigured()).thenReturn(true);
-        when(llm.assess(any())).thenReturn(new LlmAssessment(level, Set.of(categories), true));
+        when(llm.assess(any())).thenReturn(new LlmAssessment(level, Set.of(categories)));
     }
 
     private void llmIsDown() throws Exception {

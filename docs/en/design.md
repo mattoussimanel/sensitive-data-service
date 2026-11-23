@@ -114,7 +114,8 @@ tests with valid and invalid fictitious values.
 
 ### 5.3 LLM
 - Input: three excerpts (start, middle, end) of bounded size, delimited as **data**.
-- Required output: `{"level": "LOW|MEDIUM|HIGH", "categories": [...], "personal_data_is_subject": bool}`.
+- Required output: `{"level": "LOW|MEDIUM|HIGH", "categories": [...]}`. The former field `personal_data_is_subject`
+  was never used: it is no longer asked, and an answer that still carries it is accepted (the field is ignored).
 - Protection against injection:
   - the system prompt states that the delimited content is data to analyse;
   - temperature 0, no tools, bounded output length;

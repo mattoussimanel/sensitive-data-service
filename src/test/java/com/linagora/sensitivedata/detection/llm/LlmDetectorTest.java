@@ -36,8 +36,7 @@ class LlmDetectorTest {
 
     private static final String API_KEY = "super-secret-key";
     private static final String DOCUMENT_MARKER = "MARKER-FROM-THE-DOCUMENT";
-    private static final String VALID_ANSWER =
-            "{\"level\":\"HIGH\",\"categories\":[\"HR\"],\"personal_data_is_subject\":true}";
+    private static final String VALID_ANSWER = "{\"level\":\"HIGH\",\"categories\":[\"HR\"]}";
 
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -107,7 +106,29 @@ class LlmDetectorTest {
 
         assertEquals(Level.HIGH, assessment.level());
         assertEquals(Set.of(Category.HR), assessment.categories());
-        assertTrue(assessment.personalDataIsSubject());
+    }
+
+    /** The gateway still answers with the field of v1: the answer stays accepted, end to end. */
+    @Test
+    void anAnswerThatStillCarriesTheFormerSubjectFieldIsAccepted() throws Exception {
+        answerBody = completion(
+                "{\"level\":\"HIGH\",\"categories\":[\"HR\"],\"personal_data_is_subject\":true}");
+
+        final LlmAssessment assessment = detector(5).assess(document());
+
+        assertEquals(Level.HIGH, assessment.level());
+        assertEquals(Set.of(Category.HR), assessment.categories());
+    }
+
+    @Test
+    void thePromptNoLongerAsksForTheFormerSubjectField() throws Exception {
+        detector(5).assess(document());
+
+        final JsonNode request = mapper.readTree(receivedBodies.get(0));
+        final String system = request.get("messages").get(0).get("content").asText();
+        assertFalse(system.contains("personal_data_is_subject"), system);
+        assertTrue(system.contains("\"level\""), "the level is still asked");
+        assertTrue(system.contains("\"categories\""), "the categories are still asked");
     }
 
     @Test

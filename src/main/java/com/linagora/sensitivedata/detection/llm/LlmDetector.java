@@ -42,8 +42,7 @@ public class LlmDetector {
                     + "un détail accessoire (MEDIUM), ou absentes (LOW) ? "
                     + "Réponds UNIQUEMENT par un objet JSON de la forme "
                     + "{\"level\":\"LOW|MEDIUM|HIGH\","
-                    + "\"categories\":[\"IDENTITY|CONTACT|FINANCIAL|HR|HEALTH\"],"
-                    + "\"personal_data_is_subject\":true|false}. Aucun autre texte.";
+                    + "\"categories\":[\"IDENTITY|CONTACT|FINANCIAL|HR|HEALTH\"]}. Aucun autre texte.";
 
     private final LlmProperties properties;
     private final HttpClient client;
