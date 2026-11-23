@@ -434,6 +434,12 @@ The NER container is never published (it receives the document text).
 What is not done, said plainly. None of these is hidden by the service: where it matters the answer says
 so (`complete`, `detectors`, `reason_code`).
 
+- **Scope of v1: redaction is for PDF only, and scans are not read.** `POST /v1/redact` accepts a `.pdf` and nothing
+  else (a DOCX, a CSV or a TXT gets a 415; they can be analysed, not redacted). A scanned document, or a PDF with no
+  text layer, is not read: there is **no OCR**, the file is `skipped` with `NO_READABLE_TEXT` and has no level.
+- **Left as they are on purpose** (decision of the project owner, 23 November 2026): the policies of the clients are
+  read at start-up only, the web page is in English only, and there is no quota per client. Each one is described in
+  its own bullet below.
 - **A long document does not fit in 60 seconds.** The 60 seconds are the budget of the **whole document**:
   the rules, the NER and the LLM run at the same time and a detector that is late is stopped and keeps
   what it had found, with the state `timeout`. But the NER is slow: measured on the development machine
