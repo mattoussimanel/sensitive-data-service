@@ -414,7 +414,8 @@ file has not run**: the repository is on GitHub. Dependabot proposes dependency 
 **Security.** Besides the privacy rules above: each request is logged as one line (method, path,
 status, duration) with its identifier, never content; limits on size, text, time and unzipped size;
 optional protection of the two document routes with an API key (`API_KEY`, header `X-API-Key`, answer
-401 otherwise); without `API_KEY` the service writes a warning at start (the routes are then open to
+401 otherwise; the key and the load limit are decided on the path the router sees, so `/v1/analyze;x=1`,
+`/v1/%61nalyze` or `//v1/analyze` are the same route and get the same 401, test `ApiKeyBypassTest`); without `API_KEY` the service writes a warning at start (the routes are then open to
 anyone who can reach the port), and `SECURITY_REQUIRE_API_KEY=true` makes it refuse to start without a
 key, for a production deployment; uploads below the size limit stay in memory; secrets only in the
 environment.
