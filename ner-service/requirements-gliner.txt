@@ -1,5 +1,5 @@
 gliner==0.2.30
 # 4.57.6 has 3 HIGH CVEs (CVE-2026-4372, CVE-2026-5241, CVE-2026-9856), fixed in 5.10.0 at the latest.
 # gliner 0.2.30 needs transformers < 5.23.0, so 5.22.1 is the newest one allowed.
-transformers==5.22.1
+transformers==5.26.0
 protobuf==7.36.2
